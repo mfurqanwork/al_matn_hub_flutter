@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/providers/hadith_providers.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
+import '../../../../core/widgets/settings_tile.dart';
 
 class HadithPickerScreen extends ConsumerWidget {
   const HadithPickerScreen({super.key});
@@ -114,44 +115,20 @@ class HadithPickerScreen extends ConsumerWidget {
               ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.shade100),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.history_toggle_off_rounded,
-                    size: 20,
-                    color: Colors.grey.shade600,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Auto Track Last Read',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey.shade800,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  Switch.adaptive(
-                    value:
-                        ref
-                            .watch(hadithReaderNotifierProvider)
-                            .value
-                            ?.autoTracingEnabled ??
-                        true,
-                    activeColor: const Color(0xFF007A33),
-                    onChanged: (val) => ref
-                        .read(hadithReaderNotifierProvider.notifier)
-                        .toggleAutoTracing(),
-                  ),
-                ],
+            child: SettingsTile(
+              icon: Icons.history_toggle_off_rounded,
+              title: 'Auto Track Last Read',
+              trailing: Switch.adaptive(
+                value:
+                    ref
+                        .watch(hadithReaderNotifierProvider)
+                        .value
+                        ?.autoTracingEnabled ??
+                    true,
+                activeColor: const Color(0xFF007A33),
+                onChanged: (val) => ref
+                    .read(hadithReaderNotifierProvider.notifier)
+                    .toggleAutoTracing(),
               ),
             ),
           ),

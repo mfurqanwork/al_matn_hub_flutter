@@ -358,7 +358,7 @@ UI tasks follow. Checklists were read from the code on 2026-12-06.
   - [ ] **App bar colours:** `backgroundColor: Colors.white`, `foregroundColor: Color(0xFF1A1A1A)`, `elevation: 0`. No convention: 2 set them, 3 inherit the theme's white60. Settled by the reference.
   - [ ] **Close action:** `IconButton(Icons.close, color: Colors.black, size: 24)` then `SizedBox(width: 8)` in `actions`; tap does `context.pop()`. Reference's way: 1 of 1 sub-page in the family; both reader screens also close with `Icons.close`.
   - [ ] **Scaffold background:** not set. It inherits `grey.shade50` from the theme. Only 2 of 5 set it, to the same value.
-  - [ ] **Content padding:** horizontal 20. 5 of 5.
+  - [ ] **Content padding:** horizontal 20. Majority, 3 of 5 (home, quran_menu, hadith_picker); bookmarks and hadith_chapters write `EdgeInsets.all(16)`.
   - [ ] **Location header** (`label` + full date via `MaterialLocalizations.formatFullDate`):
     - Tapping it does `context.push('/settings')`.
     - `timezoneNote` is shown under it when non-null, in `grey.shade600` at 12.
@@ -431,7 +431,7 @@ UI tasks follow. Checklists were read from the code on 2026-12-06.
   - [ ] **App bar:** title row as in Task 9 (logo 28, gap 8, Amiri `titleLarge` bold), text `Settings` / `Choose City`. Majority, 4 of 5.
   - [ ] **App bar layout and colours:** `centerTitle: false`, `automaticallyImplyLeading: false`, `titleSpacing: 20`, white / `0xFF1A1A1A` / elevation 0. Majority 3 of 5; colours from the reference.
   - [ ] **Close action:** `Icons.close` black 24, then `SizedBox(8)`, `context.pop()`. Reference's way.
-  - [ ] **Content padding:** horizontal 20. 5 of 5.
+  - [ ] **Content padding:** horizontal 20. Majority, 3 of 5 (home, quran_menu, hadith_picker); bookmarks and hadith_chapters write `EdgeInsets.all(16)`.
   - [ ] **Setting rows:** the shared `SettingsTile` if Task 8 is accepted. Otherwise, the row written as quran_menu and hadith_picker write it: white, radius 16, `grey.shade100` border, icon 20 `grey.shade600`, gap 12, title 14 / w500 / `grey.shade800`. 2 of 2 across 2 files. 8 between rows.
   - [ ] **Switch:** `Switch.adaptive`, active colour `theme.colorScheme.primary`. 2 of 2 use `Switch.adaptive`; the colour goes through the theme rather than the literal they write.
   - [ ] **Search field (city picker):** written as the surah search in `quran_menu_screen.dart:212-243`:
