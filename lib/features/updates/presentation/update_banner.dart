@@ -5,7 +5,7 @@ import '../../../core/widgets/continue_reading_banner.dart';
 import '../domain/update_controller.dart';
 
 /// Home's "Update available" card, shown above the next-prayer card while an
-/// update is available or downloading. Includes its own gap below, so Home
+/// update is available, downloading, or failed and can be retried. Includes its own gap below, so Home
 /// keeps its spacing when there is nothing to show.
 class UpdateBanner extends ConsumerWidget {
   const UpdateBanner({super.key});
@@ -27,6 +27,10 @@ class UpdateBanner extends ConsumerWidget {
       UpdateDownloading(:final release, :final percent) => (
         release,
         'Downloading $percent%',
+      ),
+      UpdateFailed(:final release?, :final message) => (
+        release,
+        '$message — tap to try again',
       ),
       _ => (null, ''),
     };

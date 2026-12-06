@@ -42,8 +42,12 @@ final class UpdateInstalling extends UpdateState {
 }
 
 final class UpdateFailed extends UpdateState {
-  const UpdateFailed(this.message);
+  const UpdateFailed(this.message, {this.release});
   final String message;
+
+  /// The release that failed to download or install, so it can be retried
+  /// directly; null when the check itself failed.
+  final Release? release;
 }
 
 /// The installed app's version name, e.g. `1.0.0`.
@@ -75,12 +79,15 @@ class UpdateController extends Notifier<UpdateState> {
     }
   }
 
-  /// Downloads and installs the available release. Does nothing unless one
-  /// is available, so a second tap while downloading is ignored.
+  /// Downloads and installs the available release, or retries a failed one.
+  /// Does nothing otherwise, so a second tap while downloading is ignored.
   Future<void> install() async {
-    final current = state;
-    if (current is! UpdateAvailable) return;
-    final release = current.release;
+    final release = switch (state) {
+      UpdateAvailable(:final release) => release,
+      UpdateFailed(:final release?) => release,
+      _ => null,
+    };
+    if (release == null) return;
     state = UpdateDownloading(release, 0);
     try {
       await for (final progress in _service.install(release)) {
@@ -90,12 +97,27 @@ class UpdateController extends Notifier<UpdateState> {
             percent,
           ),
           InstallStarted() => UpdateInstalling(release),
-          InstallFailed(:final message) => UpdateFailed(message),
+          InstallFailed(:final message) => UpdateFailed(
+            message,
+            release: release,
+          ),
         };
       }
+      // The download stopped without reaching the installer.
+      if (state is UpdateDownloading) {
+        state = UpdateFailed('Download failed', release: release);
+      }
     } catch (_) {
-      state = const UpdateFailed('Update failed');
+      state = UpdateFailed('Update failed', release: release);
     }
+  }
+
+  /// The app is back in front. If Android's installer was showing, it was
+  /// closed without installing (a successful install restarts the app), so
+  /// offer the update again.
+  void resumed() {
+    final current = state;
+    if (current is UpdateInstalling) state = UpdateAvailable(current.release);
   }
 }
 

@@ -27,11 +27,12 @@ class UpdateTile extends ConsumerWidget {
           'Version ${release.version} is available — tap to update',
         UpdateDownloading(:final percent) => 'Downloading $percent%',
         UpdateInstalling() => 'Opening the installer…',
-        UpdateFailed(:final message) => message,
+        UpdateFailed(:final message, :final release) =>
+          release == null ? message : '$message — tap to try again',
       },
       onTap: switch (state) {
         UpdateUnsupported() || UpdateChecking() || UpdateDownloading() => null,
-        UpdateAvailable() => controller.install,
+        UpdateAvailable() || UpdateFailed(release: _?) => controller.install,
         _ => controller.check,
       },
     );

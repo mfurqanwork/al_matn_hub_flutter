@@ -19,7 +19,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _syncLocation);
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncLocation();
       // Once per launch; does nothing where updates are off.
@@ -31,6 +31,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  void _onResume() {
+    _syncLocation();
+    ref.read(updateControllerProvider.notifier).resumed();
   }
 
   /// Re-checks GPS on open and resume while auto-detect is on. Never asks

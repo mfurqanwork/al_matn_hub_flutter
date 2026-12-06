@@ -12,8 +12,10 @@ on:
   push:
     tags: ['v*.*.*']
 
+# Read-only by default: the build runs third-party code (pub packages,
+# Gradle plugins). Only the publish job can write.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -31,6 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: The tag is on main
         run: |
           git merge-base --is-ancestor HEAD origin/main \
@@ -67,6 +70,8 @@ jobs:
       CODE: ${{ needs.verify.outputs.code }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -104,6 +109,8 @@ jobs:
   publish:
     needs: [verify, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       VERSION: ${{ needs.verify.outputs.version }}

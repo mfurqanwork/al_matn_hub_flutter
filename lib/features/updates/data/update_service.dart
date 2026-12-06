@@ -26,6 +26,10 @@ final class InstallFailed extends InstallProgress {
   final String message;
 }
 
+/// Every update downloads to the same file, so each one replaces the last
+/// instead of leaving old APKs in app storage.
+const updateApkFileName = 'update.apk';
+
 abstract interface class UpdateService {
   /// False on iOS, the web and debug builds: a debug build can't install the
   /// release APK over itself (different signing key).
@@ -71,7 +75,7 @@ class GitHubUpdateService implements UpdateService {
   Stream<InstallProgress> install(Release release) async* {
     final events = OtaUpdate().execute(
       release.apkUrl!,
-      destinationFilename: 'Al-Matn-Hub-${release.version}.apk',
+      destinationFilename: updateApkFileName,
       sha256checksum: release.sha256,
     );
     await for (final event in events) {

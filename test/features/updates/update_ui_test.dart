@@ -86,4 +86,25 @@ void main() {
     expect(find.text('Downloading 0%'), findsOneWidget);
     await fake.progress!.close();
   });
+
+  testWidgets('a failed download from Home stays on Home with a retry', (
+    tester,
+  ) async {
+    final fake = FakeUpdateService(remote: release('1.2.0'));
+    final c = await pump(tester, const UpdateBanner(), fake);
+    await c.read(updateControllerProvider.notifier).check();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Update available · Version 1.2.0'));
+    await tester.pump();
+    fake.progress!.add(const InstallFailed('Download failed'));
+    await fake.progress!.close();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Update available · Version 1.2.0'), findsOneWidget);
+    expect(find.text('Download failed — tap to try again'), findsOneWidget);
+    await tester.tap(find.text('Update available · Version 1.2.0'));
+    await tester.pump();
+    expect(fake.installCalls, 2);
+    await fake.progress!.close();
+  });
 }

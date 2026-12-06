@@ -174,4 +174,69 @@ void main() {
       );
     });
   });
+
+  test('every update downloads to the same file, so old APKs never pile up', () {
+    expect(updateApkFileName, 'update.apk');
+  });
+
+  test('a failed download can be retried without checking again', () async {
+    final fake = FakeUpdateService(remote: release('1.1.0'));
+    final c = container(fake);
+    final notifier = c.read(updateControllerProvider.notifier);
+    await notifier.check();
+    final first = notifier.install();
+    await Future<void>.delayed(Duration.zero);
+    fake.progress!.add(const InstallFailed('Download failed'));
+    await fake.progress!.close();
+    await first;
+    final failed = c.read(updateControllerProvider) as UpdateFailed;
+    expect(failed.release?.version, '1.1.0');
+
+    final retry = notifier.install();
+    await Future<void>.delayed(Duration.zero);
+    expect(fake.installCalls, 2);
+    expect(c.read(updateControllerProvider), isA<UpdateDownloading>());
+    await fake.progress!.close();
+    await retry;
+  });
+
+  test('a download stream that ends early fails instead of hanging', () async {
+    final fake = FakeUpdateService(remote: release('1.1.0'));
+    final c = container(fake);
+    final notifier = c.read(updateControllerProvider.notifier);
+    await notifier.check();
+    final done = notifier.install();
+    await Future<void>.delayed(Duration.zero);
+    fake.progress!.add(const InstallDownloading(30));
+    await fake.progress!.close();
+    await done;
+    final s = c.read(updateControllerProvider) as UpdateFailed;
+    expect(s.message, 'Download failed');
+    expect(s.release?.version, '1.1.0');
+  });
+
+  test('coming back from a cancelled installer offers the update again', () async {
+    final fake = FakeUpdateService(remote: release('1.1.0'));
+    final c = container(fake);
+    final notifier = c.read(updateControllerProvider.notifier);
+    await notifier.check();
+    final done = notifier.install();
+    await Future<void>.delayed(Duration.zero);
+    fake.progress!.add(const InstallStarted());
+    await fake.progress!.close();
+    await done;
+    expect(c.read(updateControllerProvider), isA<UpdateInstalling>());
+
+    notifier.resumed();
+    final s = c.read(updateControllerProvider);
+    expect((s as UpdateAvailable).release.version, '1.1.0');
+  });
+
+  test('resuming at any other time changes nothing', () async {
+    final c = container(FakeUpdateService(remote: release('1.0.0')));
+    final notifier = c.read(updateControllerProvider.notifier);
+    await notifier.check();
+    notifier.resumed();
+    expect(c.read(updateControllerProvider), isA<UpdateUpToDate>());
+  });
 }
