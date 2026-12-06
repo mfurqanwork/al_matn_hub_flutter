@@ -72,11 +72,14 @@ class CityRepository {
   /// population. Matches either the local or the ASCII name, ignoring case.
   List<City> search(String query, {int limit = 50}) {
     final q = foldDiacritics(query.trim());
+    // GeoNames spells the holy cities "Makkah" / "Madinah"; accept the
+    // common English spellings too.
+    final alias = _aliases[q] ?? q;
     if (q.isEmpty) return _cities.take(limit).toList();
     final exact = <City>[], prefix = <City>[], contains = <City>[];
     for (var i = 0; i < _cities.length; i++) {
       final n = _names[i], a = _ascii[i];
-      if (n == q || a == q) {
+      if (n == q || a == q || n == alias) {
         exact.add(_cities[i]);
       } else if (n.startsWith(q) || a.startsWith(q)) {
         prefix.add(_cities[i]);
@@ -118,6 +121,8 @@ class CityRepository {
     fromGps: fromGps,
   );
 }
+
+const _aliases = {'mecca': 'makkah', 'medina': 'madinah'};
 
 const _fold = {
   'à': 'a',

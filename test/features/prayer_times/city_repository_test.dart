@@ -70,6 +70,17 @@ void main() {
     expect(r.search('koln').map((c) => c.name), ['Köln']);
   });
 
+  test('common English spellings find the holy cities', () {
+    final r = CityRepository.parse(
+      'Medina\tMedina\tUS\t41.1\t-81.8\tAmerica/New_York\t26000\n'
+      'Makkah\tMakkah\tSA\t21.4266\t39.8256\tAsia/Riyadh\t1578722\n'
+      'Madinah\tMadinah\tSA\t24.4686\t39.6142\tAsia/Riyadh\t1300000\n',
+      'SA\tSaudi Arabia\nUS\tUnited States\n',
+    );
+    expect(r.search('mecca').first.name, 'Makkah');
+    expect(r.search('Medina').first.name, 'Madinah');
+  });
+
   test('unknown country falls back to its code', () {
     expect(repo.countryName('XX'), 'XX');
   });
