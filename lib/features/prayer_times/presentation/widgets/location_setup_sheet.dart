@@ -10,6 +10,7 @@ Future<void> showLocationSetupSheet(BuildContext context, WidgetRef ref) {
   final primary = Theme.of(context).colorScheme.primary;
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     showDragHandle: true,
     builder: (sheetContext) => SafeArea(
       child: Column(

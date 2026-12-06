@@ -34,6 +34,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Prayer Times'), findsOneWidget);
-    expect(find.text('Set your location for prayer times'), findsOneWidget);
+    expect(find.text('Tap to set your location'), findsOneWidget);
   });
 }

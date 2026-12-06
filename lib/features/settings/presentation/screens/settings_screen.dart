@@ -168,17 +168,23 @@ Future<void> _pickOption<T>(
   required Future<void> Function(T?) onSelected,
 }) {
   final primary = Theme.of(context).colorScheme.primary;
-  Widget tile(String label, bool isSelected, T? value) => ListTile(
+  Widget tile(
+    BuildContext sheetContext,
+    String label,
+    bool isSelected,
+    T? value,
+  ) => ListTile(
     title: Text(label),
     trailing: isSelected ? Icon(Icons.check_rounded, color: primary) : null,
     onTap: () {
-      Navigator.of(context).pop();
+      Navigator.of(sheetContext).pop();
       onSelected(value);
     },
   );
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     showDragHandle: true,
     builder: (sheetContext) => SafeArea(
       child: ConstrainedBox(
@@ -199,8 +205,9 @@ Future<void> _pickOption<T>(
                 ),
               ),
             ),
-            tile(recommendedLabel, selected == null, null),
-            for (final o in options) tile(labelOf(o), o == selected, o),
+            tile(sheetContext, recommendedLabel, selected == null, null),
+            for (final o in options)
+              tile(sheetContext, labelOf(o), o == selected, o),
           ],
         ),
       ),

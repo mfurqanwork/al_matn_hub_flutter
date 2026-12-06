@@ -23,7 +23,7 @@ class NextPrayerCard extends ConsumerWidget {
     if (location == null || next == null) {
       return ContinueReadingBanner(
         title: 'Prayer Times',
-        subtitle: 'Set your location for prayer times',
+        subtitle: 'Tap to set your location',
         leading: _icon,
         onTap: () => showLocationSetupSheet(context, ref),
       );
