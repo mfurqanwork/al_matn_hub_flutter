@@ -6,6 +6,7 @@ import '../../../../core/widgets/settings_tile.dart';
 import '../../../prayer_times/domain/location_sync.dart';
 import '../../../prayer_times/domain/prayer_method.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
+import '../../../updates/presentation/update_tile.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -110,6 +111,8 @@ class SettingsScreen extends ConsumerWidget {
                     onSelected: notifier.setAsr,
                   ),
                 ),
+                const _SectionHeader('App'),
+                const UpdateTile(),
                 const _SectionHeader('About'),
                 const SettingsTile(
                   icon: Icons.info_outline_rounded,

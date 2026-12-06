@@ -6,6 +6,7 @@ import '../../../../core/utils/quran_helpers.dart';
 import '../../../hadith/domain/providers/hadith_providers.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
 import '../../../prayer_times/presentation/widgets/next_prayer_card.dart';
+import '../../../updates/presentation/update_banner.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -61,6 +62,7 @@ class HomeScreen extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const UpdateBanner(),
                 const NextPrayerCard(),
                 const SizedBox(height: 12),
                 ContinueReadingBanner(
