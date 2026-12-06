@@ -66,14 +66,50 @@ NextPrayer computeNextPrayer({
   required AsrMadhab asr,
   required DateTime now,
 }) {
+  final local = tz.TZDateTime.from(now, tz.getLocation(location.timezone));
+  return nextPrayerAmong(
+    computePrayerDaysAround(
+      location: location,
+      method: method,
+      asr: asr,
+      date: DateTime(local.year, local.month, local.day),
+    ),
+    now,
+  );
+}
+
+/// Yesterday, today and tomorrow around the city-local [date], in that order.
+List<PrayerDay> computePrayerDaysAround({
+  required PrayerLocation location,
+  required PrayerMethod method,
+  required AsrMadhab asr,
+  required DateTime date,
+}) {
   final zone = tz.getLocation(location.timezone);
-  final local = tz.TZDateTime.from(now, zone);
-  // At high latitudes Maghrib/Isha can fall after local midnight, so the
-  // next prayer may belong to yesterday's schedule. Check all three days.
+  return [
+    for (final offset in const [-1, 0, 1])
+      _dayOffset(location, method, asr, zone, date, offset),
+  ];
+}
+
+PrayerDay _dayOffset(
+  PrayerLocation location,
+  PrayerMethod method,
+  AsrMadhab asr,
+  tz.Location zone,
+  DateTime date,
+  int offset,
+) {
+  final d = DateTime.utc(date.year, date.month, date.day + offset);
+  return _dayFor(location, method, asr, zone, d.year, d.month, d.day);
+}
+
+/// The earliest prayer after [now] across [days]. At high latitudes
+/// Maghrib/Isha can fall after local midnight, so the next prayer may belong
+/// to yesterday's schedule; pass yesterday, today and tomorrow.
+NextPrayer nextPrayerAmong(List<PrayerDay> days, DateTime now) {
   NextPrayer? best;
-  for (final offset in const [-1, 0, 1]) {
-    final d = DateTime.utc(local.year, local.month, local.day + offset);
-    final day = _dayFor(location, method, asr, zone, d.year, d.month, d.day);
+  for (final day in days) {
     for (final slot in PrayerSlot.values) {
       if (!slot.isPrayer) continue;
       final time = day.times[slot]!;

@@ -28,8 +28,57 @@ Future<ProviderContainer> container(PrayerLocation? location) async {
   return c;
 }
 
+class _Now extends Notifier<DateTime> {
+  @override
+  DateTime build() => DateTime.utc(2026, 12, 6, 6);
+
+  void set(DateTime t) => state = t;
+}
+
+final _testNow = NotifierProvider<_Now, DateTime>(_Now.new);
+
+Future<ProviderContainer> tickingContainer(PrayerLocation location) async {
+  final c = ProviderContainer(
+    overrides: [
+      nowProvider.overrideWith((ref) => ref.watch(_testNow)),
+      prayerSettingsProvider.overrideWith(() => _FixedSettings(location)),
+    ],
+  );
+  addTearDown(c.dispose);
+  await c.read(prayerSettingsProvider.future);
+  return c;
+}
+
 void main() {
   setUpAll(tzdata.initializeTimeZones);
+
+  test("today's times are not recomputed on every clock tick", () async {
+    final c = await tickingContainer(lahore);
+    final sub = c.listen(todayPrayersProvider, (_, _) {});
+    addTearDown(sub.close);
+    final first = c.read(todayPrayersProvider);
+    c.read(_testNow.notifier).set(DateTime.utc(2026, 12, 6, 6, 0, 1));
+    expect(identical(c.read(todayPrayersProvider), first), isTrue);
+  });
+
+  test("today's times move on at the city's midnight", () async {
+    final c = await tickingContainer(lahore);
+    final sub = c.listen(todayPrayersProvider, (_, _) {});
+    addTearDown(sub.close);
+    expect(c.read(todayPrayersProvider)!.date, DateTime(2026, 12, 6));
+    // 19:00 UTC is midnight in Lahore (UTC+5).
+    c.read(_testNow.notifier).set(DateTime.utc(2026, 12, 6, 19, 0, 1));
+    expect(c.read(todayPrayersProvider)!.date, DateTime(2026, 12, 7));
+  });
+
+  test('next prayer countdown still follows the clock', () async {
+    final c = await tickingContainer(lahore);
+    final before = c.read(nextPrayerProvider)!;
+    c.read(_testNow.notifier).set(DateTime.utc(2026, 12, 6, 6, 0, 30));
+    final after = c.read(nextPrayerProvider)!;
+    expect(after.time, before.time);
+    expect(before.remaining - after.remaining, const Duration(seconds: 30));
+  });
 
   test('next prayer matches computeNextPrayer for the same inputs', () async {
     final c = await container(lahore);
