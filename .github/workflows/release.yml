@@ -100,7 +100,7 @@ jobs:
           "$apksigner" verify --print-certs "Al-Matn-Hub-$VERSION.apk" | tee certs.txt
           ! grep -q "CN=Android Debug" certs.txt \
             || { echo "::error::The APK is signed with the debug key"; exit 1; }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: apk
           path: Al-Matn-Hub-${{ needs.verify.outputs.version }}.apk
