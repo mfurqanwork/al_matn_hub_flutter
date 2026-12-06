@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/icons/logo.png" alt="Al Matn Hub logo" width="96">
+<img src="assets/icons/logo.png" alt="Al-Matn Hub logo" width="96">
 
-# Al Matn Hub
+# Al-Matn Hub
 
 **The Quran, the six books of Hadith and today's prayer times in one calm app — without ads or an account.**
 
@@ -28,16 +28,16 @@
 Reading the Quran, looking up a hadith and checking when Asr starts usually means three apps, each with its own
 ads, sign-in and idea of where you left off.
 
-**Al Matn Hub** keeps them together: the mushaf as printed, the six major hadith collections in Arabic and English,
+**Al-Matn Hub** keeps them together: the mushaf as printed, the six major hadith collections in Arabic and English,
 and the day's prayer times for your city — all on the phone, picking up where you stopped.
 
 | Home | Quran | Hadith |
 | :---: | :---: | :---: |
-| <img src="docs/images/home.png" alt="Home: next prayer, continue Quran and continue Hadith" width="240"> | <img src="docs/images/quran.png" alt="The surah list with search" width="240"> | <img src="docs/images/hadith.png" alt="The six hadith collections" width="240"> |
+| <img src="docs/images/home.jpg" alt="Home: next prayer, continue Quran and continue Hadith" width="240"> | <img src="docs/images/quran.jpg" alt="The surah list with search" width="240"> | <img src="docs/images/hadith.jpg" alt="The six hadith collections" width="240"> |
 
 | Prayer times | Settings |
 | :---: | :---: |
-| <img src="docs/images/prayer-times.png" alt="Today's prayer times with the next prayer highlighted" width="240"> | <img src="docs/images/settings.png" alt="Settings: location, calculation method, Asr method and updates" width="240"> |
+| <img src="docs/images/prayer-times.jpg" alt="Today's prayer times with the next prayer highlighted" width="240"> | <img src="docs/images/settings.jpg" alt="Settings: location, calculation method, Asr method and updates" width="240"> |
 
 ## Features
 

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. Al Matn Hub is a Flutter app; everything below runs on Windows, macOS or Linux.
+Thanks for helping. Al-Matn Hub is a Flutter app; everything below runs on Windows, macOS or Linux.
 
 ## Set up
 

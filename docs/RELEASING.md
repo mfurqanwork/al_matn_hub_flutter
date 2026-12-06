@@ -16,7 +16,7 @@ with the **same key** as the app already installed. Create the key once and keep
 1. Create the key. `keytool` asks for a password; if it also asks for a key password, give the same one.
 
    ```powershell
-   keytool -genkeypair -v -keystore "$HOME\Desktop\JobHunt2025\android-signing\almatnhub-release.jks" -alias almatnhub -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Al Matn Hub, O=Pengopal"
+   keytool -genkeypair -v -keystore "$HOME\Desktop\JobHunt2025\android-signing\almatnhub-release.jks" -alias almatnhub -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Al-Matn Hub, O=Pengopal"
    ```
 
 2. Give it to GitHub Actions as four repository secrets. The two password commands prompt for the value, so it
