@@ -56,25 +56,7 @@ class SettingsScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
               children: [
                 const _SectionHeader('Prayer times'),
-                SettingsTile(
-                  icon: Icons.my_location_rounded,
-                  title: 'Detect my location automatically',
-                  trailing: Switch.adaptive(
-                    value: settings.autoDetect,
-                    activeThumbColor: theme.colorScheme.primary,
-                    onChanged: (on) async {
-                      if (!on) return notifier.setAutoDetect(false);
-                      final outcome = await ref
-                          .read(locationSyncProvider)
-                          .sync(userInitiated: true);
-                      if (!context.mounted) return;
-                      _showMessage(
-                        context,
-                        syncMessage(outcome, userInitiated: true),
-                      );
-                    },
-                  ),
-                ),
+                _AutoDetectTile(on: settings.autoDetect),
                 const SizedBox(height: 8),
                 SettingsTile(
                   icon: Icons.location_city_rounded,
@@ -134,6 +116,61 @@ class SettingsScreen extends ConsumerWidget {
                   title: 'City data © GeoNames (CC BY 4.0)',
                 ),
               ],
+            ),
+    );
+  }
+}
+
+/// The auto-detect switch. While GPS is working it shows a spinner instead,
+/// so a second tap can't start another lookup.
+class _AutoDetectTile extends ConsumerStatefulWidget {
+  const _AutoDetectTile({required this.on});
+
+  final bool on;
+
+  @override
+  ConsumerState<_AutoDetectTile> createState() => _AutoDetectTileState();
+}
+
+class _AutoDetectTileState extends ConsumerState<_AutoDetectTile> {
+  bool _locating = false;
+
+  Future<void> _turnOn() async {
+    setState(() => _locating = true);
+    try {
+      final outcome = await ref
+          .read(locationSyncProvider)
+          .sync(userInitiated: true);
+      if (!mounted) return;
+      _showMessage(context, syncMessage(outcome, userInitiated: true));
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return SettingsTile(
+      icon: Icons.my_location_rounded,
+      title: 'Detect my location automatically',
+      trailing: _locating
+          ? SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: primary,
+              ),
+            )
+          : Switch.adaptive(
+              value: widget.on,
+              activeThumbColor: primary,
+              onChanged: (on) => on
+                  ? _turnOn()
+                  : ref
+                        .read(prayerSettingsProvider.notifier)
+                        .setAutoDetect(false),
             ),
     );
   }

@@ -16,10 +16,20 @@ class CityPickerScreen extends ConsumerStatefulWidget {
 class _CityPickerScreenState extends ConsumerState<CityPickerScreen> {
   String _query = '';
 
+  /// True while a city is being saved or GPS is working. Further taps are
+  /// ignored so two quick taps can't close the page below too.
+  bool _busy = false;
+  bool _locating = false;
+
   Future<void> _useCurrentLocation() async {
-    final outcome = await ref
-        .read(locationSyncProvider)
-        .sync(userInitiated: true);
+    if (_busy) return;
+    setState(() => _busy = _locating = true);
+    final LocationSyncOutcome outcome;
+    try {
+      outcome = await ref.read(locationSyncProvider).sync(userInitiated: true);
+    } finally {
+      if (mounted) setState(() => _busy = _locating = false);
+    }
     if (!mounted) return;
     final message = syncMessage(outcome, userInitiated: true);
     if (message != null) {
@@ -28,14 +38,22 @@ class _CityPickerScreenState extends ConsumerState<CityPickerScreen> {
         ..showSnackBar(SnackBar(content: Text(message)));
     }
     if (outcome is SyncUpdated || outcome is SyncUnchanged) {
+      _busy = true;
       Navigator.of(context).maybePop();
     }
   }
 
   Future<void> _choose(CityRepository repo, City city) async {
-    await ref
-        .read(prayerSettingsProvider.notifier)
-        .chooseCity(repo.toLocation(city));
+    if (_busy) return;
+    _busy = true;
+    try {
+      await ref
+          .read(prayerSettingsProvider.notifier)
+          .chooseCity(repo.toLocation(city));
+    } catch (_) {
+      _busy = false;
+      rethrow;
+    }
     if (mounted) Navigator.of(context).maybePop();
   }
 
@@ -118,6 +136,16 @@ class _CityPickerScreenState extends ConsumerState<CityPickerScreen> {
                 color: theme.colorScheme.primary,
               ),
             ),
+            trailing: _locating
+                ? SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: theme.colorScheme.primary,
+                    ),
+                  )
+                : null,
             onTap: _useCurrentLocation,
           ),
           const Divider(height: 1),
