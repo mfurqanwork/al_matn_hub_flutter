@@ -1,8 +1,230 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class SettingsScreen extends StatelessWidget {
+import '../../../../core/widgets/settings_tile.dart';
+import '../../../prayer_times/domain/location_sync.dart';
+import '../../../prayer_times/domain/prayer_method.dart';
+import '../../../prayer_times/domain/prayer_settings.dart';
+
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const Scaffold();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final settings = ref.watch(prayerSettingsProvider).value;
+    final notifier = ref.read(prayerSettingsProvider.notifier);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset('assets/icons/logo.png', width: 28, height: 28),
+            const SizedBox(width: 8),
+            Text(
+              'Settings',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontFamily: 'Amiri',
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        centerTitle: false,
+        automaticallyImplyLeading: false,
+        titleSpacing: 20,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            onPressed: () => context.pop(),
+          ),
+          const SizedBox(width: 8),
+        ],
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF1A1A1A),
+        elevation: 0,
+      ),
+      body: settings == null
+          ? Center(
+              child: CircularProgressIndicator(
+                color: theme.colorScheme.primary,
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              children: [
+                const _SectionHeader('Prayer times'),
+                SettingsTile(
+                  icon: Icons.my_location_rounded,
+                  title: 'Detect my location automatically',
+                  trailing: Switch.adaptive(
+                    value: settings.autoDetect,
+                    activeThumbColor: theme.colorScheme.primary,
+                    onChanged: (on) async {
+                      if (!on) return notifier.setAutoDetect(false);
+                      final outcome = await ref
+                          .read(locationSyncProvider)
+                          .sync(userInitiated: true);
+                      if (!context.mounted) return;
+                      _showMessage(
+                        context,
+                        syncMessage(outcome, userInitiated: true),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SettingsTile(
+                  icon: Icons.location_city_rounded,
+                  title: 'Choose city',
+                  value: settings.location?.label ?? 'Not set',
+                  onTap: () => context.push('/settings/city'),
+                ),
+                const SizedBox(height: 8),
+                SettingsTile(
+                  icon: Icons.calculate_outlined,
+                  title: 'Calculation method',
+                  value: _withRecommended(
+                    settings.method.label,
+                    settings.methodIsRecommended,
+                  ),
+                  onTap: () => _pickOption<PrayerMethod>(
+                    context,
+                    title: 'Calculation method',
+                    recommendedLabel: _recommendedLabel(
+                      settings,
+                      recommendedMethodFor(
+                        settings.location?.countryCode ?? '',
+                      ).label,
+                    ),
+                    options: PrayerMethod.values,
+                    labelOf: (m) => m.label,
+                    selected: settings.methodOverride,
+                    onSelected: notifier.setMethod,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SettingsTile(
+                  icon: Icons.wb_sunny_outlined,
+                  title: 'Asr method',
+                  value: _withRecommended(
+                    settings.asr.label,
+                    settings.asrIsRecommended,
+                  ),
+                  onTap: () => _pickOption<AsrMadhab>(
+                    context,
+                    title: 'Asr method',
+                    recommendedLabel: _recommendedLabel(
+                      settings,
+                      recommendedAsrFor(
+                        settings.location?.countryCode ?? '',
+                      ).label,
+                    ),
+                    options: AsrMadhab.values,
+                    labelOf: (a) => a.label,
+                    selected: settings.asrOverride,
+                    onSelected: notifier.setAsr,
+                  ),
+                ),
+                const _SectionHeader('About'),
+                const SettingsTile(
+                  icon: Icons.info_outline_rounded,
+                  title: 'City data © GeoNames (CC BY 4.0)',
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+String _withRecommended(String label, bool recommended) =>
+    recommended ? '$label (recommended)' : label;
+
+String _recommendedLabel(PrayerSettings settings, String label) {
+  final country = settings.location?.countryName;
+  return country == null
+      ? 'Recommended ($label)'
+      : 'Recommended for $country ($label)';
+}
+
+void _showMessage(BuildContext context, String? message) {
+  if (message == null) return;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// Bottom sheet listing "Recommended for (country)" then every option.
+/// Picking the first clears the override (null).
+Future<void> _pickOption<T>(
+  BuildContext context, {
+  required String title,
+  required String recommendedLabel,
+  required List<T> options,
+  required String Function(T) labelOf,
+  required T? selected,
+  required Future<void> Function(T?) onSelected,
+}) {
+  final primary = Theme.of(context).colorScheme.primary;
+  Widget tile(String label, bool isSelected, T? value) => ListTile(
+    title: Text(label),
+    trailing: isSelected ? Icon(Icons.check_rounded, color: primary) : null,
+    onTap: () {
+      Navigator.of(context).pop();
+      onSelected(value);
+    },
+  );
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (sheetContext) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.7,
+        ),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1A1A1A),
+                ),
+              ),
+            ),
+            tile(recommendedLabel, selected == null, null),
+            for (final o in options) tile(labelOf(o), o == selected, o),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: Colors.grey.shade800,
+        ),
+      ),
+    );
+  }
 }
