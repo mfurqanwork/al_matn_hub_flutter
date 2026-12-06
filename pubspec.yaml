@@ -60,6 +60,9 @@ dependencies:
   flutter_svg: ^2.2.3
   qcf_quran_plus: ^0.0.7
   scrollable_positioned_list: ^0.3.8
+  adhan_dart: ^2.0.2
+  timezone: ^0.11.2
+  geolocator: ^14.1.2
 
 dev_dependencies:
   flutter_test:
@@ -94,3 +97,4 @@ flutter:
     - assets/icons/
     - assets/hadith/
     - assets/images/hadith_books/
+    - assets/geo/
