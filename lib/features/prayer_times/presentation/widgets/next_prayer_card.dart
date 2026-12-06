@@ -13,7 +13,11 @@ import 'location_setup_sheet.dart';
 class NextPrayerCard extends ConsumerWidget {
   const NextPrayerCard({super.key});
 
-  static const _icon = Icon(Icons.mosque_rounded, color: Colors.white, size: 24);
+  static const _icon = Icon(
+    Icons.mosque_rounded,
+    color: Colors.white,
+    size: 24,
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

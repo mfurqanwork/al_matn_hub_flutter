@@ -75,17 +75,19 @@ class PrayerTimesScreen extends ConsumerWidget {
                     slot: slot,
                     time: day.times[slot]!,
                     isPast: slot.isPrayer && !day.times[slot]!.isAfter(now),
-                    countdown: next != null &&
-                            next.slot == slot &&
-                            _sameDay(next.time, day.times[slot]!)
+                    countdown: next != null && next.time == day.times[slot]
                         ? formatCountdown(next.remaining)
                         : null,
                   ),
                   const SizedBox(height: 8),
                 ],
-                if (next != null && !_sameDay(next.time, day.date)) ...[
+                // The next prayer isn't one of today's rows: tomorrow's Fajr,
+                // or (far north in summer) last night's Maghrib/Isha falling
+                // after midnight.
+                if (next != null && !day.times.containsValue(next.time)) ...[
                   Text(
-                    'Next: ${next.slot.label} tomorrow at '
+                    'Next: ${next.slot.label} '
+                    '${next.time.day != day.date.day ? 'tomorrow ' : ''}at '
                     '${TimeOfDay.fromDateTime(next.time).format(context)} · '
                     '${formatCountdown(next.remaining)}',
                     style: TextStyle(
@@ -106,9 +108,6 @@ class PrayerTimesScreen extends ConsumerWidget {
     );
   }
 }
-
-bool _sameDay(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
 
 class _LocationHeader extends StatelessWidget {
   const _LocationHeader({

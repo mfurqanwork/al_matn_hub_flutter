@@ -3,6 +3,7 @@ import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'prayer_schedule_test.dart' show lahore, dubai;
 
@@ -18,6 +19,7 @@ PrayerSettings read(ProviderContainer c) =>
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(tzdata.initializeTimeZones);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('defaults', () async {
@@ -76,6 +78,16 @@ void main() {
     expect(read(c2).autoDetect, isTrue);
     expect(read(c2).asr, AsrMadhab.standard);
     expect(read(c2).asrIsRecommended, isFalse);
+  });
+
+  test('saved location with an unknown time zone is ignored', () async {
+    SharedPreferences.setMockInitialValues({
+      'prayer_location':
+          '{"name":"X","countryCode":"XX","countryName":"X","latitude":1,'
+          '"longitude":2,"timezone":"Mars/Olympus","fromGps":false}',
+    });
+    final (c, _) = await load();
+    expect(read(c).location, isNull);
   });
 
   test('corrupt saved values are ignored', () async {

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'city_repository_test.dart' show citiesTsv, countriesTsv;
 import 'prayer_schedule_test.dart' show lahore;
@@ -31,10 +32,12 @@ Future<ProviderContainer> pump(WidgetTester tester, Widget screen) async {
 }
 
 void main() {
+  setUpAll(tzdata.initializeTimeZones);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('settings shows location, recommended methods and credit',
-      (tester) async {
+  testWidgets('settings shows location, recommended methods and credit', (
+    tester,
+  ) async {
     final c = await pump(tester, const SettingsScreen());
     await c.read(prayerSettingsProvider.notifier).chooseCity(lahore);
     await tester.pumpAndSettle();
@@ -51,8 +54,9 @@ void main() {
     expect(find.text('Not set'), findsOneWidget);
   });
 
-  testWidgets('choosing a method override, then back to recommended',
-      (tester) async {
+  testWidgets('choosing a method override, then back to recommended', (
+    tester,
+  ) async {
     final c = await pump(tester, const SettingsScreen());
     await c.read(prayerSettingsProvider.notifier).chooseCity(lahore);
     await tester.pumpAndSettle();
@@ -61,20 +65,25 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Egyptian'));
     await tester.pumpAndSettle();
-    expect(c.read(prayerSettingsProvider).requireValue.method,
-        PrayerMethod.egyptian);
+    expect(
+      c.read(prayerSettingsProvider).requireValue.method,
+      PrayerMethod.egyptian,
+    );
     expect(find.text('Egyptian'), findsOneWidget);
 
     await tester.tap(find.text('Calculation method'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Recommended for Pakistan (Karachi)'));
     await tester.pumpAndSettle();
-    expect(c.read(prayerSettingsProvider).requireValue.methodIsRecommended,
-        isTrue);
+    expect(
+      c.read(prayerSettingsProvider).requireValue.methodIsRecommended,
+      isTrue,
+    );
   });
 
-  testWidgets('city picker searches and choosing turns auto-detect off',
-      (tester) async {
+  testWidgets('city picker searches and choosing turns auto-detect off', (
+    tester,
+  ) async {
     final c = await pump(tester, const CityPickerScreen());
     await c.read(prayerSettingsProvider.notifier).setAutoDetect(true);
 

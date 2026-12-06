@@ -49,7 +49,15 @@ PrayerDay computePrayerDay({
 }) {
   final zone = tz.getLocation(location.timezone);
   final local = tz.TZDateTime.from(now, zone);
-  return _dayFor(location, method, asr, zone, local.year, local.month, local.day);
+  return _dayFor(
+    location,
+    method,
+    asr,
+    zone,
+    local.year,
+    local.month,
+    local.day,
+  );
 }
 
 NextPrayer computeNextPrayer({
@@ -60,24 +68,25 @@ NextPrayer computeNextPrayer({
 }) {
   final zone = tz.getLocation(location.timezone);
   final local = tz.TZDateTime.from(now, zone);
-  final today =
-      _dayFor(location, method, asr, zone, local.year, local.month, local.day);
-  for (final slot in PrayerSlot.values) {
-    if (!slot.isPrayer) continue;
-    final time = today.times[slot]!;
-    if (time.isAfter(now)) {
-      return NextPrayer(slot: slot, time: time, remaining: time.difference(now));
+  // At high latitudes Maghrib/Isha can fall after local midnight, so the
+  // next prayer may belong to yesterday's schedule. Check all three days.
+  NextPrayer? best;
+  for (final offset in const [-1, 0, 1]) {
+    final d = DateTime.utc(local.year, local.month, local.day + offset);
+    final day = _dayFor(location, method, asr, zone, d.year, d.month, d.day);
+    for (final slot in PrayerSlot.values) {
+      if (!slot.isPrayer) continue;
+      final time = day.times[slot]!;
+      if (time.isAfter(now) && (best == null || time.isBefore(best.time))) {
+        best = NextPrayer(
+          slot: slot,
+          time: time,
+          remaining: time.difference(now),
+        );
+      }
     }
   }
-  final next = DateTime.utc(local.year, local.month, local.day + 1);
-  final tomorrow =
-      _dayFor(location, method, asr, zone, next.year, next.month, next.day);
-  final fajr = tomorrow.times[PrayerSlot.fajr]!;
-  return NextPrayer(
-    slot: PrayerSlot.fajr,
-    time: fajr,
-    remaining: fajr.difference(now),
-  );
+  return best!;
 }
 
 PrayerDay _dayFor(
@@ -93,7 +102,7 @@ PrayerDay _dayFor(
   final params = method.parameters()
     ..madhab = asr.madhab
     ..highLatitudeRule = HighLatitudeRule.recommended(coordinates)
-    ..polarCircleResolution = PolarCircleResolution.aqrabYaum;
+    ..polarCircleResolution = PolarCircleResolution.aqrabBalad;
   final pt = PrayerTimes(
     coordinates: coordinates,
     date: DateTime.utc(year, month, day),
@@ -126,8 +135,10 @@ String formatCountdown(Duration d) {
 /// `Times in Dubai time (GMT+4)` when the city's current UTC offset differs
 /// from the phone's; null otherwise.
 String? timezoneNote(PrayerLocation location, DateTime now) {
-  final cityOffset =
-      tz.TZDateTime.from(now, tz.getLocation(location.timezone)).timeZoneOffset;
+  final cityOffset = tz.TZDateTime.from(
+    now,
+    tz.getLocation(location.timezone),
+  ).timeZoneOffset;
   if (cityOffset == now.toLocal().timeZoneOffset) return null;
   return 'Times in ${location.name} time (${_gmt(cityOffset)})';
 }
@@ -138,7 +149,5 @@ String _gmt(Duration offset) {
   final h = abs.inHours;
   final m = abs.inMinutes.remainder(60);
   if (h == 0 && m == 0) return 'GMT';
-  return m == 0
-      ? 'GMT$sign$h'
-      : 'GMT$sign$h:${m.toString().padLeft(2, '0')}';
+  return m == 0 ? 'GMT$sign$h' : 'GMT$sign$h:${m.toString().padLeft(2, '0')}';
 }

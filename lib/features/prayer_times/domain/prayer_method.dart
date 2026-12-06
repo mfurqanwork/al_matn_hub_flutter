@@ -30,30 +30,30 @@ enum PrayerMethod {
   final String label;
 
   CalculationParameters parameters() => switch (this) {
-        muslimWorldLeague => CalculationMethodParameters.muslimWorldLeague(),
-        egyptian => CalculationMethodParameters.egyptian(),
-        karachi => CalculationMethodParameters.karachi(),
-        ummAlQura => CalculationMethodParameters.ummAlQura(),
-        dubai => CalculationMethodParameters.dubai(),
-        qatar => CalculationMethodParameters.qatar(),
-        kuwait => CalculationMethodParameters.kuwait(),
-        moonsightingCommittee =>
-          CalculationMethodParameters.moonsightingCommittee(),
-        northAmerica => CalculationMethodParameters.northAmerica(),
-        singapore => CalculationMethodParameters.singapore(),
-        turkiye => CalculationMethodParameters.turkiye(),
-        tehran => CalculationMethodParameters.tehran(),
-        algerian => CalculationMethodParameters.algerian(),
-        france => CalculationMethodParameters.france(),
-        gulfRegion => CalculationMethodParameters.gulfRegion(),
-        indonesian => CalculationMethodParameters.indonesian(),
-        jafari => CalculationMethodParameters.jafari(),
-        jordan => CalculationMethodParameters.jordan(),
-        morocco => CalculationMethodParameters.morocco(),
-        portugal => CalculationMethodParameters.portugal(),
-        russia => CalculationMethodParameters.russia(),
-        tunisia => CalculationMethodParameters.tunisia(),
-      };
+    muslimWorldLeague => CalculationMethodParameters.muslimWorldLeague(),
+    egyptian => CalculationMethodParameters.egyptian(),
+    karachi => CalculationMethodParameters.karachi(),
+    ummAlQura => CalculationMethodParameters.ummAlQura(),
+    dubai => CalculationMethodParameters.dubai(),
+    qatar => CalculationMethodParameters.qatar(),
+    kuwait => CalculationMethodParameters.kuwait(),
+    moonsightingCommittee =>
+      CalculationMethodParameters.moonsightingCommittee(),
+    northAmerica => CalculationMethodParameters.northAmerica(),
+    singapore => CalculationMethodParameters.singapore(),
+    turkiye => CalculationMethodParameters.turkiye(),
+    tehran => CalculationMethodParameters.tehran(),
+    algerian => CalculationMethodParameters.algerian(),
+    france => CalculationMethodParameters.france(),
+    gulfRegion => CalculationMethodParameters.gulfRegion(),
+    indonesian => CalculationMethodParameters.indonesian(),
+    jafari => CalculationMethodParameters.jafari(),
+    jordan => CalculationMethodParameters.jordan(),
+    morocco => CalculationMethodParameters.morocco(),
+    portugal => CalculationMethodParameters.portugal(),
+    russia => CalculationMethodParameters.russia(),
+    tunisia => CalculationMethodParameters.tunisia(),
+  };
 }
 
 /// Asr calculation: standard (Shafi'i, Maliki, Hanbali) or Hanafi.
@@ -104,5 +104,5 @@ PrayerMethod recommendedMethodFor(String countryCode) =>
 
 AsrMadhab recommendedAsrFor(String countryCode) =>
     _hanafiCountries.contains(countryCode.toUpperCase())
-        ? AsrMadhab.hanafi
-        : AsrMadhab.standard;
+    ? AsrMadhab.hanafi
+    : AsrMadhab.standard;

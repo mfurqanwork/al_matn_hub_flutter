@@ -33,21 +33,23 @@ const tromso = PrayerLocation(
   fromGps: false,
 );
 
-PrayerDay dayFor(PrayerLocation loc, DateTime now,
-        {AsrMadhab asr = AsrMadhab.standard}) =>
-    computePrayerDay(
-      location: loc,
-      method: recommendedMethodFor(loc.countryCode),
-      asr: asr,
-      now: now,
-    );
+PrayerDay dayFor(
+  PrayerLocation loc,
+  DateTime now, {
+  AsrMadhab asr = AsrMadhab.standard,
+}) => computePrayerDay(
+  location: loc,
+  method: recommendedMethodFor(loc.countryCode),
+  asr: asr,
+  now: now,
+);
 
 NextPrayer nextFor(PrayerLocation loc, DateTime now) => computeNextPrayer(
-      location: loc,
-      method: recommendedMethodFor(loc.countryCode),
-      asr: recommendedAsrFor(loc.countryCode),
-      now: now,
-    );
+  location: loc,
+  method: recommendedMethodFor(loc.countryCode),
+  asr: recommendedAsrFor(loc.countryCode),
+  now: now,
+);
 
 void main() {
   setUpAll(tzdata.initializeTimeZones);
@@ -77,8 +79,11 @@ void main() {
       PrayerSlot.isha,
     ];
     for (var i = 1; i < order.length; i++) {
-      expect(t[order[i - 1]]!.isBefore(t[order[i]]!), isTrue,
-          reason: '${order[i - 1]} before ${order[i]}');
+      expect(
+        t[order[i - 1]]!.isBefore(t[order[i]]!),
+        isTrue,
+        reason: '${order[i - 1]} before ${order[i]}',
+      );
     }
   });
 
@@ -91,16 +96,21 @@ void main() {
   });
 
   test('Lahore dhuhr is near noon', () {
-    final dhuhr = dayFor(lahore, DateTime.utc(2026, 12, 6, 6))
-        .times[PrayerSlot.dhuhr]!;
+    final dhuhr = dayFor(
+      lahore,
+      DateTime.utc(2026, 12, 6, 6),
+    ).times[PrayerSlot.dhuhr]!;
     expect(dhuhr.hour, anyOf(11, 12));
   });
 
   test('hanafi asr is later than standard', () {
     final now = DateTime.utc(2026, 12, 6, 6);
     final std = dayFor(lahore, now).times[PrayerSlot.asr]!;
-    final hanafi =
-        dayFor(lahore, now, asr: AsrMadhab.hanafi).times[PrayerSlot.asr]!;
+    final hanafi = dayFor(
+      lahore,
+      now,
+      asr: AsrMadhab.hanafi,
+    ).times[PrayerSlot.asr]!;
     expect(hanafi.isAfter(std), isTrue);
   });
 
@@ -131,8 +141,10 @@ void main() {
   });
 
   test('sunrise is never next', () {
-    final fajr = dayFor(lahore, DateTime.utc(2026, 12, 6, 6))
-        .times[PrayerSlot.fajr]!;
+    final fajr = dayFor(
+      lahore,
+      DateTime.utc(2026, 12, 6, 6),
+    ).times[PrayerSlot.fajr]!;
     final next = nextFor(lahore, fajr.add(const Duration(minutes: 1)));
     expect(next.slot, PrayerSlot.dhuhr);
   });
@@ -143,11 +155,52 @@ void main() {
     expect(t[PrayerSlot.dhuhr]!.isBefore(t[PrayerSlot.maghrib]!), isTrue);
   });
 
+  test('a prayer after local midnight is still next', () {
+    const reykjavik = PrayerLocation(
+      name: 'Reykjavík',
+      countryCode: 'IS',
+      countryName: 'Iceland',
+      latitude: 64.1355,
+      longitude: -21.8954,
+      timezone: 'Atlantic/Reykjavik',
+      fromGps: false,
+    );
+    // Find the 21 June Maghrib, which falls after midnight local time.
+    final june21 = dayFor(reykjavik, DateTime.utc(2026, 6, 21, 12));
+    final maghrib = june21.times[PrayerSlot.maghrib]!;
+    expect(maghrib.day, 22, reason: 'fixture: Maghrib after midnight');
+    final next = nextFor(
+      reykjavik,
+      maghrib.subtract(const Duration(minutes: 2)),
+    );
+    expect(next.slot, PrayerSlot.maghrib);
+    expect(next.time, maghrib);
+  });
+
+  test('polar times are ordered in summer and winter', () {
+    for (final now in [
+      DateTime.utc(2026, 6, 21, 12),
+      DateTime.utc(2026, 12, 21, 12),
+    ]) {
+      final t = dayFor(tromso, now).times;
+      final order = PrayerSlot.values.map((s) => t[s]!).toList();
+      for (var i = 1; i < order.length; i++) {
+        expect(
+          order[i - 1].isBefore(order[i]),
+          isTrue,
+          reason:
+              '$now: ${PrayerSlot.values[i - 1]} before ${PrayerSlot.values[i]}',
+        );
+      }
+    }
+  });
+
   test('formatCountdown', () {
-    expect(formatCountdown(const Duration(hours: 1, minutes: 12, seconds: 5)),
-        'in 1h 12m');
-    expect(formatCountdown(const Duration(minutes: 12, seconds: 59)),
-        'in 12m');
+    expect(
+      formatCountdown(const Duration(hours: 1, minutes: 12, seconds: 5)),
+      'in 1h 12m',
+    );
+    expect(formatCountdown(const Duration(minutes: 12, seconds: 59)), 'in 12m');
     expect(formatCountdown(const Duration(seconds: 45)), 'in 45s');
     expect(formatCountdown(const Duration(hours: 2)), 'in 2h 0m');
   });

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/constants/app_constants.dart';
 import 'prayer_location.dart';
@@ -71,19 +72,23 @@ class PrayerSettingsNotifier extends AsyncNotifier<PrayerSettings> {
 
   Future<void> setAutoDetect(bool value) => _update(_copy(autoDetect: value));
 
-  Future<void> setMethod(PrayerMethod? method) => _update(PrayerSettings(
-        location: _current.location,
-        autoDetect: _current.autoDetect,
-        methodOverride: method,
-        asrOverride: _current.asrOverride,
-      ));
+  Future<void> setMethod(PrayerMethod? method) => _update(
+    PrayerSettings(
+      location: _current.location,
+      autoDetect: _current.autoDetect,
+      methodOverride: method,
+      asrOverride: _current.asrOverride,
+    ),
+  );
 
-  Future<void> setAsr(AsrMadhab? asr) => _update(PrayerSettings(
-        location: _current.location,
-        autoDetect: _current.autoDetect,
-        methodOverride: _current.methodOverride,
-        asrOverride: asr,
-      ));
+  Future<void> setAsr(AsrMadhab? asr) => _update(
+    PrayerSettings(
+      location: _current.location,
+      autoDetect: _current.autoDetect,
+      methodOverride: _current.methodOverride,
+      asrOverride: asr,
+    ),
+  );
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -125,9 +130,11 @@ class PrayerSettingsNotifier extends AsyncNotifier<PrayerSettings> {
     final raw = _prefs?.getString(AppConstants.prefPrayerLocation);
     if (raw == null) return null;
     try {
-      return PrayerLocation.fromJson(
+      final location = PrayerLocation.fromJson(
         (jsonDecode(raw) as Map).cast<String, Object?>(),
       );
+      tz.getLocation(location.timezone); // throws for an unknown zone
+      return location;
     } catch (_) {
       return null;
     }

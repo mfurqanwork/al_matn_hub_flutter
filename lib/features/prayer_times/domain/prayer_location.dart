@@ -26,24 +26,24 @@ class PrayerLocation {
   String get label => '$name, $countryName';
 
   Map<String, Object?> toJson() => {
-        'name': name,
-        'countryCode': countryCode,
-        'countryName': countryName,
-        'latitude': latitude,
-        'longitude': longitude,
-        'timezone': timezone,
-        'fromGps': fromGps,
-      };
+    'name': name,
+    'countryCode': countryCode,
+    'countryName': countryName,
+    'latitude': latitude,
+    'longitude': longitude,
+    'timezone': timezone,
+    'fromGps': fromGps,
+  };
 
   static PrayerLocation fromJson(Map<String, Object?> j) => PrayerLocation(
-        name: j['name']! as String,
-        countryCode: j['countryCode']! as String,
-        countryName: j['countryName']! as String,
-        latitude: (j['latitude']! as num).toDouble(),
-        longitude: (j['longitude']! as num).toDouble(),
-        timezone: j['timezone']! as String,
-        fromGps: j['fromGps']! as bool,
-      );
+    name: j['name']! as String,
+    countryCode: j['countryCode']! as String,
+    countryName: j['countryName']! as String,
+    latitude: (j['latitude']! as num).toDouble(),
+    longitude: (j['longitude']! as num).toDouble(),
+    timezone: j['timezone']! as String,
+    fromGps: j['fromGps']! as bool,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -58,12 +58,12 @@ class PrayerLocation {
 
   @override
   int get hashCode => Object.hash(
-        name,
-        countryCode,
-        countryName,
-        latitude,
-        longitude,
-        timezone,
-        fromGps,
-      );
+    name,
+    countryCode,
+    countryName,
+    latitude,
+    longitude,
+    timezone,
+    fromGps,
+  );
 }

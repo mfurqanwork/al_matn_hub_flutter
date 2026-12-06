@@ -37,6 +37,11 @@ class LocationSync {
     final result = await ref
         .read(locationServiceProvider)
         .locate(requestPermission: userInitiated);
+    // The user may have picked a city or flipped the switch while GPS was
+    // working; never let a stale GPS result overwrite that.
+    if (!identical(ref.read(prayerSettingsProvider).value, settings)) {
+      return SyncSkipped();
+    }
     switch (result) {
       case LocationFound(:final latitude, :final longitude):
         final repo = await ref.read(cityRepositoryProvider.future);
@@ -49,7 +54,8 @@ class LocationSync {
         );
         final previous = settings.location;
         await notifier.applyDetected(location);
-        final same = previous != null &&
+        final same =
+            previous != null &&
             previous.fromGps &&
             previous.name == location.name &&
             previous.countryCode == location.countryCode;
@@ -66,11 +72,12 @@ class LocationSync {
 final locationSyncProvider = Provider<LocationSync>((ref) => LocationSync(ref));
 
 /// The message to show the user for [outcome], or null for none.
-String? syncMessage(LocationSyncOutcome outcome, {required bool userInitiated}) =>
-    switch (outcome) {
-      SyncUpdated(:final cityName) => 'Location updated to $cityName',
-      SyncTurnedOff() =>
-        'Location access is off — choose a city or allow location',
-      SyncFailed() => userInitiated ? "Couldn't get your location" : null,
-      SyncSkipped() || SyncUnchanged() => null,
-    };
+String? syncMessage(
+  LocationSyncOutcome outcome, {
+  required bool userInitiated,
+}) => switch (outcome) {
+  SyncUpdated(:final cityName) => 'Location updated to $cityName',
+  SyncTurnedOff() => 'Location access is off — choose a city or allow location',
+  SyncFailed() => userInitiated ? "Couldn't get your location" : null,
+  SyncSkipped() || SyncUnchanged() => null,
+};

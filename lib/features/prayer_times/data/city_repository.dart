@@ -30,10 +30,10 @@ class City {
 /// Offline search and nearest-city lookup over the bundled city list.
 class CityRepository {
   CityRepository(List<City> cities, Map<String, String> countryNames)
-      : _cities = [...cities]
-          ..sort((a, b) => b.population.compareTo(a.population)),
-        _countryNames = countryNames {
-    _names = [for (final c in _cities) c.name.toLowerCase()];
+    : _cities = [...cities]
+        ..sort((a, b) => b.population.compareTo(a.population)),
+      _countryNames = countryNames {
+    _names = [for (final c in _cities) foldDiacritics(c.name)];
     _ascii = [for (final c in _cities) c.asciiName.toLowerCase()];
   }
 
@@ -47,15 +47,17 @@ class CityRepository {
     for (final line in citiesTsv.split('\n')) {
       if (line.trim().isEmpty) continue;
       final c = line.split('\t');
-      cities.add(City(
-        name: c[0],
-        asciiName: c[1],
-        countryCode: c[2],
-        latitude: double.parse(c[3]),
-        longitude: double.parse(c[4]),
-        timezone: c[5],
-        population: int.parse(c[6].trim()),
-      ));
+      cities.add(
+        City(
+          name: c[0],
+          asciiName: c[1],
+          countryCode: c[2],
+          latitude: double.parse(c[3]),
+          longitude: double.parse(c[4]),
+          timezone: c[5],
+          population: int.parse(c[6].trim()),
+        ),
+      );
     }
     final countries = <String, String>{};
     for (final line in countriesTsv.split('\n')) {
@@ -69,7 +71,7 @@ class CityRepository {
   /// Exact matches first, then prefix, then contains; each tier by
   /// population. Matches either the local or the ASCII name, ignoring case.
   List<City> search(String query, {int limit = 50}) {
-    final q = query.trim().toLowerCase();
+    final q = foldDiacritics(query.trim());
     if (q.isEmpty) return _cities.take(limit).toList();
     final exact = <City>[], prefix = <City>[], contains = <City>[];
     for (var i = 0; i < _cities.length; i++) {
@@ -106,23 +108,111 @@ class CityRepository {
     double? latitude,
     double? longitude,
     bool fromGps = false,
-  }) =>
-      PrayerLocation(
-        name: city.name,
-        countryCode: city.countryCode,
-        countryName: countryName(city.countryCode),
-        latitude: latitude ?? city.latitude,
-        longitude: longitude ?? city.longitude,
-        timezone: city.timezone,
-        fromGps: fromGps,
-      );
+  }) => PrayerLocation(
+    name: city.name,
+    countryCode: city.countryCode,
+    countryName: countryName(city.countryCode),
+    latitude: latitude ?? city.latitude,
+    longitude: longitude ?? city.longitude,
+    timezone: city.timezone,
+    fromGps: fromGps,
+  );
+}
+
+const _fold = {
+  'à': 'a',
+  'á': 'a',
+  'â': 'a',
+  'ã': 'a',
+  'ä': 'a',
+  'å': 'a',
+  'ā': 'a',
+  'ă': 'a',
+  'ą': 'a',
+  'æ': 'ae',
+  'ç': 'c',
+  'ć': 'c',
+  'č': 'c',
+  'ď': 'd',
+  'đ': 'd',
+  'ð': 'd',
+  'è': 'e',
+  'é': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'ē': 'e',
+  'ė': 'e',
+  'ę': 'e',
+  'ě': 'e',
+  'ğ': 'g',
+  'ģ': 'g',
+  'ì': 'i',
+  'í': 'i',
+  'î': 'i',
+  'ï': 'i',
+  'ī': 'i',
+  'į': 'i',
+  'ı': 'i',
+  'ķ': 'k',
+  'ł': 'l',
+  'ľ': 'l',
+  'ļ': 'l',
+  'ñ': 'n',
+  'ń': 'n',
+  'ň': 'n',
+  'ņ': 'n',
+  'ò': 'o',
+  'ó': 'o',
+  'ô': 'o',
+  'õ': 'o',
+  'ö': 'o',
+  'ø': 'o',
+  'ō': 'o',
+  'ő': 'o',
+  'œ': 'oe',
+  'ŕ': 'r',
+  'ř': 'r',
+  'ś': 's',
+  'š': 's',
+  'ş': 's',
+  'ș': 's',
+  'ß': 'ss',
+  'ť': 't',
+  'ţ': 't',
+  'ț': 't',
+  'þ': 'th',
+  'ù': 'u',
+  'ú': 'u',
+  'û': 'u',
+  'ü': 'u',
+  'ū': 'u',
+  'ů': 'u',
+  'ű': 'u',
+  'ų': 'u',
+  'ý': 'y',
+  'ÿ': 'y',
+  'ź': 'z',
+  'ż': 'z',
+  'ž': 'z',
+};
+
+/// Lower-cases [s] and strips common Latin diacritics (ü→u, ł→l, ß→ss), so
+/// "zurich" finds Zürich even though GeoNames spells it "Zuerich" in ASCII.
+String foldDiacritics(String s) {
+  final lower = s.toLowerCase();
+  final out = StringBuffer();
+  for (final ch in lower.split('')) {
+    out.write(_fold[ch] ?? ch);
+  }
+  return out.toString();
 }
 
 double _haversine(double lat1, double lng1, double lat2, double lng2) {
   const toRad = math.pi / 180;
   final dLat = (lat2 - lat1) * toRad;
   final dLng = (lng2 - lng1) * toRad;
-  final a = math.pow(math.sin(dLat / 2), 2) +
+  final a =
+      math.pow(math.sin(dLat / 2), 2) +
       math.cos(lat1 * toRad) *
           math.cos(lat2 * toRad) *
           math.pow(math.sin(dLng / 2), 2);

@@ -29,8 +29,9 @@ Widget app(Widget child, PrayerLocation? location, DateTime now) =>
 void main() {
   setUpAll(tzdata.initializeTimeZones);
 
-  testWidgets('shows all six times, the location and the method',
-      (tester) async {
+  testWidgets('shows all six times, the location and the method', (
+    tester,
+  ) async {
     // 06:00 UTC = 11:00 in Lahore: Fajr and Sunrise passed, Dhuhr next.
     await tester.pumpWidget(
       app(const PrayerTimesScreen(), lahore, DateTime.utc(2026, 12, 6, 6)),
@@ -55,6 +56,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Next: Fajr tomorrow at'), findsOneWidget);
     expect(find.byIcon(Icons.check_rounded), findsNWidgets(5));
+  });
+
+  testWidgets('a next prayer from last night still shows its countdown', (
+    tester,
+  ) async {
+    const reykjavik = PrayerLocation(
+      name: 'Reykjavík',
+      countryCode: 'IS',
+      countryName: 'Iceland',
+      latitude: 64.1355,
+      longitude: -21.8954,
+      timezone: 'Atlantic/Reykjavik',
+      fromGps: false,
+    );
+    // 00:02 on 22 June: the 21 June Maghrib (just after midnight) is next.
+    await tester.pumpWidget(
+      app(
+        const PrayerTimesScreen(),
+        reykjavik,
+        DateTime.utc(2026, 6, 22, 0, 2),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Next: Maghrib at'), findsOneWidget);
+    expect(find.textContaining('tomorrow'), findsNothing);
   });
 
   testWidgets('without a location asks the user to set one', (tester) async {
