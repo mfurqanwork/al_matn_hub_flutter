@@ -4,7 +4,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 class ContinueReadingBanner extends StatelessWidget {
   final String title;
   final String subtitle;
-  final String icon;
+  final String? icon;
+
+  /// Replaces the [icon] image inside the same circle when set.
+  final Widget? leading;
   final VoidCallback onTap;
   final double height;
 
@@ -12,10 +15,11 @@ class ContinueReadingBanner extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.onTap,
     this.height = 100,
-  });
+  }) : assert(icon != null || leading != null);
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +58,7 @@ class ContinueReadingBanner extends StatelessWidget {
                         color: Colors.white.withOpacity(0.2),
                         shape: BoxShape.circle,
                       ),
-                      child: Image.asset(icon, width: 24, height: 24),
+                      child: leading ?? Image.asset(icon!, width: 24, height: 24),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
