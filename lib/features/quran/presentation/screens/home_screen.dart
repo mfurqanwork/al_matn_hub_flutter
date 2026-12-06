@@ -5,6 +5,7 @@ import '../providers/quran_reader_notifier.dart';
 import '../../../../core/utils/quran_helpers.dart';
 import '../../../hadith/domain/providers/hadith_providers.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
+import '../../../prayer_times/presentation/widgets/next_prayer_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -39,6 +40,17 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: Image.asset(
+              'assets/icons/ic_settings.png',
+              width: 24,
+              height: 24,
+            ),
+            onPressed: () => context.push('/settings'),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -49,6 +61,8 @@ class HomeScreen extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const NextPrayerCard(),
+                const SizedBox(height: 12),
                 ContinueReadingBanner(
                   title: 'Continue Quran',
                   subtitle: '$lastReadLabel · Page $lastReadPage',

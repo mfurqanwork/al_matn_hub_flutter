@@ -9,6 +9,9 @@ import '../features/quran/presentation/screens/bookmarks_screen.dart';
 import '../features/hadith/presentation/screens/hadith_picker_screen.dart';
 import '../features/hadith/presentation/screens/hadith_chapters_screen.dart';
 import '../features/hadith/presentation/screens/hadith_reader_screen.dart';
+import '../features/prayer_times/presentation/screens/prayer_times_screen.dart';
+import '../features/prayer_times/presentation/screens/city_picker_screen.dart';
+import '../features/settings/presentation/screens/settings_screen.dart';
 import 'constants/app_constants.dart';
 
 // Top-level router instance used by MaterialApp.router
@@ -66,6 +69,20 @@ final GoRouter appRouter = GoRouter(
         GoRoute(
           path: '/bookmarks',
           builder: (context, state) => const BookmarksScreen(),
+        ),
+        GoRoute(
+          path: '/prayer-times',
+          builder: (context, state) => const PrayerTimesScreen(),
+        ),
+        GoRoute(
+          path: '/settings',
+          builder: (context, state) => const SettingsScreen(),
+          routes: [
+            GoRoute(
+              path: 'city',
+              builder: (context, state) => const CityPickerScreen(),
+            ),
+          ],
         ),
       ],
     ),

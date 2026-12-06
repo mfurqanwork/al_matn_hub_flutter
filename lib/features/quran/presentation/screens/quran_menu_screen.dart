@@ -7,6 +7,7 @@ import '../providers/quran_reader_notifier.dart';
 import '../../../../core/utils/quran_helpers.dart';
 import '../widgets/surah_list_tile.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
+import '../../../../core/widgets/settings_tile.dart';
 
 class QuranMenuScreen extends ConsumerWidget {
   const QuranMenuScreen({super.key});
@@ -51,42 +52,15 @@ class QuranMenuScreen extends ConsumerWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 2),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 0,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey.shade100),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.history_toggle_off_rounded,
-                      size: 20,
-                      color: Colors.grey.shade600,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Auto Track Last Read',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade800,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    Switch.adaptive(
-                      value: readerState.value?.autoTracingEnabled ?? true,
-                      activeColor: const Color(0xFF007A33),
-                      onChanged: (val) => ref
-                          .read(quranReaderNotifierProvider.notifier)
-                          .toggleAutoTracing(),
-                    ),
-                  ],
+              child: SettingsTile(
+                icon: Icons.history_toggle_off_rounded,
+                title: 'Auto Track Last Read',
+                trailing: Switch.adaptive(
+                  value: readerState.value?.autoTracingEnabled ?? true,
+                  activeColor: const Color(0xFF007A33),
+                  onChanged: (val) => ref
+                      .read(quranReaderNotifierProvider.notifier)
+                      .toggleAutoTracing(),
                 ),
               ),
             ),

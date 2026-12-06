@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'core/router.dart';
 import 'features/hadith/data/models/hadith_model.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  tzdata.initializeTimeZones();
   
   await Hive.initFlutter();
   Hive.registerAdapter(HadithAdapter());

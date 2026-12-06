@@ -1,15 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class MainScreen extends StatefulWidget {
+import '../../../prayer_times/domain/location_sync.dart';
+
+class MainScreen extends ConsumerStatefulWidget {
   final Widget child;
   const MainScreen({super.key, required this.child});
 
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  ConsumerState<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends ConsumerState<MainScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _syncLocation);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncLocation());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Re-checks GPS on open and resume while auto-detect is on. Never asks
+  /// for permission here.
+  Future<void> _syncLocation() async {
+    final outcome = await ref
+        .read(locationSyncProvider)
+        .sync(userInitiated: false);
+    final message = syncMessage(outcome, userInitiated: false);
+    if (message == null || !mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   int _calculateSelectedIndex(BuildContext context) {
     final String location = GoRouterState.of(context).uri.toString();
     if (location.startsWith('/quran')) {
