@@ -14,4 +14,8 @@ abstract final class AppConstants {
   static const String prefBookmarks = 'bookmarks';
   static const String prefQuranAutoTracing = 'quran_auto_tracing';
   static const String prefHadithAutoTracing = 'hadith_auto_tracing';
+  static const String prefPrayerAutoDetect = 'prayer_auto_detect';
+  static const String prefPrayerLocation = 'prayer_location';
+  static const String prefPrayerMethod = 'prayer_method';
+  static const String prefPrayerAsr = 'prayer_asr';
 }
