@@ -12,7 +12,8 @@ class PrayerTimesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final settings = ref.watch(prayerSettingsProvider).value;
+    final settingsAsync = ref.watch(prayerSettingsProvider);
+    final settings = settingsAsync.value;
     final day = ref.watch(todayPrayersProvider);
     final next = ref.watch(nextPrayerProvider);
     final now = ref.watch(nowProvider);
@@ -48,7 +49,9 @@ class PrayerTimesScreen extends ConsumerWidget {
         foregroundColor: const Color(0xFF1A1A1A),
         elevation: 0,
       ),
-      body: settings == null
+      body: settingsAsync.hasError
+          ? Center(child: Text('Error: ${settingsAsync.error}'))
+          : settings == null
           ? Center(
               child: CircularProgressIndicator(
                 color: theme.colorScheme.primary,

@@ -30,7 +30,7 @@ class NextPrayerCard extends ConsumerWidget {
     }
     final time = TimeOfDay.fromDateTime(next.time).format(context);
     return ContinueReadingBanner(
-      title: 'Next: ${next.slot.label}  $time',
+      title: 'Next: ${next.slot.label} · $time',
       subtitle: '${formatCountdown(next.remaining)} · ${location.name}',
       leading: _icon,
       onTap: () => context.push('/prayer-times'),
