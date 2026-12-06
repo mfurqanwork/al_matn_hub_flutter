@@ -1,4 +1,4 @@
-package com.example.al_matn_hub_flutter
+package com.pengopal.almatnhub
 
 import io.flutter.embedding.android.FlutterActivity
 
