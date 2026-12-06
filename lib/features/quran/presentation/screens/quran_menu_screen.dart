@@ -182,7 +182,6 @@ class _SurahTabBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filtered = ref.watch(filteredSurahListProvider);
-    final theme = Theme.of(context);
 
     return Column(
       children: [

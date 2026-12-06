@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../prayer_times/domain/location_sync.dart';
+import '../../../updates/domain/update_controller.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   final Widget child;
@@ -18,14 +19,23 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _syncLocation);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _syncLocation());
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncLocation();
+      // Once per launch; does nothing where updates are off.
+      ref.read(updateControllerProvider.notifier).check();
+    });
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  void _onResume() {
+    _syncLocation();
+    ref.read(updateControllerProvider.notifier).resumed();
   }
 
   /// Re-checks GPS on open and resume while auto-detect is on. Never asks
