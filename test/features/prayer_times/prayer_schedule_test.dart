@@ -1,0 +1,187 @@
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_location.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_method.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+const lahore = PrayerLocation(
+  name: 'Lahore',
+  countryCode: 'PK',
+  countryName: 'Pakistan',
+  latitude: 31.5497,
+  longitude: 74.3436,
+  timezone: 'Asia/Karachi',
+  fromGps: false,
+);
+const dubai = PrayerLocation(
+  name: 'Dubai',
+  countryCode: 'AE',
+  countryName: 'United Arab Emirates',
+  latitude: 25.0772,
+  longitude: 55.3093,
+  timezone: 'Asia/Dubai',
+  fromGps: false,
+);
+const tromso = PrayerLocation(
+  name: 'Tromsø',
+  countryCode: 'NO',
+  countryName: 'Norway',
+  latitude: 69.6496,
+  longitude: 18.9560,
+  timezone: 'Europe/Oslo',
+  fromGps: false,
+);
+
+PrayerDay dayFor(PrayerLocation loc, DateTime now,
+        {AsrMadhab asr = AsrMadhab.standard}) =>
+    computePrayerDay(
+      location: loc,
+      method: recommendedMethodFor(loc.countryCode),
+      asr: asr,
+      now: now,
+    );
+
+NextPrayer nextFor(PrayerLocation loc, DateTime now) => computeNextPrayer(
+      location: loc,
+      method: recommendedMethodFor(loc.countryCode),
+      asr: recommendedAsrFor(loc.countryCode),
+      now: now,
+    );
+
+void main() {
+  setUpAll(tzdata.initializeTimeZones);
+
+  test('recommended defaults', () {
+    expect(recommendedMethodFor('PK'), PrayerMethod.karachi);
+    expect(recommendedMethodFor('SA'), PrayerMethod.ummAlQura);
+    expect(recommendedMethodFor('AE'), PrayerMethod.dubai);
+    expect(recommendedMethodFor('EG'), PrayerMethod.egyptian);
+    expect(recommendedMethodFor('TR'), PrayerMethod.turkiye);
+    expect(recommendedMethodFor('US'), PrayerMethod.northAmerica);
+    expect(recommendedMethodFor('MY'), PrayerMethod.singapore);
+    expect(recommendedMethodFor('GB'), PrayerMethod.muslimWorldLeague);
+    expect(recommendedAsrFor('PK'), AsrMadhab.hanafi);
+    expect(recommendedAsrFor('TR'), AsrMadhab.hanafi);
+    expect(recommendedAsrFor('SA'), AsrMadhab.standard);
+  });
+
+  test('times are ordered', () {
+    final t = dayFor(lahore, DateTime.utc(2026, 12, 6, 6)).times;
+    final order = [
+      PrayerSlot.fajr,
+      PrayerSlot.sunrise,
+      PrayerSlot.dhuhr,
+      PrayerSlot.asr,
+      PrayerSlot.maghrib,
+      PrayerSlot.isha,
+    ];
+    for (var i = 1; i < order.length; i++) {
+      expect(t[order[i - 1]]!.isBefore(t[order[i]]!), isTrue,
+          reason: '${order[i - 1]} before ${order[i]}');
+    }
+  });
+
+  test("times are in the city's zone", () {
+    final t = dayFor(dubai, DateTime.utc(2026, 12, 6, 6)).times;
+    for (final time in t.values) {
+      expect(time.timeZoneOffset, const Duration(hours: 4));
+      expect(time.location.name, 'Asia/Dubai');
+    }
+  });
+
+  test('Lahore dhuhr is near noon', () {
+    final dhuhr = dayFor(lahore, DateTime.utc(2026, 12, 6, 6))
+        .times[PrayerSlot.dhuhr]!;
+    expect(dhuhr.hour, anyOf(11, 12));
+  });
+
+  test('hanafi asr is later than standard', () {
+    final now = DateTime.utc(2026, 12, 6, 6);
+    final std = dayFor(lahore, now).times[PrayerSlot.asr]!;
+    final hanafi =
+        dayFor(lahore, now, asr: AsrMadhab.hanafi).times[PrayerSlot.asr]!;
+    expect(hanafi.isAfter(std), isTrue);
+  });
+
+  test("uses the city's local date, not the device's", () {
+    // 00:30 on Dec 7 in Karachi, 23:30 on Dec 6 in Dubai.
+    final now = DateTime.utc(2026, 12, 6, 19, 30);
+    final d = dayFor(dubai, now).date;
+    final l = dayFor(lahore, now).date;
+    expect([d.year, d.month, d.day], [2026, 12, 6]);
+    expect([l.year, l.month, l.day], [2026, 12, 7]);
+  });
+
+  test("next prayer before fajr is today's fajr", () {
+    final karachi = tz.getLocation('Asia/Karachi');
+    final now = tz.TZDateTime(karachi, 2026, 12, 6, 3);
+    final next = nextFor(lahore, now);
+    expect(next.slot, PrayerSlot.fajr);
+    expect([next.time.year, next.time.month, next.time.day], [2026, 12, 6]);
+  });
+
+  test("next prayer after isha is tomorrow's fajr", () {
+    final karachi = tz.getLocation('Asia/Karachi');
+    final now = tz.TZDateTime(karachi, 2026, 12, 6, 23);
+    final next = nextFor(lahore, now);
+    expect(next.slot, PrayerSlot.fajr);
+    expect([next.time.year, next.time.month, next.time.day], [2026, 12, 7]);
+    expect(next.remaining > Duration.zero, isTrue);
+  });
+
+  test('sunrise is never next', () {
+    final fajr = dayFor(lahore, DateTime.utc(2026, 12, 6, 6))
+        .times[PrayerSlot.fajr]!;
+    final next = nextFor(lahore, fajr.add(const Duration(minutes: 1)));
+    expect(next.slot, PrayerSlot.dhuhr);
+  });
+
+  test('polar summer does not throw', () {
+    final t = dayFor(tromso, DateTime.utc(2026, 6, 21, 12)).times;
+    expect(t.length, 6);
+    expect(t[PrayerSlot.dhuhr]!.isBefore(t[PrayerSlot.maghrib]!), isTrue);
+  });
+
+  test('formatCountdown', () {
+    expect(formatCountdown(const Duration(hours: 1, minutes: 12, seconds: 5)),
+        'in 1h 12m');
+    expect(formatCountdown(const Duration(minutes: 12, seconds: 59)),
+        'in 12m');
+    expect(formatCountdown(const Duration(seconds: 45)), 'in 45s');
+    expect(formatCountdown(const Duration(hours: 2)), 'in 2h 0m');
+  });
+
+  test('timezoneNote names the city and its offset', () {
+    final now = DateTime.utc(2026, 12, 6, 6);
+    if (now.toLocal().timeZoneOffset == const Duration(hours: 4)) return;
+    final note = timezoneNote(dubai, now);
+    expect(note, contains('Dubai'));
+    expect(note, contains('GMT+4'));
+  });
+
+  test('timezoneNote is null when offsets match', () {
+    final now = DateTime.utc(2026, 12, 6, 6);
+    final offset = now.toLocal().timeZoneOffset;
+    // A fixed-offset Etc zone with the machine's current offset, where one
+    // exists (Etc/GMT signs are inverted).
+    if (offset.inMinutes % 60 != 0) return;
+    final h = offset.inHours;
+    final name = h == 0 ? 'Etc/UTC' : 'Etc/GMT${h > 0 ? '-' : '+'}${h.abs()}';
+    final here = PrayerLocation(
+      name: 'Here',
+      countryCode: 'XX',
+      countryName: 'Here',
+      latitude: 0,
+      longitude: 0,
+      timezone: name,
+      fromGps: false,
+    );
+    expect(timezoneNote(here, now), isNull);
+  });
+
+  test('PrayerLocation json round-trips', () {
+    expect(PrayerLocation.fromJson(lahore.toJson()), lahore);
+    expect(lahore.label, 'Lahore, Pakistan');
+  });
+}
