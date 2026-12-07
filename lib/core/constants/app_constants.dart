@@ -19,4 +19,9 @@ abstract final class AppConstants {
   static const String prefPrayerMethod = 'prayer_method';
   static const String prefPrayerAsr = 'prayer_asr';
   static const String prefHijriAdjustment = 'prayer_hijri_adjustment';
+  static const String prefNotificationsAllowed = 'notifications_allowed';
+  static const String prefNotificationsExact = 'notifications_exact';
+
+  /// Followed by a NotificationKind name, e.g. `notification_kind_dhuhr`.
+  static const String prefNotificationKindPrefix = 'notification_kind_';
 }

@@ -49,7 +49,10 @@ class ContinueReadingBanner extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 child: Row(
                   children: [
                     Container(
@@ -58,7 +61,8 @@ class ContinueReadingBanner extends StatelessWidget {
                         color: Colors.white.withOpacity(0.2),
                         shape: BoxShape.circle,
                       ),
-                      child: leading ?? Image.asset(icon!, width: 24, height: 24),
+                      child:
+                          leading ?? Image.asset(icon!, width: 24, height: 24),
                     ),
                     const SizedBox(width: 16),
                     Expanded(

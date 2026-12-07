@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 String formatHadithReference(String? reference) {
   if (reference == null || reference.isEmpty) return '';
   if (!reference.startsWith('http')) return reference;
-  
+
   final part = reference.split('/').last;
   if (part.contains(':')) {
     final components = part.split(':');
