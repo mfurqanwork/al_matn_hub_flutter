@@ -10,7 +10,7 @@ import 'package:ota_update/ota_update.dart';
 Release release(String version, {bool apk = true}) => Release(
   version: version,
   apkUrl: apk ? 'https://example.test/Al-Matn-Hub-$version.apk' : null,
-  apkSize: 1,
+  apkSize: 156222524,
   sha256: null,
   pageUrl: releasesPage,
 );
@@ -175,9 +175,12 @@ void main() {
     });
   });
 
-  test('every update downloads to the same file, so old APKs never pile up', () {
-    expect(updateApkFileName, 'update.apk');
-  });
+  test(
+    'every update downloads to the same file, so old APKs never pile up',
+    () {
+      expect(updateApkFileName, 'update.apk');
+    },
+  );
 
   test('a failed download can be retried without checking again', () async {
     final fake = FakeUpdateService(remote: release('1.1.0'));
@@ -215,22 +218,25 @@ void main() {
     expect(s.release?.version, '1.1.0');
   });
 
-  test('coming back from a cancelled installer offers the update again', () async {
-    final fake = FakeUpdateService(remote: release('1.1.0'));
-    final c = container(fake);
-    final notifier = c.read(updateControllerProvider.notifier);
-    await notifier.check();
-    final done = notifier.install();
-    await Future<void>.delayed(Duration.zero);
-    fake.progress!.add(const InstallStarted());
-    await fake.progress!.close();
-    await done;
-    expect(c.read(updateControllerProvider), isA<UpdateInstalling>());
+  test(
+    'coming back from a cancelled installer offers the update again',
+    () async {
+      final fake = FakeUpdateService(remote: release('1.1.0'));
+      final c = container(fake);
+      final notifier = c.read(updateControllerProvider.notifier);
+      await notifier.check();
+      final done = notifier.install();
+      await Future<void>.delayed(Duration.zero);
+      fake.progress!.add(const InstallStarted());
+      await fake.progress!.close();
+      await done;
+      expect(c.read(updateControllerProvider), isA<UpdateInstalling>());
 
-    notifier.resumed();
-    final s = c.read(updateControllerProvider);
-    expect((s as UpdateAvailable).release.version, '1.1.0');
-  });
+      notifier.resumed();
+      final s = c.read(updateControllerProvider);
+      expect((s as UpdateAvailable).release.version, '1.1.0');
+    },
+  );
 
   test('resuming at any other time changes nothing', () async {
     final c = container(FakeUpdateService(remote: release('1.0.0')));

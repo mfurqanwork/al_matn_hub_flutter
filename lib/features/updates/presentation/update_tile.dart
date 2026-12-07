@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/settings_tile.dart';
 import '../domain/update_controller.dart';
+import '../domain/update_logic.dart';
 
 /// Settings' "Version 1.0.0" row: checks for, downloads and installs updates.
 /// Where updates are off (not Android, or a debug build) it only shows the
@@ -25,10 +26,17 @@ class UpdateTile extends ConsumerWidget {
         UpdateUpToDate() => "You're up to date",
         UpdateAvailable(:final release) =>
           'Version ${release.version} is available — tap to update',
-        UpdateDownloading(:final percent) => 'Downloading $percent%',
+        UpdateDownloading(:final release, :final percent) => downloadLabel(
+          percent,
+          release.apkSize,
+        ),
         UpdateInstalling() => 'Opening the installer…',
         UpdateFailed(:final message, :final release) =>
           release == null ? message : '$message — tap to try again',
+      },
+      progress: switch (state) {
+        UpdateDownloading(:final percent) => percent / 100,
+        _ => null,
       },
       onTap: switch (state) {
         UpdateUnsupported() || UpdateChecking() || UpdateDownloading() => null,

@@ -80,3 +80,12 @@ int versionCodeFor(String version) {
   if (p == null) throw FormatException('Not a release version', version);
   return p[0] * 10000 + p[1] * 100 + p[2];
 }
+
+/// `Downloading 45% · 67.0 of 149.0 MB`; only the percentage when the APK's
+/// size is unknown (0).
+String downloadLabel(int percent, int totalBytes) {
+  if (totalBytes <= 0) return 'Downloading $percent%';
+  String mb(num bytes) => (bytes / (1024 * 1024)).toStringAsFixed(1);
+  return 'Downloading $percent% · ${mb(totalBytes * percent / 100)} of '
+      '${mb(totalBytes)} MB';
+}
