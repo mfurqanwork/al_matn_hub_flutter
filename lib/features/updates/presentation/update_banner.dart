@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/continue_reading_banner.dart';
 import '../domain/update_controller.dart';
+import '../domain/update_logic.dart';
 
 /// Home's "Update available" card, shown above the next-prayer card while an
 /// update is available, downloading, or failed and can be retried. Includes its own gap below, so Home
@@ -26,7 +27,7 @@ class UpdateBanner extends ConsumerWidget {
       ),
       UpdateDownloading(:final release, :final percent) => (
         release,
-        'Downloading $percent%',
+        downloadLabel(percent, release.apkSize),
       ),
       UpdateFailed(:final release?, :final message) => (
         release,

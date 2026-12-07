@@ -51,7 +51,33 @@ void main() {
     await tester.pump();
     expect(fake.installCalls, 1);
     expect(c.read(updateControllerProvider), isA<UpdateDownloading>());
-    expect(find.text('Downloading 0%'), findsOneWidget);
+    expect(find.text('Downloading 0% · 0.0 of 149.0 MB'), findsOneWidget);
+    await fake.progress!.close();
+  });
+
+  testWidgets('Settings shows a progress bar while downloading', (
+    tester,
+  ) async {
+    final fake = FakeUpdateService(remote: release('1.1.0'));
+    final c = await pump(tester, const SettingsScreen(), fake);
+    await c.read(updateControllerProvider.notifier).check();
+    await tester.pumpAndSettle();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+
+    await tester.tap(find.text('Version 1.0.0'));
+    await tester.pump();
+    fake.progress!.add(const InstallDownloading(45));
+    await tester.pump();
+    expect(find.text('Downloading 45% · 67.0 of 149.0 MB'), findsOneWidget);
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, 0.45);
+
+    fake.progress!.add(const InstallStarted());
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
     await fake.progress!.close();
   });
 
@@ -83,7 +109,7 @@ void main() {
     await tester.tap(find.text('Update available · Version 1.2.0'));
     await tester.pump();
     expect(fake.installCalls, 1);
-    expect(find.text('Downloading 0%'), findsOneWidget);
+    expect(find.text('Downloading 0% · 0.0 of 149.0 MB'), findsOneWidget);
     await fake.progress!.close();
   });
 

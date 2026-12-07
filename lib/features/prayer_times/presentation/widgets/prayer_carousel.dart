@@ -8,8 +8,9 @@ import '../../domain/prayer_schedule.dart';
 import '../../domain/prayer_settings.dart';
 import 'location_setup_sheet.dart';
 
-/// Home's prayer cards, two across: the prayer in progress, the next time
-/// with its countdown, then the times after it, swiped sideways. Invites the user to set a location until one is.
+/// Home's prayer cards, two across. Opens at the time in progress and the
+/// next one with its countdown; the times before are a swipe back, the times
+/// after a swipe forward. Invites the user to set a location until one is.
 class PrayerCarousel extends ConsumerStatefulWidget {
   const PrayerCarousel({super.key});
 
@@ -19,12 +20,14 @@ class PrayerCarousel extends ConsumerStatefulWidget {
 
 class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
   // Kept across rebuilds: the clock rebuilds this every second, and a new
-  // controller would throw the user back to the first card.
-  final _controller = PageController(viewportFraction: 0.47);
+  // controller would throw the user back. Made with the first times, so it
+  // opens at the one in progress; the list keeps that position as time
+  // moves on.
+  PageController? _controller;
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -32,8 +35,9 @@ class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
   Widget build(BuildContext context) {
     final location = ref.watch(prayerSettingsProvider).value?.location;
     final upcoming = ref.watch(upcomingTimesProvider);
+    final recent = ref.watch(recentTimesProvider);
 
-    if (location == null || upcoming == null) {
+    if (location == null || upcoming == null || recent == null) {
       return ContinueReadingBanner(
         title: 'Prayer Times',
         subtitle: 'Tap to set your location',
@@ -47,24 +51,28 @@ class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
     }
     if (upcoming.isEmpty) return const SizedBox.shrink();
 
-    // The prayer in progress (none between Sunrise and Dhuhr), then what is
-    // still to come.
-    final first = upcoming.first;
-    final current = first.previousSlot;
+    // The times before, the one in progress ("Now", unless it is Sunrise),
+    // the next one counting down, then what is still to come.
     final cards = <Widget>[
-      if (current != null && current != PrayerSlot.sunrise)
-        _NowCard(slot: current, time: first.previous),
-      _NextCard(first),
+      for (var i = 0; i < recent.length; i++)
+        i == recent.length - 1 && recent[i].slot != PrayerSlot.sunrise
+            ? _NowCard(slot: recent[i].slot, time: recent[i].time)
+            : _PastCard(slot: recent[i].slot, time: recent[i].time),
+      _NextCard(upcoming.first),
       for (final later in upcoming.skip(1)) _LaterCard(later),
     ];
+    final controller = _controller ??= PageController(
+      viewportFraction: 0.47,
+      initialPage: recent.isEmpty ? 0 : recent.length - 1,
+    );
 
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
     return SizedBox(
-      // 144 at normal text size: 14 padding each side, the badge, name, time
-      // and countdown, and the shadow's 8 below.
-      height: 144 * scale,
+      // 120 at normal text size: 14 padding each side, the badge, the name,
+      // the time line, and the shadow's 8 below.
+      height: 120 * scale,
       child: PageView.builder(
-        controller: _controller,
+        controller: controller,
         padEnds: false,
         itemCount: cards.length,
         itemBuilder: (context, i) => Padding(
@@ -167,26 +175,54 @@ class _CardBody extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 20,
+            fontSize: 22,
+            height: 1.2,
             fontWeight: FontWeight.bold,
             color: muted ? Colors.grey.shade500 : const Color(0xFF1A1A1A),
           ),
         ),
-        Text(
-          _clock(context, time),
-          maxLines: 1,
-          style: TextStyle(
-            fontSize: 14,
-            color: muted ? Colors.grey.shade500 : Colors.grey.shade800,
-          ),
+        const SizedBox(height: 2),
+        // The time, with the countdown beside it on the next card; both
+        // shrink rather than overflow at large text sizes.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  _clock(context, time),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: muted
+                        ? Colors.grey.shade500
+                        : const Color(0xFF1A1A1A),
+                  ),
+                ),
+              ),
+            ),
+            if (footer != null) ...[
+              const SizedBox(width: 6),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: footer,
+                ),
+              ),
+            ],
+          ],
         ),
-        ?footer,
       ],
     );
   }
@@ -209,6 +245,29 @@ class _NowCard extends StatelessWidget {
         size: 22,
         color: Colors.grey.shade500,
       ),
+    );
+  }
+}
+
+/// A time that has passed: a prayer gets a check, Sunrise and Qiyam don't.
+class _PastCard extends StatelessWidget {
+  const _PastCard({required this.slot, required this.time});
+
+  final PrayerSlot slot;
+  final DateTime time;
+
+  @override
+  Widget build(BuildContext context) {
+    return _CardBody(
+      label: slot.label,
+      time: time,
+      corner: slot.isPrayer
+          ? Icon(
+              Icons.check_circle_outline_rounded,
+              size: 22,
+              color: Colors.grey.shade400,
+            )
+          : null,
     );
   }
 }

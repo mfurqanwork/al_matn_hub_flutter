@@ -38,9 +38,30 @@ void main() {
     );
     await tester.pumpAndSettle();
     final carousel = tester.getSize(find.byType(PageView)).width;
-    final card = tester.getSize(find.byKey(const ValueKey('prayer-card-0')));
+    final card = tester.getSize(find.byKey(const ValueKey('prayer-card-4')));
     expect(card.width, lessThan(carousel / 2));
-    expect(card.height, lessThan(170));
+    expect(card.height, lessThan(120));
+  });
+
+  testWidgets('the countdown sits beside the time, not below it', (
+    tester,
+  ) async {
+    usePhone(tester);
+    // 11:00 in Lahore: Dhuhr next, at 11:55.
+    await tester.pumpWidget(
+      app(home(const PrayerCarousel()), lahore, DateTime.utc(2026, 12, 6, 6)),
+    );
+    await tester.pumpAndSettle();
+    final countdown = tester.getBottomRight(find.text('-00:55:00'));
+    final time = tester.getBottomRight(
+      find.descendant(
+        of: find.byKey(const ValueKey('prayer-card-5')),
+        matching: find.textContaining(RegExp(r'^\d{1,2}:\d\d [AP]M$')),
+      ),
+    );
+    expect(countdown.dy, closeTo(time.dy, 2));
+    expect(countdown.dx, greaterThan(time.dx));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the current prayer is Now and the next one counts down', (
@@ -77,7 +98,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Now'), findsNothing);
-    expect(find.text('Sunrise'), findsNothing);
+    // Sunrise, the time in progress, is first; it is not a prayer.
+    expect(find.text('Sunrise'), findsOneWidget);
     expect(find.text('Next'), findsOneWidget);
     expect(find.text('Dhuhr'), findsOneWidget);
     expect(find.text('-00:55:00'), findsOneWidget);
@@ -93,6 +115,33 @@ void main() {
     expect(find.text('Isha'), findsOneWidget);
     expect(find.text('Qiyam'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^-0\d:\d\d:\d\d$')), findsOneWidget);
+  });
+
+  testWidgets('opens at the time in progress; earlier ones are a swipe back', (
+    tester,
+  ) async {
+    usePhone(tester);
+    // 12:30 in Lahore: Dhuhr in progress, Fajr and Sunrise before it.
+    await tester.pumpWidget(
+      app(
+        home(const PrayerCarousel()),
+        lahore,
+        DateTime.utc(2026, 12, 6, 7, 30),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('prayer-card-4'))).dx,
+      tester.getTopLeft(find.byType(PageView)).dx,
+    );
+    expect(find.text('Fajr'), findsNothing);
+    await tester.dragUntilVisible(
+      find.text('Fajr'),
+      find.byType(PageView),
+      const Offset(150, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Fajr'), findsOneWidget);
   });
 
   testWidgets('swiping shows later times', (tester) async {

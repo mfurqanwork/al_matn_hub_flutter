@@ -30,6 +30,16 @@ final cityDateProvider = Provider<DateTime?>((ref) {
   );
 });
 
+/// The phone's own calendar date, for when no city is set.
+final deviceDateProvider = Provider<DateTime>(
+  (ref) => ref.watch(
+    nowProvider.select((now) {
+      final local = now.toLocal();
+      return DateTime(local.year, local.month, local.day);
+    }),
+  ),
+);
+
 /// Yesterday, today and tomorrow for the current location; null until a
 /// location is set.
 final _prayerDaysProvider = Provider<List<PrayerDay>?>((ref) {
@@ -82,6 +92,13 @@ final upcomingTimesProvider = Provider<List<UpcomingTime>?>((ref) {
   final days = ref.watch(_prayerDaysProvider);
   if (days == null) return null;
   return upcomingTimes(days, ref.watch(nowProvider));
+});
+
+/// The five times before now for Home's carousel, the one in progress last.
+final recentTimesProvider = Provider<List<PastTime>?>((ref) {
+  final days = ref.watch(_prayerDaysProvider);
+  if (days == null) return null;
+  return recentTimes(days, ref.watch(nowProvider));
 });
 
 /// Today's times in the location's own time zone; null until a location is set.

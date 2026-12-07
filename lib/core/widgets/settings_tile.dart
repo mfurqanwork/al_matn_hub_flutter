@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// A white rounded settings row: icon, title, and either a [trailing]
-/// control (e.g. a switch) or a [value] with a chevron when [onTap] is set.
+/// control (e.g. a switch) or a [value] with a chevron when [onTap] is set,
+/// and a [progress] bar (0 to 1) under the value while something runs.
 class SettingsTile extends StatelessWidget {
   const SettingsTile({
     super.key,
@@ -10,6 +11,7 @@ class SettingsTile extends StatelessWidget {
     this.value,
     this.trailing,
     this.onTap,
+    this.progress,
   });
 
   final IconData icon;
@@ -17,6 +19,7 @@ class SettingsTile extends StatelessWidget {
   final String? value;
   final Widget? trailing;
   final VoidCallback? onTap;
+  final double? progress;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +60,18 @@ class SettingsTile extends StatelessWidget {
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  if (progress != null) ...[
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(2),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 4,
+                        color: Theme.of(context).colorScheme.primary,
+                        backgroundColor: Colors.grey.shade200,
+                      ),
                     ),
                   ],
                 ],

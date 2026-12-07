@@ -6,6 +6,7 @@ import '../../../../core/utils/quran_helpers.dart';
 import '../../../hadith/domain/providers/hadith_providers.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
 import '../../../prayer_times/presentation/widgets/prayer_carousel.dart';
+import '../../../prayer_times/presentation/widgets/today_title.dart';
 import '../../../updates/presentation/update_banner.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -28,19 +29,7 @@ class HomeScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        title: Row(
-          children: [
-            Image.asset('assets/icons/logo.png', width: 32, height: 32),
-            const SizedBox(width: 8),
-            Text(
-              'Al-Matn Hub',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF1A1A1A),
-              ),
-            ),
-          ],
-        ),
+        title: const TodayTitle(),
         actions: [
           IconButton(
             icon: Image.asset(

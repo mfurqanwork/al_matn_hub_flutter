@@ -79,4 +79,21 @@ void main() {
     expect(versionCodeFor('1.2.3'), 10203);
     expect(versionCodeFor('v2.10.5'), 21005);
   });
+
+  group('downloadLabel', () {
+    test('shows the percentage and the megabytes', () {
+      expect(
+        downloadLabel(45, 156222524),
+        'Downloading 45% · 67.0 of 149.0 MB',
+      );
+      expect(
+        downloadLabel(100, 156222524),
+        'Downloading 100% · 149.0 of 149.0 MB',
+      );
+    });
+
+    test('shows only the percentage when the size is unknown', () {
+      expect(downloadLabel(45, 0), 'Downloading 45%');
+    });
+  });
 }

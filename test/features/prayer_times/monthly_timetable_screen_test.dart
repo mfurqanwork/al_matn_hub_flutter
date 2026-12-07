@@ -57,6 +57,28 @@ void main() {
     expect(colourOf(7), isNot(primary));
   });
 
+  testWidgets('times carry AM or PM', (tester) async {
+    usePhone(tester);
+    await tester.pumpWidget(app(const MonthlyTimetableScreen(), lahore, dec6));
+    await tester.pumpAndSettle();
+    final times = find.descendant(
+      of: dayRow(7),
+      matching: find.textContaining(RegExp(r'^\d{1,2}:\d\d [AP]M$')),
+    );
+    expect(times, findsNWidgets(6));
+  });
+
+  testWidgets('fits a 360 dp phone at normal text size', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app(const MonthlyTimetableScreen(), lahore, dec6));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(find.text('Day')).dx, greaterThanOrEqualTo(16));
+    expect(tester.getTopRight(find.text('Isha')).dx, lessThanOrEqualTo(344));
+  });
+
   testWidgets('the arrows change month', (tester) async {
     usePhone(tester);
     await tester.pumpWidget(app(const MonthlyTimetableScreen(), lahore, dec6));

@@ -118,16 +118,21 @@ class UpcomingTime {
     required this.slot,
     required this.time,
     required this.previous,
-    this.previousSlot,
   });
 
   final PrayerSlot slot;
   final tz.TZDateTime time;
   final tz.TZDateTime previous;
-
-  /// The time before this one; null when [days] hold nothing earlier.
-  final PrayerSlot? previousSlot;
 }
+
+/// A time that has already begun.
+typedef PastTime = ({PrayerSlot slot, tz.TZDateTime time});
+
+/// Every time across [days], every slot included, in time order.
+List<PastTime> _timeline(List<PrayerDay> days) => [
+  for (final day in days)
+    for (final e in day.times.entries) (slot: e.key, time: e.value),
+]..sort((a, b) => a.time.compareTo(b.time));
 
 /// The next [count] times after [now] across [days], every slot included, in
 /// time order. Pass yesterday, today and tomorrow: last night's Qiyam (and,
@@ -137,10 +142,7 @@ List<UpcomingTime> upcomingTimes(
   DateTime now, {
   int count = 6,
 }) {
-  final all = [
-    for (final day in days)
-      for (final e in day.times.entries) (slot: e.key, time: e.value),
-  ]..sort((a, b) => a.time.compareTo(b.time));
+  final all = _timeline(days);
   final firstAhead = all.indexWhere((e) => e.time.isAfter(now));
   if (firstAhead < 0) return const [];
   return [
@@ -149,9 +151,19 @@ List<UpcomingTime> upcomingTimes(
         slot: all[i].slot,
         time: all[i].time,
         previous: i > 0 ? all[i - 1].time : all[i].time,
-        previousSlot: i > 0 ? all[i - 1].slot : null,
       ),
   ];
+}
+
+/// The last [count] times that began at or before [now] across [days],
+/// oldest first: the last one is the time in progress.
+List<PastTime> recentTimes(
+  List<PrayerDay> days,
+  DateTime now, {
+  int count = 5,
+}) {
+  final past = _timeline(days).where((e) => !e.time.isAfter(now)).toList();
+  return past.sublist(past.length - count.clamp(0, past.length));
 }
 
 PrayerDay _dayOffset(
