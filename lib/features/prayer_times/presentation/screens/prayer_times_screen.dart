@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../domain/prayer_providers.dart';
 import '../../domain/prayer_schedule.dart';
 import '../../domain/prayer_settings.dart';
+import '../widgets/page_dots.dart';
+import '../widgets/prayer_app_bar_title.dart';
+import '../widgets/prayer_day_view.dart';
 
 class PrayerTimesScreen extends ConsumerWidget {
   const PrayerTimesScreen({super.key});
@@ -14,27 +17,14 @@ class PrayerTimesScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final settingsAsync = ref.watch(prayerSettingsProvider);
     final settings = settingsAsync.value;
-    final day = ref.watch(todayPrayersProvider);
-    final next = ref.watch(nextPrayerProvider);
+    final week = ref.watch(prayerWeekProvider);
+    final cityDate = ref.watch(cityDateProvider);
     final now = ref.watch(nowProvider);
     final location = settings?.location;
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset('assets/icons/logo.png', width: 28, height: 28),
-            const SizedBox(width: 8),
-            Text(
-              'Prayer Times',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontFamily: 'Amiri',
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
+        title: const PrayerAppBarTitle('Prayer Times'),
         centerTitle: false,
         automaticallyImplyLeading: false,
         titleSpacing: 20,
@@ -57,51 +47,44 @@ class PrayerTimesScreen extends ConsumerWidget {
                 color: theme.colorScheme.primary,
               ),
             )
-          : location == null || day == null
+          : location == null || week == null || cityDate == null
           ? const _NoLocation()
-          : ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _LocationHeader(
-                  label: location.label,
-                  date: MaterialLocalizations.of(
-                    context,
-                  ).formatFullDate(day.date),
-                  note: timezoneNote(location, now),
-                ),
-                const SizedBox(height: 16),
-                for (final slot in PrayerSlot.values) ...[
-                  _PrayerRow(
-                    slot: slot,
-                    time: day.times[slot]!,
-                    isPast: slot.isPrayer && !day.times[slot]!.isAfter(now),
-                    countdown: next != null && next.time == day.times[slot]
-                        ? formatCountdown(next.remaining)
-                        : null,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: _LocationHeader(
+                    label: location.label,
+                    note: timezoneNote(location, now),
                   ),
-                  const SizedBox(height: 8),
-                ],
-                // The next prayer isn't one of today's rows: tomorrow's Fajr,
-                // or (far north in summer) last night's Maghrib/Isha falling
-                // after midnight.
-                if (next != null && !day.times.containsValue(next.time)) ...[
-                  Text(
-                    'Next: ${next.slot.label} '
-                    '${next.time.day != day.date.day ? 'tomorrow ' : ''}at '
-                    '${TimeOfDay.fromDateTime(next.time).format(context)} · '
-                    '${formatCountdown(next.remaining)}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: theme.colorScheme.primary,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () => context.push('/prayer-times/month'),
+                      icon: const Icon(Icons.calendar_month_rounded, size: 20),
+                      label: const Text('Monthly Timetable'),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                ],
-                const SizedBox(height: 8),
-                Text(
-                  '${settings.method.label} method · ${settings.asr.label} Asr',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                ),
+                Expanded(
+                  child: _WeekPager(
+                    // A new city date starts the week over on today.
+                    key: ValueKey(cityDate),
+                    week: week,
+                    hijriAdjustment: settings.hijriAdjustment,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  child: Text(
+                    '${settings.method.label} method · '
+                    '${settings.asr.label} Asr',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
                 ),
               ],
             ),
@@ -109,15 +92,68 @@ class PrayerTimesScreen extends ConsumerWidget {
   }
 }
 
-class _LocationHeader extends StatelessWidget {
-  const _LocationHeader({
-    required this.label,
-    required this.date,
-    required this.note,
+/// The week around today, today in the middle, with dots under it.
+class _WeekPager extends ConsumerStatefulWidget {
+  const _WeekPager({
+    super.key,
+    required this.week,
+    required this.hijriAdjustment,
   });
 
+  final List<PrayerDay> week;
+  final int hijriAdjustment;
+
+  static const today = 3;
+
+  @override
+  ConsumerState<_WeekPager> createState() => _WeekPagerState();
+}
+
+class _WeekPagerState extends ConsumerState<_WeekPager> {
+  final _controller = PageController(initialPage: _WeekPager.today);
+  var _index = _WeekPager.today;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: widget.week.length,
+            onPageChanged: (i) => setState(() => _index = i),
+            itemBuilder: (context, i) => i == _WeekPager.today
+                ? Consumer(
+                    builder: (context, ref, _) => PrayerDayView(
+                      day: widget.week[i],
+                      hijriAdjustment: widget.hijriAdjustment,
+                      now: ref.watch(nowProvider),
+                      next: ref.watch(nextPrayerProvider),
+                    ),
+                  )
+                : PrayerDayView(
+                    day: widget.week[i],
+                    hijriAdjustment: widget.hijriAdjustment,
+                  ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        PageDots(count: widget.week.length, index: _index),
+      ],
+    );
+  }
+}
+
+class _LocationHeader extends StatelessWidget {
+  const _LocationHeader({required this.label, required this.note});
+
   final String label;
-  final String date;
   final String? note;
 
   @override
@@ -150,11 +186,6 @@ class _LocationHeader extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
-            Text(
-              date,
-              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-            ),
             if (note != null) ...[
               const SizedBox(height: 4),
               Text(
@@ -164,74 +195,6 @@ class _LocationHeader extends StatelessWidget {
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _PrayerRow extends StatelessWidget {
-  const _PrayerRow({
-    required this.slot,
-    required this.time,
-    required this.isPast,
-    required this.countdown,
-  });
-
-  final PrayerSlot slot;
-  final DateTime time;
-  final bool isPast;
-
-  /// Non-null only on the next prayer's row.
-  final String? countdown;
-
-  @override
-  Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final isNext = countdown != null;
-    final textColor = isNext ? primary : const Color(0xFF1A1A1A);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isNext ? primary : Colors.grey.shade100,
-          width: isNext ? 1.5 : 1,
-        ),
-      ),
-      child: Row(
-        children: [
-          Text(
-            slot.label,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: isNext ? FontWeight.bold : FontWeight.w500,
-              color: textColor,
-            ),
-          ),
-          if (isNext) ...[
-            const SizedBox(width: 8),
-            Text(
-              '· $countdown',
-              style: TextStyle(fontSize: 14, color: primary),
-            ),
-          ],
-          const Spacer(),
-          Text(
-            TimeOfDay.fromDateTime(time).format(context),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: isNext ? FontWeight.bold : FontWeight.w500,
-              color: textColor,
-            ),
-          ),
-          SizedBox(
-            width: 28,
-            child: isPast
-                ? Icon(Icons.check_rounded, size: 20, color: primary)
-                : null,
-          ),
-        ],
       ),
     );
   }
