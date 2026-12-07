@@ -34,6 +34,13 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
   /// Counters touched on this visit, by dua id.
   final Map<String, int> _left = {};
 
+  /// True while the counter turns the page; taps then would count the wrong
+  /// dua.
+  bool _turning = false;
+
+  /// Adhkar end on a "complete" page, so swiping past the last dua reads it.
+  int get _pageCount => _duas!.length + (_adhkar == null ? 0 : 1);
+
   AdhkarKind? get _adhkar => switch (widget.source) {
     AdhkarSource(:final kind) => kind,
     _ => null,
@@ -87,6 +94,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
   }
 
   Future<void> _count(int index, AdhkarProgress? progress) async {
+    if (_turning) return;
     final duas = _duas!;
     final dua = duas[index];
     var left = _leftFor(dua, progress);
@@ -105,26 +113,23 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     HapticFeedback.lightImpact();
     await notifier?.markRead(dua.id);
     if (!mounted) return;
-    if (index < duas.length - 1) {
-      await _controller!.animateToPage(
-        index + 1,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-      );
-    } else if (kind != null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Adhkar complete. May Allah accept it.'),
-          ),
+    if (index < _pageCount - 1) {
+      _turning = true;
+      try {
+        await _controller!.animateToPage(
+          index + 1,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
         );
+      } finally {
+        _turning = false;
+      }
     }
   }
 
   void _pageChanged(int index) {
     final kind = _adhkar;
-    if (kind != null && index > _page) {
+    if (kind != null && index > _page && _page < _duas!.length) {
       ref
           .read(adhkarProgressProvider(kind).notifier)
           .markRead(_duas![_page].id);
@@ -197,7 +202,8 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     if (ready && _duas == null) _open(book, favourites, progress);
 
     final duas = _duas;
-    final current = (duas == null || duas.isEmpty) ? null : duas[_page];
+    // Null on the adhkar's "complete" page.
+    final current = (duas == null || _page >= duas.length) ? null : duas[_page];
     final starred = current != null && (favourites ?? {}).contains(current.id);
 
     final Widget body;
@@ -224,7 +230,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
       body = Column(
         children: [
           LinearProgressIndicator(
-            value: (_page + 1) / duas.length,
+            value: (_page + 1).clamp(1, duas.length) / duas.length,
             minHeight: 2,
             backgroundColor: Colors.grey.shade100,
             color: theme.colorScheme.primary,
@@ -234,27 +240,30 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
               children: [
                 PageView.builder(
                   controller: _controller,
-                  itemCount: duas.length,
+                  itemCount: _pageCount,
                   onPageChanged: _pageChanged,
-                  itemBuilder: (_, i) => DuaPage(
-                    dua: duas[i],
-                    fontScale: fontScale,
-                    showEveningNote: kind == AdhkarKind.evening,
-                  ),
+                  itemBuilder: (_, i) => i < duas.length
+                      ? DuaPage(
+                          dua: duas[i],
+                          fontScale: fontScale,
+                          showEveningNote: kind == AdhkarKind.evening,
+                        )
+                      : const _CompletePage(),
                 ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 24,
-                  child: Center(
-                    child: TapCounter(
-                      key: const ValueKey('dua-counter'),
-                      total: current!.repeat,
-                      left: _leftFor(current, progress),
-                      onTap: () => _count(_page, progress),
+                if (current != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 24,
+                    child: Center(
+                      child: TapCounter(
+                        key: const ValueKey('dua-counter'),
+                        total: current.repeat,
+                        left: _leftFor(current, progress),
+                        onTap: () => _count(_page, progress),
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -319,6 +328,42 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
         ],
       ),
       body: body,
+    );
+  }
+}
+
+/// The page after the last of the adhkar.
+class _CompletePage extends StatelessWidget {
+  const _CompletePage();
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.check_circle_rounded, size: 48, color: primary),
+            const SizedBox(height: 16),
+            const Text(
+              'Adhkar complete. May Allah accept it.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                height: 1.6,
+                color: Color(0xFF333333),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: Text('Close', style: TextStyle(color: primary)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

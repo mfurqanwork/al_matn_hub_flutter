@@ -97,13 +97,54 @@ void main() {
 
   testWidgets('swiping forward marks the dua read in adhkar', (tester) async {
     final c = await pumpReader(tester, const AdhkarSource(AdhkarKind.morning));
-    await tester.fling(find.byType(PageView), const Offset(-500, 0), 1000);
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
     await tester.pumpAndSettle();
     expect(
       showing(tester, 'O Allah, by your leave we have reached the morning.'),
       isTrue,
     );
     expect(readIds(c), {'77'});
+  });
+
+  testWidgets('swiping past the last dua finishes the adhkar', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      '${AppConstants.prefAdhkarProgressPrefix}morning': jsonEncode({
+        'key': 'morning:2026-12-07',
+        'readIds': ['77'],
+      }),
+    });
+    final c = await pumpReader(tester, const AdhkarSource(AdhkarKind.morning));
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(readIds(c), {'77', '78'});
+    expect(
+      find.text('Adhkar complete. May Allah accept it.').hitTestable(),
+      findsOneWidget,
+    );
+    expect(find.byKey(_counter), findsNothing);
+  });
+
+  testWidgets('a tap during the page turn is ignored', (tester) async {
+    final c = await pumpReader(tester, const AdhkarSource(AdhkarKind.morning));
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(_counter).hitTestable());
+      await tester.pump();
+    }
+    // The turn to the next dua has started; a 4th quick tap lands now.
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byKey(_counter).hitTestable());
+    await tester.pumpAndSettle();
+    final p = c.read(adhkarProgressProvider(AdhkarKind.morning)).value!;
+    expect(p.readIds, {'77'});
+    expect(p.currentId, isNull);
+    expect(
+      showing(tester, 'O Allah, by your leave we have reached the morning.'),
+      isTrue,
+    );
+    expect(
+      find.descendant(of: find.byKey(_counter), matching: find.text('1')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('opens at first unread dua', (tester) async {
