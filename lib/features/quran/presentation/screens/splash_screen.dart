@@ -1,17 +1,21 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qcf_quran_plus/qcf_quran_plus.dart';
 
-class SplashScreen extends StatefulWidget {
+import '../../../notifications/data/notification_gateway.dart';
+import '../../../notifications/presentation/notification_sync_listener.dart';
+
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   double _loadingProgress = 0.0;
   @override
   void initState() {
@@ -32,14 +36,13 @@ class _SplashScreenState extends State<SplashScreen> {
         }
       },
     );
-    
+
     // Brief extra delay for branding and smooth transition
     await Future.delayed(const Duration(milliseconds: 500));
 
-    if (mounted) {
-      // Go to the Home Dashboard first! This gives fonts time to load in the background
-      context.go('/home');
-    }
+    // A tapped notification opens its screen; otherwise Home.
+    final route = await startRoute(ref.read(notificationGatewayProvider));
+    if (mounted) context.go(route);
   }
 
   @override
@@ -76,7 +79,9 @@ class _SplashScreenState extends State<SplashScreen> {
                       value: _loadingProgress,
                       minHeight: 6,
                       backgroundColor: const Color(0xFF007A33).withOpacity(0.1),
-                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF007A33)),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        Color(0xFF007A33),
+                      ),
                     ),
                   ),
                 ),

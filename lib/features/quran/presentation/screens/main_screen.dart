@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../notifications/presentation/notification_sync_listener.dart';
 import '../../../prayer_times/domain/location_sync.dart';
 import '../../../updates/domain/update_controller.dart';
 
@@ -87,7 +88,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     const double iconSizeNavBar = 32.0;
 
     return Scaffold(
-      body: widget.child,
+      body: NotificationSyncListener(child: widget.child),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: _calculateSelectedIndex(context),
