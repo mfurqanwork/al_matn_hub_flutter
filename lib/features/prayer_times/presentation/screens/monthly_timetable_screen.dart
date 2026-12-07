@@ -250,6 +250,16 @@ class _Table extends StatelessWidget {
     final hijri = [
       for (final d in days) hijriFor(d.date, adjustment: hijriAdjustment),
     ];
+    // Every time cell is as wide as the widest time, so where a column is
+    // too narrow they all scale down alike ("12:13 PM" no smaller than
+    // "3:12 PM").
+    final timeWidth = (TextPainter(
+      // Bold, as on today's row, the widest.
+      text: _timeSpan(DateTime(2000, 1, 1, 12, 59), use24h, isToday: true),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout()).width;
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = constraints.maxWidth - 32;
@@ -281,6 +291,7 @@ class _Table extends StatelessWidget {
                               hijriDay: hijri[i].day,
                               isToday: days[i].date == today,
                               use24h: use24h,
+                              timeWidth: timeWidth,
                             ),
                           ],
                         ],
@@ -378,6 +389,7 @@ class _DayRow extends StatelessWidget {
     required this.hijriDay,
     required this.isToday,
     required this.use24h,
+    required this.timeWidth,
   });
 
   final Key rowKey;
@@ -386,6 +398,7 @@ class _DayRow extends StatelessWidget {
   final int hijriDay;
   final bool isToday;
   final bool use24h;
+  final double timeWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -402,38 +415,17 @@ class _DayRow extends StatelessWidget {
         ),
       ),
     );
-    Widget time(DateTime t) {
-      final colour = isToday ? Colors.white : const Color(0xFF1A1A1A);
-      final mm = t.minute.toString().padLeft(2, '0');
-      if (use24h) {
-        return cell('${t.hour.toString().padLeft(2, '0')}:$mm', colour: colour);
-      }
-      final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
-      return _fit(
-        Text.rich(
-          TextSpan(
-            text: '$h:$mm',
-            children: [
-              TextSpan(
-                text: t.hour < 12 ? ' AM' : ' PM',
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                  color: isToday ? Colors.white70 : Colors.grey.shade600,
-                ),
-              ),
-            ],
-          ),
+    Widget time(DateTime t) => _fit(
+      SizedBox(
+        width: timeWidth,
+        child: Text.rich(
+          _timeSpan(t, use24h, isToday: isToday),
           maxLines: 1,
           softWrap: false,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: isToday ? FontWeight.w600 : FontWeight.normal,
-            color: colour,
-          ),
+          textAlign: TextAlign.center,
         ),
-      );
-    }
+      ),
+    );
 
     return Container(
       key: rowKey,
@@ -458,4 +450,35 @@ class _DayRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// `5:30` with a small ` AM`, or `05:30` where the phone uses 24-hour time.
+TextSpan _timeSpan(DateTime t, bool use24h, {required bool isToday}) {
+  final style = TextStyle(
+    fontSize: 13,
+    fontWeight: isToday ? FontWeight.w600 : FontWeight.normal,
+    color: isToday ? Colors.white : const Color(0xFF1A1A1A),
+  );
+  final mm = t.minute.toString().padLeft(2, '0');
+  if (use24h) {
+    return TextSpan(
+      text: '${t.hour.toString().padLeft(2, '0')}:$mm',
+      style: style,
+    );
+  }
+  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  return TextSpan(
+    text: '$h:$mm',
+    style: style,
+    children: [
+      TextSpan(
+        text: t.hour < 12 ? ' AM' : ' PM',
+        style: TextStyle(
+          fontSize: 9,
+          fontWeight: FontWeight.w600,
+          color: isToday ? Colors.white70 : Colors.grey.shade600,
+        ),
+      ),
+    ],
+  );
 }
