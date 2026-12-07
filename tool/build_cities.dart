@@ -55,12 +55,10 @@ void main(List<String> args) {
   }
 
   Directory('assets/geo').createSync(recursive: true);
-  File(
-    'assets/geo/cities.tsv',
-  ).writeAsStringSync('${rows.map((r) => r.join('\t')).join('\n')}\n');
-  File(
-    'assets/geo/countries.tsv',
-  ).writeAsStringSync('${countries.join('\n')}\n');
+  File('assets/geo/cities.tsv')
+      .writeAsStringSync('${rows.map((r) => r.join('\t')).join('\n')}\n');
+  File('assets/geo/countries.tsv')
+      .writeAsStringSync('${countries.join('\n')}\n');
 
   stdout.writeln(
     'kept ${rows.length}, skipped $skipped (unknown tz), '
