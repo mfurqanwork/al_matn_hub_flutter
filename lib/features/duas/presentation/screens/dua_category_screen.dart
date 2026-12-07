@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/widgets/settings_tile.dart';
+import '../../domain/dua_providers.dart';
+
+/// The chapters of one category, for categories with more than one.
+class DuaCategoryScreen extends ConsumerWidget {
+  const DuaCategoryScreen({super.key, required this.categoryId});
+
+  final String categoryId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final book = ref.watch(duaBookProvider);
+    final category = book.value?.categories
+        .where((c) => c.id == categoryId)
+        .firstOrNull;
+
+    return Scaffold(
+      backgroundColor: Colors.grey.shade50,
+      appBar: AppBar(
+        title: Text(
+          category?.title ?? 'Duas',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontFamily: 'Amiri',
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        titleSpacing: 20,
+        centerTitle: false,
+        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            onPressed: () => context.pop(),
+          ),
+          const SizedBox(width: 8),
+        ],
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF1A1A1A),
+        elevation: 0,
+      ),
+      body: book.when(
+        data: (book) {
+          if (category == null) {
+            return const Center(child: Text("Couldn't find this category."));
+          }
+          final chapters = [
+            for (final id in category.chapterIds) ?book.chapters[id],
+          ];
+          return ListView.separated(
+            padding: const EdgeInsets.all(20),
+            itemCount: chapters.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final chapter = chapters[index];
+              return SettingsTile(
+                icon: Icons.menu_book_rounded,
+                title: chapter.title,
+                onTap: () => context.push('/duas/chapter/${chapter.id}'),
+              );
+            },
+          );
+        },
+        loading: () => Center(
+          child: CircularProgressIndicator(color: theme.colorScheme.primary),
+        ),
+        error: (_, _) => const Center(child: Text("Couldn't load duas.")),
+      ),
+    );
+  }
+}
