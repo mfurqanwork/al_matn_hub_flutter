@@ -28,6 +28,12 @@ final adhkarSessionKeyProvider = Provider.family<String, AdhkarKind>((
   return ref.watch(nowProvider.select((now) => sessionKey(kind, now, days)));
 });
 
+/// Which adhkar Home shows now. Changes only when Fajr or Asr passes.
+final currentAdhkarProvider = Provider<AdhkarKind>((ref) {
+  final days = ref.watch(alertDaysProvider);
+  return ref.watch(nowProvider.select((now) => currentAdhkar(now, days)));
+});
+
 /// Which duas of today's session are read, and the counter in progress.
 /// Starts empty when a new session begins.
 class AdhkarProgressNotifier extends AsyncNotifier<AdhkarProgress> {

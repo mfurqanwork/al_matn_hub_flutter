@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../domain/dua_models.dart';
 import 'screens/dua_category_screen.dart';
 import 'screens/dua_reader_screen.dart';
+import 'screens/dua_search_screen.dart';
 import 'screens/duas_home_screen.dart';
 
 /// `/duas` and its pages. Reader pages take an optional `?dua=<id>` to open on.
@@ -32,6 +33,10 @@ final duasRoute = GoRoute(
         source: AdhkarSource(_adhkarKind(state.pathParameters['kind']!)!),
         initialDuaId: state.uri.queryParameters['dua'],
       ),
+    ),
+    GoRoute(
+      path: 'search',
+      builder: (context, state) => const DuaSearchScreen(),
     ),
     GoRoute(
       path: 'favourites',

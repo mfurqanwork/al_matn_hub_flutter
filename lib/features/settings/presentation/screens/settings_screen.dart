@@ -145,6 +145,12 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.info_outline_rounded,
                   title: 'City data © GeoNames (CC BY 4.0)',
                 ),
+                const SizedBox(height: 8),
+                const SettingsTile(
+                  icon: Icons.menu_book_rounded,
+                  title:
+                      'Duas: Hisnul Muslim, al-Qahtani · text via hisnmuslim.com',
+                ),
               ],
             ),
     );
