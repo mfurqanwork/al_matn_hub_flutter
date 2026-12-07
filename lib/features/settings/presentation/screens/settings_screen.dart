@@ -118,7 +118,8 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.calendar_today_rounded,
                   title: 'Hijri date',
                   value: _hijriValue(
-                    ref.watch(cityDateProvider) ?? _deviceDate(ref),
+                    ref.watch(cityDateProvider) ??
+                        ref.watch(deviceDateProvider),
                     settings.hijriAdjustment,
                   ),
                   onTap: () => _pickOption<int>(
@@ -207,13 +208,6 @@ String _withRecommended(String label, bool recommended) =>
 
 /// The phone's own date, when no city is set to take a date from.
 /// Watches only the date, so the clock's ticks don't rebuild Settings.
-DateTime _deviceDate(WidgetRef ref) => ref.watch(
-  nowProvider.select((now) {
-    final local = now.toLocal();
-    return DateTime(local.year, local.month, local.day);
-  }),
-);
-
 /// `26 Jumada al-Akhirah 1448`, then `· adjusted −1 day` when adjusted.
 String _hijriValue(DateTime date, int adjustment) {
   final label = hijriFor(date, adjustment: adjustment).label;

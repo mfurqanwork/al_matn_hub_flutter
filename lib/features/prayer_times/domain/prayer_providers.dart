@@ -30,6 +30,16 @@ final cityDateProvider = Provider<DateTime?>((ref) {
   );
 });
 
+/// The phone's own calendar date, for when no city is set.
+final deviceDateProvider = Provider<DateTime>(
+  (ref) => ref.watch(
+    nowProvider.select((now) {
+      final local = now.toLocal();
+      return DateTime(local.year, local.month, local.day);
+    }),
+  ),
+);
+
 /// Yesterday, today and tomorrow for the current location; null until a
 /// location is set.
 final _prayerDaysProvider = Provider<List<PrayerDay>?>((ref) {
