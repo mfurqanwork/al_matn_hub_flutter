@@ -1,18 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 import 'core/router.dart';
 import 'features/hadith/data/models/hadith_model.dart';
+import 'features/notifications/data/fln_notification_gateway.dart';
+import 'features/notifications/data/notification_gateway.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tzdata.initializeTimeZones();
-  
+  await _setLocalTimeZone();
+
   await Hive.initFlutter();
   Hive.registerAdapter(HadithAdapter());
-  
-  runApp(const ProviderScope(child: AlMatnApp()));
+
+  final notifications = _notificationGateway();
+  await notifications.init(onTap: appRouter.go);
+
+  runApp(
+    ProviderScope(
+      overrides: [notificationGatewayProvider.overrideWithValue(notifications)],
+      child: const AlMatnApp(),
+    ),
+  );
+}
+
+/// The timezone package defaults to UTC; use the phone's zone instead.
+Future<void> _setLocalTimeZone() async {
+  if (kIsWeb) return;
+  try {
+    final info = await FlutterTimezone.getLocalTimezone();
+    tz.setLocalLocation(tz.getLocation(info.identifier));
+  } catch (_) {
+    // Unknown zone name: alerts are scheduled as UTC instants either way.
+  }
+}
+
+/// Notifications on Android and iOS only; elsewhere they do nothing.
+NotificationGateway _notificationGateway() {
+  final supported =
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+  return supported ? FlnNotificationGateway() : const NoopNotificationGateway();
 }
 
 class AlMatnApp extends StatelessWidget {
