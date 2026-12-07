@@ -9,7 +9,11 @@ class FakeNotificationGateway implements NotificationGateway {
     this.exactAllowed = false,
     this.grantExactOnRequest = false,
     this.launch,
+    this.failInit = false,
   });
+
+  /// Makes [init] throw, as a broken plugin would.
+  final bool failInit;
 
   final Map<int, PlannedAlert> pending = {};
   final Map<int, bool> exactUsed = {};
@@ -34,6 +38,7 @@ class FakeNotificationGateway implements NotificationGateway {
 
   @override
   Future<void> init({required void Function(String route) onTap}) async {
+    if (failInit) throw StateError('plugin failed to start');
     this.onTap = onTap;
   }
 

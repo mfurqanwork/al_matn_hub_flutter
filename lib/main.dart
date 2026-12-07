@@ -18,8 +18,10 @@ void main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(HadithAdapter());
 
-  final notifications = _notificationGateway();
-  await notifications.init(onTap: appRouter.go);
+  final notifications = await startNotifications(
+    _notificationGateway(),
+    onTap: appRouter.go,
+  );
 
   runApp(
     ProviderScope(

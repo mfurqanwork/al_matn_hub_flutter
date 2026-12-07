@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/notification_types.dart';
@@ -55,6 +56,21 @@ class NoopNotificationGateway implements NotificationGateway {
 }
 
 /// Overridden in `main.dart` with the platform's gateway.
+/// Starts [gateway], or falls back to no notifications if the plugin fails,
+/// so a broken plugin can't keep the app from opening.
+Future<NotificationGateway> startNotifications(
+  NotificationGateway gateway, {
+  required void Function(String route) onTap,
+}) async {
+  try {
+    await gateway.init(onTap: onTap);
+    return gateway;
+  } on Object catch (e) {
+    debugPrint('Notifications unavailable: $e');
+    return const NoopNotificationGateway();
+  }
+}
+
 final notificationGatewayProvider = Provider<NotificationGateway>(
   (ref) => const NoopNotificationGateway(),
 );

@@ -18,6 +18,23 @@ void main() {
     expect(importers, ['fln_notification_gateway.dart']);
   });
 
+  test('alerts use a white-on-transparent status icon that is kept', () {
+    final icon = File(
+      'android/app/src/main/res/drawable/ic_stat_notification.xml',
+    ).readAsStringSync();
+    expect(icon, contains('<vector'));
+    expect(icon, contains('android:fillColor="#FFFFFFFF"'));
+    final gateway = File(
+      'lib/features/notifications/data/fln_notification_gateway.dart',
+    ).readAsStringSync();
+    expect(gateway, contains("'@drawable/ic_stat_notification'"));
+    expect(gateway, isNot(contains('@mipmap/launcher_icon')));
+    final keep = File(
+      'android/app/src/main/res/raw/keep.xml',
+    ).readAsStringSync();
+    expect(keep, contains('@drawable/ic_stat_notification'));
+  });
+
   test('manifest asks for notifications and opt-in exact alarms only', () {
     final manifest = File(
       'android/app/src/main/AndroidManifest.xml',

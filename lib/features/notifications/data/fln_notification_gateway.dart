@@ -28,7 +28,7 @@ class FlnNotificationGateway implements NotificationGateway {
   Future<void> init({required void Function(String route) onTap}) async {
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/launcher_icon'),
+        android: AndroidInitializationSettings('@drawable/ic_stat_notification'),
         // Permission is asked from Settings, never at launch.
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
