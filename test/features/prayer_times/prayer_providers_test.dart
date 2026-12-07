@@ -92,12 +92,58 @@ void main() {
     final next = c.read(nextPrayerProvider)!;
     expect(next.slot, expected.slot);
     expect(next.time, expected.time);
-    expect(c.read(todayPrayersProvider)!.times.length, 6);
+    expect(c.read(todayPrayersProvider)!.times.length, 7);
   });
 
   test('no location gives null providers', () async {
     final c = await container(null);
     expect(c.read(nextPrayerProvider), isNull);
     expect(c.read(todayPrayersProvider), isNull);
+    expect(c.read(prayerWeekProvider), isNull);
+    expect(c.read(upcomingTimesProvider), isNull);
+    expect(c.read(cityDateProvider), isNull);
+  });
+
+  test('the week runs from 3 days before the city date', () async {
+    final c = await container(lahore);
+    final week = c.read(prayerWeekProvider)!;
+    expect(week.length, 7);
+    expect(week[3].date, DateTime(2026, 12, 6));
+    expect(week.first.date, DateTime(2026, 12, 3));
+    expect(c.read(cityDateProvider), DateTime(2026, 12, 6));
+  });
+
+  test("the week moves on at the city's midnight", () async {
+    final c = await tickingContainer(lahore);
+    final sub = c.listen(prayerWeekProvider, (_, _) {});
+    addTearDown(sub.close);
+    c.read(_testNow.notifier).set(DateTime.utc(2026, 12, 6, 19, 0, 1));
+    expect(c.read(prayerWeekProvider)![3].date, DateTime(2026, 12, 7));
+  });
+
+  test('a month has all its days', () async {
+    final c = await container(lahore);
+    final feb = c.read(prayerMonthProvider((year: 2026, month: 2)))!;
+    expect(feb.length, 28);
+    expect(feb.first.date, DateTime(2026, 2, 1));
+    expect(feb.last.date, DateTime(2026, 2, 28));
+  });
+
+  test('a month is not recomputed on clock ticks', () async {
+    final c = await tickingContainer(lahore);
+    const key = (year: 2026, month: 12);
+    final sub = c.listen(prayerMonthProvider(key), (_, _) {});
+    addTearDown(sub.close);
+    final first = c.read(prayerMonthProvider(key));
+    c.read(_testNow.notifier).set(DateTime.utc(2026, 12, 6, 19, 0, 1));
+    expect(identical(c.read(prayerMonthProvider(key)), first), isTrue);
+  });
+
+  test('upcoming times start with the next time after now', () async {
+    final c = await container(lahore);
+    // 06:00 UTC = 11:00 in Lahore: Dhuhr next.
+    final up = c.read(upcomingTimesProvider)!;
+    expect(up.length, 6);
+    expect(up.first.slot, PrayerSlot.dhuhr);
   });
 }

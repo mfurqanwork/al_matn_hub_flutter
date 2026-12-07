@@ -151,7 +151,7 @@ void main() {
 
   test('polar summer does not throw', () {
     final t = dayFor(tromso, DateTime.utc(2026, 6, 21, 12)).times;
-    expect(t.length, 6);
+    expect(t.length, 7);
     expect(t[PrayerSlot.dhuhr]!.isBefore(t[PrayerSlot.maghrib]!), isTrue);
   });
 
@@ -237,4 +237,101 @@ void main() {
     expect(PrayerLocation.fromJson(lahore.toJson()), lahore);
     expect(lahore.label, 'Lahore, Pakistan');
   });
+
+  group('Qiyam', () {
+    test('is not a prayer and comes last', () {
+      expect(PrayerSlot.qiyam.label, 'Qiyam');
+      expect(PrayerSlot.qiyam.isPrayer, isFalse);
+      expect(PrayerSlot.values.last, PrayerSlot.qiyam);
+    });
+
+    test("falls in the night after that day's Isha", () {
+      final days = daysFor(bahawalpur, DateTime(2026, 12, 7), 2);
+      final qiyam = days[0].times[PrayerSlot.qiyam]!;
+      expect(qiyam.isAfter(days[0].times[PrayerSlot.isha]!), isTrue);
+      expect(qiyam.isBefore(days[1].times[PrayerSlot.fajr]!), isTrue);
+      expect([qiyam.month, qiyam.day], [12, 8]);
+    });
+
+    test("Bahawalpur matches the owner's IslamicFinder timetable", () {
+      final t = daysFor(bahawalpur, DateTime(2026, 12, 7), 1)[0].times;
+      expect(minutesOfDay(t[PrayerSlot.fajr]!), closeTo(5 * 60 + 30, 1));
+      expect(minutesOfDay(t[PrayerSlot.dhuhr]!), closeTo(12 * 60 + 5, 1));
+      expect(minutesOfDay(t[PrayerSlot.isha]!), closeTo(18 * 60 + 39, 1));
+    });
+
+    test('is never the next prayer', () {
+      final karachi = tz.getLocation('Asia/Karachi');
+      final next = nextFor(lahore, tz.TZDateTime(karachi, 2026, 12, 6, 23));
+      expect(next.slot, PrayerSlot.fajr);
+    });
+  });
+
+  test('computePrayerDays runs across the turn of the year', () {
+    final days = daysFor(lahore, DateTime(2026, 12, 30), 4);
+    expect(days.map((d) => d.date).toList(), [
+      DateTime(2026, 12, 30),
+      DateTime(2026, 12, 31),
+      DateTime(2027, 1, 1),
+      DateTime(2027, 1, 2),
+    ]);
+  });
+
+  group('upcomingTimes', () {
+    late final karachi = tz.getLocation('Asia/Karachi');
+
+    test('after Isha: Qiyam, then the next day in order', () {
+      final days = daysFor(lahore, DateTime(2026, 12, 5), 3);
+      final now = tz.TZDateTime(karachi, 2026, 12, 6, 23);
+      final up = upcomingTimes(days, now);
+      expect(up.map((u) => u.slot).toList(), [
+        PrayerSlot.qiyam,
+        PrayerSlot.fajr,
+        PrayerSlot.sunrise,
+        PrayerSlot.dhuhr,
+        PrayerSlot.asr,
+        PrayerSlot.maghrib,
+      ]);
+      expect(up[0].previous, days[1].times[PrayerSlot.isha]);
+      expect(up[1].previous, up[0].time);
+      expect(up[1].time, days[2].times[PrayerSlot.fajr]);
+    });
+
+    test("after midnight, last night's Qiyam is still ahead", () {
+      final days = daysFor(lahore, DateTime(2026, 12, 6), 3);
+      final now = tz.TZDateTime(karachi, 2026, 12, 7, 0, 30);
+      final up = upcomingTimes(days, now);
+      expect(up.first.slot, PrayerSlot.qiyam);
+      expect(up.first.time, days[0].times[PrayerSlot.qiyam]);
+      expect(up.first.previous, days[0].times[PrayerSlot.isha]);
+    });
+
+    test('count limits the list', () {
+      final days = daysFor(lahore, DateTime(2026, 12, 5), 3);
+      final now = tz.TZDateTime(karachi, 2026, 12, 6, 11);
+      expect(upcomingTimes(days, now, count: 3).length, 3);
+      expect(upcomingTimes(days, now).first.slot, PrayerSlot.dhuhr);
+    });
+  });
 }
+
+const bahawalpur = PrayerLocation(
+  name: 'Bahawalpur',
+  countryCode: 'PK',
+  countryName: 'Pakistan',
+  latitude: 29.3956,
+  longitude: 71.6836,
+  timezone: 'Asia/Karachi',
+  fromGps: false,
+);
+
+List<PrayerDay> daysFor(PrayerLocation loc, DateTime from, int count) =>
+    computePrayerDays(
+      location: loc,
+      method: recommendedMethodFor(loc.countryCode),
+      asr: recommendedAsrFor(loc.countryCode),
+      from: from,
+      count: count,
+    );
+
+int minutesOfDay(DateTime t) => t.hour * 60 + t.minute;

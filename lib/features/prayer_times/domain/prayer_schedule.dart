@@ -4,20 +4,24 @@ import 'package:timezone/timezone.dart' as tz;
 import 'prayer_location.dart';
 import 'prayer_method.dart';
 
-/// The six times shown on the Prayer Times page. Sunrise is not a prayer.
+/// The seven times shown on the Prayer Times page. Sunrise and Qiyam (the
+/// start of the last third of the night) are not prayers.
 enum PrayerSlot {
   fajr('Fajr'),
   sunrise('Sunrise'),
   dhuhr('Dhuhr'),
   asr('Asr'),
   maghrib('Maghrib'),
-  isha('Isha');
+  isha('Isha'),
+
+  /// The night after this day's Isha, so it falls on the next calendar date.
+  qiyam('Qiyam');
 
   const PrayerSlot(this.label);
 
   final String label;
 
-  bool get isPrayer => this != sunrise;
+  bool get isPrayer => this != sunrise && this != qiyam;
 }
 
 /// One city-local day of prayer times, each in the city's time zone.
@@ -84,11 +88,64 @@ List<PrayerDay> computePrayerDaysAround({
   required PrayerMethod method,
   required AsrMadhab asr,
   required DateTime date,
+}) => computePrayerDays(
+  location: location,
+  method: method,
+  asr: asr,
+  from: DateTime(date.year, date.month, date.day - 1),
+  count: 3,
+);
+
+/// [count] consecutive city-local days starting on the calendar date [from].
+List<PrayerDay> computePrayerDays({
+  required PrayerLocation location,
+  required PrayerMethod method,
+  required AsrMadhab asr,
+  required DateTime from,
+  required int count,
 }) {
   final zone = tz.getLocation(location.timezone);
   return [
-    for (final offset in const [-1, 0, 1])
-      _dayOffset(location, method, asr, zone, date, offset),
+    for (var offset = 0; offset < count; offset++)
+      _dayOffset(location, method, asr, zone, from, offset),
+  ];
+}
+
+/// One time on Home's carousel, with the time before it so a ring can show
+/// how much of the wait has passed.
+class UpcomingTime {
+  const UpcomingTime({
+    required this.slot,
+    required this.time,
+    required this.previous,
+  });
+
+  final PrayerSlot slot;
+  final tz.TZDateTime time;
+  final tz.TZDateTime previous;
+}
+
+/// The next [count] times after [now] across [days], every slot included, in
+/// time order. Pass yesterday, today and tomorrow: last night's Qiyam (and,
+/// far north, Isha) falls after midnight.
+List<UpcomingTime> upcomingTimes(
+  List<PrayerDay> days,
+  DateTime now, {
+  int count = 6,
+}) {
+  final all = [
+    for (final day in days)
+      for (final e in day.times.entries) (slot: e.key, time: e.value),
+  ]..sort((a, b) => a.time.compareTo(b.time));
+  final firstAhead = all.indexWhere((e) => e.time.isAfter(now));
+  if (firstAhead < 0) return const [];
+  return [
+    for (var i = firstAhead; i < all.length && i < firstAhead + count; i++)
+      UpcomingTime(
+        slot: all[i].slot,
+        time: all[i].time,
+        previous: i > 0 ? all[i - 1].time : all[i].time,
+      ),
   ];
 }
 
@@ -154,6 +211,7 @@ PrayerDay _dayFor(
       PrayerSlot.asr: inZone(pt.asr),
       PrayerSlot.maghrib: inZone(pt.maghrib),
       PrayerSlot.isha: inZone(pt.isha),
+      PrayerSlot.qiyam: inZone(SunnahTimes(pt).lastThirdOfTheNight),
     },
   );
 }
