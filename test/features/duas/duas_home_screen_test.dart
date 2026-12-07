@@ -30,8 +30,7 @@ void main() {
     return router;
   }
 
-  String location(GoRouter r) =>
-      r.state.uri.toString();
+  String location(GoRouter r) => r.state.uri.toString();
 
   testWidgets('grid shows Morning then Evening first', (tester) async {
     await pumpDuas(tester);

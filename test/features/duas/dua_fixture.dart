@@ -53,7 +53,7 @@ DuaBook smallBook() => DuaBook.fromJson({
       'chapterId': 27,
       'arabic': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ',
       'english': 'We have reached the morning.',
-      'repeat': 1,
+      'repeat': 3,
       'reference': 'Muslim 4/2088',
       'eveningNote': 'أمسينا وأمسى الملك لله',
     },
