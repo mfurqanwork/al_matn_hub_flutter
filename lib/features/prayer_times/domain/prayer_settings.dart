@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/constants/app_constants.dart';
+import 'hijri_date.dart';
 import 'prayer_location.dart';
 import 'prayer_method.dart';
 
@@ -17,6 +18,7 @@ class PrayerSettings {
     this.autoDetect = false,
     this.methodOverride,
     this.asrOverride,
+    this.hijriAdjustment = 0,
   });
 
   final PrayerLocation? location;
@@ -25,6 +27,9 @@ class PrayerSettings {
   /// Null means "recommended for the location's country".
   final PrayerMethod? methodOverride;
   final AsrMadhab? asrOverride;
+
+  /// Whole days added to the Umm al-Qura Hijri date, -2 to 2.
+  final int hijriAdjustment;
 
   String get _country => location?.countryCode ?? '';
 
@@ -57,6 +62,7 @@ class PrayerSettingsNotifier extends AsyncNotifier<PrayerSettings> {
         AsrMadhab.values,
         _prefs?.getString(AppConstants.prefPrayerAsr),
       ),
+      hijriAdjustment: _readHijriAdjustment(),
     );
   }
 
@@ -64,41 +70,48 @@ class PrayerSettingsNotifier extends AsyncNotifier<PrayerSettings> {
 
   /// A city picked by hand. Turns auto-detect off so GPS doesn't overwrite it.
   Future<void> chooseCity(PrayerLocation location) =>
-      _update(_copy(location: location, autoDetect: false));
+      _update(_with(location: location, autoDetect: false));
 
   /// A location found by GPS. Turns auto-detect on.
   Future<void> applyDetected(PrayerLocation location) =>
-      _update(_copy(location: location, autoDetect: true));
+      _update(_with(location: location, autoDetect: true));
 
-  Future<void> setAutoDetect(bool value) => _update(_copy(autoDetect: value));
+  Future<void> setAutoDetect(bool value) => _update(_with(autoDetect: value));
 
-  Future<void> setMethod(PrayerMethod? method) => _update(
-    PrayerSettings(
-      location: _current.location,
-      autoDetect: _current.autoDetect,
-      methodOverride: method,
-      asrOverride: _current.asrOverride,
-    ),
-  );
+  Future<void> setMethod(PrayerMethod? method) =>
+      _update(_with(methodOverride: () => method));
 
-  Future<void> setAsr(AsrMadhab? asr) => _update(
-    PrayerSettings(
-      location: _current.location,
-      autoDetect: _current.autoDetect,
-      methodOverride: _current.methodOverride,
-      asrOverride: asr,
-    ),
+  Future<void> setAsr(AsrMadhab? asr) => _update(_with(asrOverride: () => asr));
+
+  /// Whole days to move the Hijri date by; clamped to -2..2.
+  Future<void> setHijriAdjustment(int days) => _update(
+    _with(hijriAdjustment: days.clamp(minHijriAdjustment, maxHijriAdjustment)),
   );
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  PrayerSettings _copy({PrayerLocation? location, bool? autoDetect}) =>
-      PrayerSettings(
-        location: location ?? _current.location,
-        autoDetect: autoDetect ?? _current.autoDetect,
-        methodOverride: _current.methodOverride,
-        asrOverride: _current.asrOverride,
-      );
+  /// The current settings with the given fields replaced. The overrides take
+  /// a function so they can be set back to null.
+  PrayerSettings _with({
+    PrayerLocation? location,
+    bool? autoDetect,
+    PrayerMethod? Function()? methodOverride,
+    AsrMadhab? Function()? asrOverride,
+    int? hijriAdjustment,
+  }) => PrayerSettings(
+    location: location ?? _current.location,
+    autoDetect: autoDetect ?? _current.autoDetect,
+    methodOverride: methodOverride != null
+        ? methodOverride()
+        : _current.methodOverride,
+    asrOverride: asrOverride != null ? asrOverride() : _current.asrOverride,
+    hijriAdjustment: hijriAdjustment ?? _current.hijriAdjustment,
+  );
+
+  int _readHijriAdjustment() {
+    final v = _prefs?.getInt(AppConstants.prefHijriAdjustment) ?? 0;
+    return v < minHijriAdjustment || v > maxHijriAdjustment ? 0 : v;
+  }
 
   Future<void> _update(PrayerSettings next) async {
     state = AsyncData(next);
@@ -116,6 +129,7 @@ class PrayerSettingsNotifier extends AsyncNotifier<PrayerSettings> {
     }
     await _writeName(AppConstants.prefPrayerMethod, next.methodOverride?.name);
     await _writeName(AppConstants.prefPrayerAsr, next.asrOverride?.name);
+    await p.setInt(AppConstants.prefHijriAdjustment, next.hijriAdjustment);
   }
 
   Future<void> _writeName(String key, String? name) async {

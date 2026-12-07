@@ -18,4 +18,5 @@ abstract final class AppConstants {
   static const String prefPrayerLocation = 'prayer_location';
   static const String prefPrayerMethod = 'prayer_method';
   static const String prefPrayerAsr = 'prayer_asr';
+  static const String prefHijriAdjustment = 'prayer_hijri_adjustment';
 }
