@@ -12,7 +12,7 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 - **Monthly Timetable:** every day of a month in one table (weekday, date, Hijri day, Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha) with today highlighted. Switch months with the arrows.
 - **Hijri dates** on the Prayer Times page and in the timetable, from the Umm al-Qura calendar. **Settings › Prayer times › Hijri date** moves them up to 2 days either way to match your local moon sighting.
 - **Qiyam:** the start of the last third of the night, shown after Isha.
-- **Home:** the next time is a card with a countdown ring. Swipe for the times after it.
+- **Home:** compact prayer cards, two across: the prayer in progress, the next one counting down, and the times after it a swipe away.
 
 ### Changed
 

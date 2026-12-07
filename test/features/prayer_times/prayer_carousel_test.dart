@@ -26,33 +26,73 @@ final _clock = NotifierProvider<_Clock, DateTime>(_Clock.new);
 void main() {
   setUpAll(tzdata.initializeTimeZones);
 
-  testWidgets('the next time leads, with a ring and a countdown', (
+  testWidgets('cards are compact: two fit across a phone', (tester) async {
+    usePhone(tester);
+    // 07:30 UTC = 12:30 in Lahore: Dhuhr has begun, Asr is next.
+    await tester.pumpWidget(
+      app(
+        home(const PrayerCarousel()),
+        lahore,
+        DateTime.utc(2026, 12, 6, 7, 30),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final carousel = tester.getSize(find.byType(PageView)).width;
+    final card = tester.getSize(find.byKey(const ValueKey('prayer-card-0')));
+    expect(card.width, lessThan(carousel / 2));
+    expect(card.height, lessThan(170));
+  });
+
+  testWidgets('the current prayer is Now and the next one counts down', (
     tester,
   ) async {
+    usePhone(tester);
+    // 07:30 UTC = 12:30 in Lahore: Dhuhr (11:55) has begun, Asr is next.
+    await tester.pumpWidget(
+      app(
+        home(const PrayerCarousel()),
+        lahore,
+        DateTime.utc(2026, 12, 6, 7, 30),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Now'), findsOneWidget);
+    expect(find.text('Dhuhr'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
+    expect(find.text('Asr'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^-0\d:\d\d:\d\d$')), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // Now comes first, on the left.
+    expect(
+      tester.getTopLeft(find.text('Dhuhr')).dx,
+      lessThan(tester.getTopLeft(find.text('Asr')).dx),
+    );
+  });
+
+  testWidgets('between Sunrise and Dhuhr there is no Now card', (tester) async {
     usePhone(tester);
     // 06:00 UTC = 11:00 in Lahore; Dhuhr at 11:55.
     await tester.pumpWidget(
       app(home(const PrayerCarousel()), lahore, DateTime.utc(2026, 12, 6, 6)),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Now'), findsNothing);
+    expect(find.text('Sunrise'), findsNothing);
     expect(find.text('Next'), findsOneWidget);
     expect(find.text('Dhuhr'), findsOneWidget);
     expect(find.text('-00:55:00'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    // The edge of the following card shows.
-    expect(find.text('Asr'), findsOneWidget);
   });
 
-  testWidgets('after Isha, Qiyam is next and Fajr follows', (tester) async {
+  testWidgets('after Isha, Isha is Now and Qiyam is next', (tester) async {
     usePhone(tester);
     // 18:00 UTC = 23:00 in Lahore.
     await tester.pumpWidget(
       app(home(const PrayerCarousel()), lahore, DateTime.utc(2026, 12, 6, 18)),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Isha'), findsOneWidget);
     expect(find.text('Qiyam'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^-0\d:\d\d:\d\d$')), findsOneWidget);
-    expect(find.text('Fajr'), findsOneWidget);
   });
 
   testWidgets('swiping shows later times', (tester) async {
@@ -61,10 +101,13 @@ void main() {
       app(home(const PrayerCarousel()), lahore, DateTime.utc(2026, 12, 6, 6)),
     );
     await tester.pumpAndSettle();
-    for (var i = 0; i < 3; i++) {
-      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
-      await tester.pumpAndSettle();
-    }
+    expect(find.text('Isha'), findsNothing);
+    await tester.dragUntilVisible(
+      find.text('Isha'),
+      find.byType(PageView),
+      const Offset(-150, 0),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Isha'), findsOneWidget);
   });
 
@@ -84,11 +127,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (var i = 0; i < 3; i++) {
-      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
-      await tester.pumpAndSettle();
-    }
-    expect(find.text('Isha'), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.text('Isha'),
+      find.byType(PageView),
+      const Offset(-150, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Next'), findsNothing);
 
     c.read(_clock.notifier).state = DateTime.utc(2026, 12, 6, 6, 0, 1);
     await tester.pumpAndSettle();

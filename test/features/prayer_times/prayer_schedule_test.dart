@@ -293,6 +293,8 @@ void main() {
         PrayerSlot.maghrib,
       ]);
       expect(up[0].previous, days[1].times[PrayerSlot.isha]);
+      expect(up[0].previousSlot, PrayerSlot.isha);
+      expect(up[1].previousSlot, PrayerSlot.qiyam);
       expect(up[1].previous, up[0].time);
       expect(up[1].time, days[2].times[PrayerSlot.fajr]);
     });

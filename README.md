@@ -57,7 +57,8 @@ chapter, Arabic with English and each hadith's reference number. Bookmark hadith
   and 3 days ahead.
 - **Monthly Timetable:** a whole month in one table, with the Hijri date beside each day.
 - **Hijri dates** from the Umm al-Qura calendar, adjustable by up to 2 days to match your local moon sighting.
-- On Home, the next time counts down in a ring, and the times after it are a swipe away.
+- On Home, compact cards show the prayer in progress and the next one counting down; the times after it are a swipe
+  away.
 - **Your city or your location:** search 34,000+ cities, or let the app follow you as you travel (it never asks for
   precise location).
 - **The city's own time:** times are shown in the city's time zone, with a note when it differs from your phone's.

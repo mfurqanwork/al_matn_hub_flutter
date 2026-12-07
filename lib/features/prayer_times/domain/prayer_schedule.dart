@@ -118,11 +118,15 @@ class UpcomingTime {
     required this.slot,
     required this.time,
     required this.previous,
+    this.previousSlot,
   });
 
   final PrayerSlot slot;
   final tz.TZDateTime time;
   final tz.TZDateTime previous;
+
+  /// The time before this one; null when [days] hold nothing earlier.
+  final PrayerSlot? previousSlot;
 }
 
 /// The next [count] times after [now] across [days], every slot included, in
@@ -145,6 +149,7 @@ List<UpcomingTime> upcomingTimes(
         slot: all[i].slot,
         time: all[i].time,
         previous: i > 0 ? all[i - 1].time : all[i].time,
+        previousSlot: i > 0 ? all[i - 1].slot : null,
       ),
   ];
 }

@@ -8,8 +8,8 @@ import '../../domain/prayer_schedule.dart';
 import '../../domain/prayer_settings.dart';
 import 'location_setup_sheet.dart';
 
-/// Home's prayer cards: the next time with a countdown ring, then the times
-/// after it, swiped sideways. Invites the user to set a location until one is.
+/// Home's prayer cards, two across: the prayer in progress, the next time
+/// with its countdown, then the times after it, swiped sideways. Invites the user to set a location until one is.
 class PrayerCarousel extends ConsumerStatefulWidget {
   const PrayerCarousel({super.key});
 
@@ -20,7 +20,7 @@ class PrayerCarousel extends ConsumerStatefulWidget {
 class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
   // Kept across rebuilds: the clock rebuilds this every second, and a new
   // controller would throw the user back to the first card.
-  final _controller = PageController(viewportFraction: 0.86);
+  final _controller = PageController(viewportFraction: 0.47);
 
   @override
   void dispose() {
@@ -47,20 +47,32 @@ class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
     }
     if (upcoming.isEmpty) return const SizedBox.shrink();
 
+    // The prayer in progress (none between Sunrise and Dhuhr), then what is
+    // still to come.
+    final first = upcoming.first;
+    final current = first.previousSlot;
+    final cards = <Widget>[
+      if (current != null && current != PrayerSlot.sunrise)
+        _NowCard(slot: current, time: first.previous),
+      _NextCard(first),
+      for (final later in upcoming.skip(1)) _LaterCard(later),
+    ];
+
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
     return SizedBox(
-      // 176 at normal text size: 20 padding, the badge, name and time, and
-      // the shadow's 8 below.
-      height: 40 + 136 * scale,
+      // 144 at normal text size: 14 padding each side, the badge, name, time
+      // and countdown, and the shadow's 8 below.
+      height: 144 * scale,
       child: PageView.builder(
         controller: _controller,
         padEnds: false,
-        itemCount: upcoming.length,
+        itemCount: cards.length,
         itemBuilder: (context, i) => Padding(
           padding: const EdgeInsets.only(right: 8, bottom: 8),
           child: _Card(
+            key: ValueKey('prayer-card-$i'),
             onTap: () => context.push('/prayer-times'),
-            child: i == 0 ? _NextCard(upcoming.first) : _LaterCard(upcoming[i]),
+            child: cards[i],
           ),
         ),
       ),
@@ -69,7 +81,7 @@ class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.child, required this.onTap});
+  const _Card({super.key, required this.child, required this.onTap});
 
   final Widget child;
   final VoidCallback onTap;
@@ -82,12 +94,12 @@ class _Card extends StatelessWidget {
       shadowColor: Colors.black26,
       elevation: 2,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: Colors.grey.shade100),
       ),
       child: InkWell(
         onTap: onTap,
-        child: Padding(padding: const EdgeInsets.all(20), child: child),
+        child: Padding(padding: const EdgeInsets.all(14), child: child),
       ),
     );
   }
@@ -104,6 +116,103 @@ String _countdown(Duration d) {
       '${two(d.inSeconds.remainder(60))}';
 }
 
+/// The badge, the name and the time, with [corner] at the top right and
+/// [footer] under the time.
+class _CardBody extends StatelessWidget {
+  const _CardBody({
+    required this.label,
+    required this.time,
+    this.badge,
+    this.corner,
+    this.footer,
+    this.muted = false,
+  });
+
+  final String label;
+  final DateTime time;
+  final String? badge;
+  final Widget? corner;
+  final Widget? footer;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 22,
+          child: Row(
+            children: [
+              if (badge != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.secondary,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Text(
+                    badge!,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              const Spacer(),
+              ?corner,
+            ],
+          ),
+        ),
+        const Spacer(),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: muted ? Colors.grey.shade500 : const Color(0xFF1A1A1A),
+          ),
+        ),
+        Text(
+          _clock(context, time),
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 14,
+            color: muted ? Colors.grey.shade500 : Colors.grey.shade800,
+          ),
+        ),
+        ?footer,
+      ],
+    );
+  }
+}
+
+class _NowCard extends StatelessWidget {
+  const _NowCard({required this.slot, required this.time});
+
+  final PrayerSlot slot;
+  final DateTime time;
+
+  @override
+  Widget build(BuildContext context) {
+    return _CardBody(
+      badge: 'Now',
+      label: slot.label,
+      time: time,
+      corner: Icon(
+        Icons.check_circle_outline_rounded,
+        size: 22,
+        color: Colors.grey.shade500,
+      ),
+    );
+  }
+}
+
 class _NextCard extends ConsumerWidget {
   const _NextCard(this.next);
 
@@ -116,82 +225,30 @@ class _NextCard extends ConsumerWidget {
     final total = next.time.difference(next.previous).inSeconds;
     final elapsed = now.difference(next.previous).inSeconds;
     final progress = total <= 0 ? 0.0 : (elapsed / total).clamp(0.0, 1.0);
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  'Next',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSecondaryContainer,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                next.slot.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
-                ),
-              ),
-              Text(
-                _clock(context, next.time),
-                style: TextStyle(fontSize: 18, color: Colors.grey.shade800),
-              ),
-            ],
-          ),
+    return _CardBody(
+      badge: 'Next',
+      label: next.slot.label,
+      time: next.time,
+      corner: SizedBox.square(
+        dimension: 20,
+        child: CircularProgressIndicator(
+          value: progress,
+          strokeWidth: 3,
+          strokeCap: StrokeCap.round,
+          color: theme.colorScheme.primary,
+          backgroundColor: Colors.grey.shade200,
         ),
-        const SizedBox(width: 12),
-        SizedBox.square(
-          dimension: 96,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              CircularProgressIndicator(
-                value: progress,
-                strokeWidth: 6,
-                strokeCap: StrokeCap.round,
-                color: theme.colorScheme.primary,
-                backgroundColor: Colors.grey.shade200,
-              ),
-              Center(
-                child: FittedBox(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      _countdown(next.time.difference(now)),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF1A1A1A),
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+      ),
+      footer: Text(
+        _countdown(next.time.difference(now)),
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: theme.colorScheme.primary,
+          fontFeatures: const [FontFeature.tabularFigures()],
         ),
-      ],
+      ),
     );
   }
 }
@@ -203,26 +260,15 @@ class _LaterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          time.slot.label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            color: Colors.grey.shade500,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          _clock(context, time.time),
-          style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
-        ),
-      ],
+    return _CardBody(
+      label: time.slot.label,
+      time: time.time,
+      muted: true,
+      corner: Icon(
+        Icons.circle_outlined,
+        size: 22,
+        color: Colors.grey.shade300,
+      ),
     );
   }
 }
