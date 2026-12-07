@@ -25,25 +25,28 @@ void main() {
     expect(off.isOn(NotificationKind.isha), isTrue);
   });
 
-  test('alertId is stable for equal input and differs when time or body changes', () {
-    final at = DateTime.utc(2026, 12, 7, 7, 30);
-    final a = alertId('dhuhr', at, 'Dhuhr', "It's time for Dhuhr.");
-    final b = alertId('dhuhr', at, 'Dhuhr', "It's time for Dhuhr.");
-    final later = alertId(
-      'dhuhr',
-      at.add(const Duration(minutes: 1)),
-      'Dhuhr',
-      "It's time for Dhuhr.",
-    );
-    final otherBody = alertId('dhuhr', at, 'Dhuhr', 'Something else');
-    expect(a, b);
-    expect(a, isNot(later));
-    expect(a, isNot(otherBody));
-    for (final id in [a, later, otherBody]) {
-      expect(id, greaterThan(0));
-      expect(id, lessThan(1 << 31));
-    }
-  });
+  test(
+    'alertId is stable for equal input and differs when time or body changes',
+    () {
+      final at = DateTime.utc(2026, 12, 7, 7, 30);
+      final a = alertId('dhuhr', at, 'Dhuhr', "It's time for Dhuhr.");
+      final b = alertId('dhuhr', at, 'Dhuhr', "It's time for Dhuhr.");
+      final later = alertId(
+        'dhuhr',
+        at.add(const Duration(minutes: 1)),
+        'Dhuhr',
+        "It's time for Dhuhr.",
+      );
+      final otherBody = alertId('dhuhr', at, 'Dhuhr', 'Something else');
+      expect(a, b);
+      expect(a, isNot(later));
+      expect(a, isNot(otherBody));
+      for (final id in [a, later, otherBody]) {
+        expect(id, greaterThan(0));
+        expect(id, lessThan(1 << 31));
+      }
+    },
+  );
 
   test('notificationTypes lists 5 prayers then 2 adhkar in order', () {
     expect(notificationTypes.map((t) => t.kind).toList(), [
@@ -55,7 +58,10 @@ void main() {
       NotificationKind.morningAdhkar,
       NotificationKind.eveningAdhkar,
     ]);
-    expect(notificationTypes.take(5).every((t) => t.group == 'Prayer alerts'), isTrue);
+    expect(
+      notificationTypes.take(5).every((t) => t.group == 'Prayer alerts'),
+      isTrue,
+    );
     expect(notificationTypes.skip(5).every((t) => t.group == 'Adhkar'), isTrue);
   });
 }
