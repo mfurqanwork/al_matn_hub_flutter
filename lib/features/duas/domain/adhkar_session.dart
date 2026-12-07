@@ -1,0 +1,84 @@
+import '../../prayer_times/domain/prayer_schedule.dart';
+import 'dua_models.dart';
+
+/// The prayer an adhkar session starts at.
+PrayerSlot _startSlot(AdhkarKind kind) => switch (kind) {
+  AdhkarKind.morning => PrayerSlot.fajr,
+  AdhkarKind.evening => PrayerSlot.asr,
+};
+
+String _date(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+/// Which session [now] falls in, e.g. `morning:2026-12-07`: the city date of
+/// the latest Fajr (morning) or Asr (evening) at or before [now]. Before the
+/// first one in [days] it is the day before. Without [days] (no city set), the
+/// calendar date of [now].
+String sessionKey(AdhkarKind kind, DateTime now, List<PrayerDay>? days) {
+  if (days == null || days.isEmpty) {
+    return '${kind.name}:${_date(now.toLocal())}';
+  }
+  final slot = _startSlot(kind);
+  DateTime? date;
+  for (final day in days) {
+    final start = day.times[slot];
+    if (start == null || start.isAfter(now)) break;
+    date = day.date;
+  }
+  final first = days.first.date;
+  date ??= DateTime(first.year, first.month, first.day - 1);
+  return '${kind.name}:${_date(date)}';
+}
+
+/// Which adhkar Home shows: morning from Fajr until Asr, evening from Asr
+/// until the next Fajr. Morning when no city is set.
+AdhkarKind currentAdhkar(DateTime now, List<PrayerDay>? days) {
+  if (days == null || days.isEmpty) return AdhkarKind.morning;
+  for (final day in days) {
+    final fajr = day.times[PrayerSlot.fajr];
+    final asr = day.times[PrayerSlot.asr];
+    if (fajr == null || asr == null) continue;
+    if (!fajr.isAfter(now) && asr.isAfter(now)) return AdhkarKind.morning;
+  }
+  return AdhkarKind.evening;
+}
+
+/// What has been read in one adhkar session.
+class AdhkarProgress {
+  const AdhkarProgress({
+    required this.key,
+    this.readIds = const {},
+    this.currentId,
+    this.repeatsLeft,
+  });
+
+  factory AdhkarProgress.fromJson(Map<String, dynamic> j) => AdhkarProgress(
+    key: j['key'] as String,
+    readIds: {...(j['readIds'] as List? ?? const []).cast<String>()},
+    currentId: j['currentId'] as String?,
+    repeatsLeft: j['repeatsLeft'] as int?,
+  );
+
+  /// The [sessionKey] this progress belongs to.
+  final String key;
+  final Set<String> readIds;
+
+  /// The dua whose counter is part-way, and how many repeats it has left.
+  final String? currentId;
+  final int? repeatsLeft;
+
+  Map<String, dynamic> toJson() => {
+    'key': key,
+    'readIds': [...readIds],
+    'currentId': currentId,
+    'repeatsLeft': repeatsLeft,
+  };
+
+  /// Where the reader opens: the first id not yet read, or 0 when all are.
+  int firstUnreadIndex(List<String> ids) {
+    final i = ids.indexWhere((id) => !readIds.contains(id));
+    return i < 0 ? 0 : i;
+  }
+}

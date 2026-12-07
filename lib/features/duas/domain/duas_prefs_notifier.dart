@@ -1,0 +1,154 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show MissingPluginException;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/constants/app_constants.dart';
+import '../../notifications/domain/notification_sync.dart';
+import '../../prayer_times/domain/prayer_providers.dart';
+import 'adhkar_session.dart';
+import 'dua_models.dart';
+
+Future<SharedPreferences?> _prefs() async {
+  try {
+    return await SharedPreferences.getInstance();
+  } on MissingPluginException {
+    return null;
+  }
+}
+
+/// The session [kind] is in now. Changes only when Fajr or Asr passes, so
+/// progress isn't reloaded on every clock tick.
+final adhkarSessionKeyProvider = Provider.family<String, AdhkarKind>((
+  ref,
+  kind,
+) {
+  final days = ref.watch(alertDaysProvider);
+  return ref.watch(nowProvider.select((now) => sessionKey(kind, now, days)));
+});
+
+/// Which duas of today's session are read, and the counter in progress.
+/// Starts empty when a new session begins.
+class AdhkarProgressNotifier extends AsyncNotifier<AdhkarProgress> {
+  AdhkarProgressNotifier(this.kind);
+
+  final AdhkarKind kind;
+  SharedPreferences? _store;
+
+  String get _prefKey => '${AppConstants.prefAdhkarProgressPrefix}${kind.name}';
+
+  @override
+  Future<AdhkarProgress> build() async {
+    final key = ref.watch(adhkarSessionKeyProvider(kind));
+    _store = await _prefs();
+    final raw = _store?.getString(_prefKey);
+    if (raw != null) {
+      try {
+        final saved = AdhkarProgress.fromJson(
+          (jsonDecode(raw) as Map).cast<String, dynamic>(),
+        );
+        if (saved.key == key) return saved;
+      } on Object {
+        // A damaged entry starts the session afresh.
+      }
+    }
+    return AdhkarProgress(key: key);
+  }
+
+  Future<void> markRead(String id) async {
+    final p = state.value;
+    if (p == null) return;
+    final done = p.currentId == id;
+    await _save(
+      AdhkarProgress(
+        key: p.key,
+        readIds: {...p.readIds, id},
+        currentId: done ? null : p.currentId,
+        repeatsLeft: done ? null : p.repeatsLeft,
+      ),
+    );
+  }
+
+  Future<void> setCounter(String id, int left) async {
+    final p = state.value;
+    if (p == null) return;
+    await _save(
+      AdhkarProgress(
+        key: p.key,
+        readIds: p.readIds,
+        currentId: id,
+        repeatsLeft: left,
+      ),
+    );
+  }
+
+  Future<void> _save(AdhkarProgress p) async {
+    state = AsyncData(p);
+    await _store?.setString(_prefKey, jsonEncode(p.toJson()));
+  }
+}
+
+final adhkarProgressProvider =
+    AsyncNotifierProvider.family<
+      AdhkarProgressNotifier,
+      AdhkarProgress,
+      AdhkarKind
+    >(AdhkarProgressNotifier.new);
+
+/// Favourite dua ids.
+class DuaFavouritesNotifier extends AsyncNotifier<Set<String>> {
+  SharedPreferences? _store;
+
+  @override
+  Future<Set<String>> build() async {
+    _store = await _prefs();
+    return {...?_store?.getStringList(AppConstants.prefDuaFavourites)};
+  }
+
+  Future<void> toggle(String id) async {
+    final current = state.value ?? const <String>{};
+    final next = current.contains(id)
+        ? ({...current}..remove(id))
+        : {...current, id};
+    state = AsyncData(next);
+    await _store?.setStringList(AppConstants.prefDuaFavourites, [...next]);
+  }
+}
+
+final duaFavouritesProvider =
+    AsyncNotifierProvider<DuaFavouritesNotifier, Set<String>>(
+      DuaFavouritesNotifier.new,
+    );
+
+/// The reader's text size, 0.8–1.6 in steps of 0.1.
+class DuaFontScaleNotifier extends AsyncNotifier<double> {
+  static const min = 0.8;
+  static const max = 1.6;
+  static const step = 0.1;
+
+  SharedPreferences? _store;
+
+  static double _clamp(double v) =>
+      ((v.clamp(min, max) * 10).round() / 10).toDouble();
+
+  @override
+  Future<double> build() async {
+    _store = await _prefs();
+    return _clamp(_store?.getDouble(AppConstants.prefDuaFontScale) ?? 1.0);
+  }
+
+  Future<void> set(double value) async {
+    final v = _clamp(value);
+    state = AsyncData(v);
+    await _store?.setDouble(AppConstants.prefDuaFontScale, v);
+  }
+
+  Future<void> increase() => set((state.value ?? 1.0) + step);
+  Future<void> decrease() => set((state.value ?? 1.0) - step);
+}
+
+final duaFontScaleProvider =
+    AsyncNotifierProvider<DuaFontScaleNotifier, double>(
+      DuaFontScaleNotifier.new,
+    );

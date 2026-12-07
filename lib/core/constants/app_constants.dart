@@ -24,4 +24,9 @@ abstract final class AppConstants {
 
   /// Followed by a NotificationKind name, e.g. `notification_kind_dhuhr`.
   static const String prefNotificationKindPrefix = 'notification_kind_';
+
+  /// Followed by an AdhkarKind name, e.g. `adhkar_progress_morning`.
+  static const String prefAdhkarProgressPrefix = 'adhkar_progress_';
+  static const String prefDuaFavourites = 'dua_favourites';
+  static const String prefDuaFontScale = 'dua_font_scale';
 }
