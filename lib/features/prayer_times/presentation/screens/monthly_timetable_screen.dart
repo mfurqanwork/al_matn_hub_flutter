@@ -42,9 +42,8 @@ class _MonthlyTimetableScreenState
   DateTime? _month;
   final _todayKey = GlobalKey();
 
-  void _move(int months) => setState(
-    () => _month = DateTime(_month!.year, _month!.month + months),
-  );
+  void _move(int months) =>
+      setState(() => _month = DateTime(_month!.year, _month!.month + months));
 
   @override
   Widget build(BuildContext context) {
@@ -251,9 +250,7 @@ class _Table extends StatelessWidget {
                               _HijriMonthRow(hijri[i].monthName),
                             _DayRow(
                               rowKey: ValueKey('timetable-day-${i + 1}'),
-                              todayKey: days[i].date == today
-                                  ? todayKey
-                                  : null,
+                              todayKey: days[i].date == today ? todayKey : null,
                               day: days[i],
                               hijriDay: hijri[i].day,
                               isToday: days[i].date == today,
@@ -279,7 +276,10 @@ class _Table extends StatelessWidget {
 Widget _cells(List<Widget> cells) => Row(
   children: [
     for (var i = 0; i < cells.length; i++)
-      Expanded(flex: _flex[i], child: Center(child: cells[i])),
+      Expanded(
+        flex: _flex[i],
+        child: Center(child: cells[i]),
+      ),
   ],
 );
 

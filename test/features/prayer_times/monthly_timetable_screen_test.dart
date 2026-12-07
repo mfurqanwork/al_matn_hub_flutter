@@ -25,9 +25,7 @@ Finder dayRow(int day) => find.byKey(ValueKey('timetable-day-$day'));
 void main() {
   setUpAll(tzdata.initializeTimeZones);
 
-  testWidgets('shows the current month with its Hijri months', (
-    tester,
-  ) async {
+  testWidgets('shows the current month with its Hijri months', (tester) async {
     usePhone(tester);
     await tester.pumpWidget(app(const MonthlyTimetableScreen(), lahore, dec6));
     await tester.pumpAndSettle();
@@ -50,9 +48,7 @@ void main() {
     await tester.pumpWidget(app(const MonthlyTimetableScreen(), lahore, dec6));
     await tester.pumpAndSettle();
 
-    final primary = Theme.of(
-      tester.element(dayRow(6)),
-    ).colorScheme.primary;
+    final primary = Theme.of(tester.element(dayRow(6))).colorScheme.primary;
     Color? colourOf(int day) =>
         (tester.widget<Container>(dayRow(day)).decoration as BoxDecoration?)
             ?.color;
@@ -152,9 +148,7 @@ void main() {
 
   testWidgets('without a location asks the user to set one', (tester) async {
     usePhone(tester);
-    await tester.pumpWidget(
-      app(const MonthlyTimetableScreen(), null, dec6),
-    );
+    await tester.pumpWidget(app(const MonthlyTimetableScreen(), null, dec6));
     await tester.pumpAndSettle();
     expect(find.text('Set your location for prayer times'), findsOneWidget);
   });

@@ -4,6 +4,7 @@ import 'package:al_matn_hub_flutter/features/prayer_times/data/city_repository.d
 import 'package:al_matn_hub_flutter/features/prayer_times/data/location_service.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_location.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_method.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/screens/city_picker_screen.dart';
 import 'package:al_matn_hub_flutter/features/settings/presentation/screens/settings_screen.dart';
@@ -26,6 +27,8 @@ Future<ProviderContainer> pump(
 }) async {
   final c = ProviderContainer(
     overrides: [
+      // 11:00 on 6 December 2026 in Lahore.
+      nowProvider.overrideWithValue(DateTime.utc(2026, 12, 6, 6)),
       cityRepositoryProvider.overrideWith(
         (ref) async => CityRepository.parse(citiesTsv, countriesTsv),
       ),
@@ -86,7 +89,38 @@ void main() {
     expect(find.text('Lahore, Pakistan'), findsOneWidget);
     expect(find.text('Karachi (recommended)'), findsOneWidget);
     expect(find.text('Hanafi (recommended)'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('City data © GeoNames (CC BY 4.0)'),
+      200,
+    );
     expect(find.text('City data © GeoNames (CC BY 4.0)'), findsOneWidget);
+  });
+
+  testWidgets('the Hijri date tile shows and adjusts the date', (tester) async {
+    final c = await pump(tester, const SettingsScreen());
+    await c.read(prayerSettingsProvider.notifier).chooseCity(lahore);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Hijri date'), 200);
+    // 11:00 on 6 December 2026 in Lahore.
+    expect(find.text('26 Jumada al-Akhirah 1448'), findsOneWidget);
+
+    await tester.tap(find.text('Hijri date'));
+    await tester.pumpAndSettle();
+    expect(find.text('As calculated (Umm al-Qura)'), findsOneWidget);
+    await tester.tap(find.text('1 day earlier'));
+    await tester.pumpAndSettle();
+    expect(c.read(prayerSettingsProvider).requireValue.hijriAdjustment, -1);
+    expect(
+      find.text('25 Jumada al-Akhirah 1448 · adjusted −1 day'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Hijri date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('As calculated (Umm al-Qura)'));
+    await tester.pumpAndSettle();
+    expect(c.read(prayerSettingsProvider).requireValue.hijriAdjustment, 0);
+    expect(find.text('26 Jumada al-Akhirah 1448'), findsOneWidget);
   });
 
   testWidgets('settings without a location says not set', (tester) async {

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/settings_tile.dart';
+import '../../../prayer_times/domain/hijri_date.dart';
 import '../../../prayer_times/domain/location_sync.dart';
 import '../../../prayer_times/domain/prayer_method.dart';
+import '../../../prayer_times/domain/prayer_providers.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
 import '../../../updates/presentation/update_tile.dart';
 
@@ -111,6 +113,27 @@ class SettingsScreen extends ConsumerWidget {
                     onSelected: notifier.setAsr,
                   ),
                 ),
+                const SizedBox(height: 8),
+                SettingsTile(
+                  icon: Icons.calendar_today_rounded,
+                  title: 'Hijri date',
+                  value: _hijriValue(
+                    ref.watch(cityDateProvider) ?? _deviceDate(ref),
+                    settings.hijriAdjustment,
+                  ),
+                  onTap: () => _pickOption<int>(
+                    context,
+                    title: 'Hijri date',
+                    recommendedLabel: 'As calculated (Umm al-Qura)',
+                    options: const [-2, -1, 1, 2],
+                    labelOf: _adjustmentLabel,
+                    selected: settings.hijriAdjustment == 0
+                        ? null
+                        : settings.hijriAdjustment,
+                    onSelected: (days) =>
+                        notifier.setHijriAdjustment(days ?? 0),
+                  ),
+                ),
                 const _SectionHeader('App'),
                 const UpdateTile(),
                 const _SectionHeader('About'),
@@ -181,6 +204,30 @@ class _AutoDetectTileState extends ConsumerState<_AutoDetectTile> {
 
 String _withRecommended(String label, bool recommended) =>
     recommended ? '$label (recommended)' : label;
+
+/// The phone's own date, when no city is set to take a date from.
+/// Watches only the date, so the clock's ticks don't rebuild Settings.
+DateTime _deviceDate(WidgetRef ref) => ref.watch(
+  nowProvider.select((now) {
+    final local = now.toLocal();
+    return DateTime(local.year, local.month, local.day);
+  }),
+);
+
+/// `26 Jumada al-Akhirah 1448`, then `· adjusted −1 day` when adjusted.
+String _hijriValue(DateTime date, int adjustment) {
+  final label = hijriFor(date, adjustment: adjustment).label;
+  if (adjustment == 0) return label;
+  final sign = adjustment < 0 ? '−' : '+';
+  final days = adjustment.abs() == 1 ? 'day' : 'days';
+  return '$label · adjusted $sign${adjustment.abs()} $days';
+}
+
+/// "2 days earlier", "1 day later".
+String _adjustmentLabel(int days) {
+  final n = days.abs();
+  return '$n ${n == 1 ? 'day' : 'days'} ${days < 0 ? 'earlier' : 'later'}';
+}
 
 String _recommendedLabel(PrayerSettings settings, String label) {
   final country = settings.location?.countryName;
