@@ -68,9 +68,9 @@ class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
 
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
     return SizedBox(
-      // 144 at normal text size: 14 padding each side, the badge, name, time
-      // and countdown, and the shadow's 8 below.
-      height: 144 * scale,
+      // 120 at normal text size: 14 padding each side, the badge, the name,
+      // the time line, and the shadow's 8 below.
+      height: 120 * scale,
       child: PageView.builder(
         controller: controller,
         padEnds: false,
@@ -175,26 +175,54 @@ class _CardBody extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 20,
+            fontSize: 22,
+            height: 1.2,
             fontWeight: FontWeight.bold,
             color: muted ? Colors.grey.shade500 : const Color(0xFF1A1A1A),
           ),
         ),
-        Text(
-          _clock(context, time),
-          maxLines: 1,
-          style: TextStyle(
-            fontSize: 14,
-            color: muted ? Colors.grey.shade500 : Colors.grey.shade800,
-          ),
+        const SizedBox(height: 2),
+        // The time, with the countdown beside it on the next card; both
+        // shrink rather than overflow at large text sizes.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  _clock(context, time),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: muted
+                        ? Colors.grey.shade500
+                        : const Color(0xFF1A1A1A),
+                  ),
+                ),
+              ),
+            ),
+            if (footer != null) ...[
+              const SizedBox(width: 6),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: footer,
+                ),
+              ),
+            ],
+          ],
         ),
-        ?footer,
       ],
     );
   }
