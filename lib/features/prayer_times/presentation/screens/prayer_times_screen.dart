@@ -19,7 +19,6 @@ class PrayerTimesScreen extends ConsumerWidget {
     final settings = settingsAsync.value;
     final week = ref.watch(prayerWeekProvider);
     final cityDate = ref.watch(cityDateProvider);
-    final now = ref.watch(nowProvider);
     final location = settings?.location;
 
     return Scaffold(
@@ -56,7 +55,11 @@ class PrayerTimesScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: _LocationHeader(
                     label: location.label,
-                    note: timezoneNote(location, now),
+                    note: ref.watch(
+                      // Only the note: watching the clock itself would
+                      // rebuild the page every second.
+                      nowProvider.select((now) => timezoneNote(location, now)),
+                    ),
                   ),
                 ),
                 Padding(

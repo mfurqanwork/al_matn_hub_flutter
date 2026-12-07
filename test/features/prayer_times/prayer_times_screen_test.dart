@@ -3,6 +3,7 @@ import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_provider
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/widgets/page_dots.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/presentation/widgets/prayer_day_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,49 @@ Widget app(Widget child, PrayerLocation? location, DateTime now) =>
       child: MaterialApp(home: child),
     );
 
+class _TickingClock extends Notifier<DateTime> {
+  _TickingClock(this.start);
+  final DateTime start;
+
+  @override
+  DateTime build() => start;
+
+  void tick() => state = state.add(const Duration(seconds: 1));
+}
+
+/// The widget types rebuilt when the clock moves one second on [screen].
+Future<Set<Type>> rebuiltOnTick(
+  WidgetTester tester,
+  Widget screen,
+  PrayerLocation location,
+  DateTime now,
+) async {
+  final clock = NotifierProvider<_TickingClock, DateTime>(
+    () => _TickingClock(now),
+  );
+  final c = ProviderContainer(
+    overrides: [
+      nowProvider.overrideWith((ref) => ref.watch(clock)),
+      prayerSettingsProvider.overrideWith(() => FixedSettings(location)),
+    ],
+  );
+  addTearDown(c.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: c,
+      child: MaterialApp(home: screen),
+    ),
+  );
+  await tester.pumpAndSettle();
+  final rebuilt = <Type>{};
+  debugOnRebuildDirtyWidget = (e, _) => rebuilt.add(e.widget.runtimeType);
+  addTearDown(() => debugOnRebuildDirtyWidget = null);
+  c.read(clock.notifier).tick();
+  await tester.pump();
+  debugOnRebuildDirtyWidget = null;
+  return rebuilt;
+}
+
 /// A 390×844 phone, so a whole day's rows are on screen.
 void usePhone(WidgetTester tester) {
   tester.view.physicalSize = const Size(1170, 2532);
@@ -36,6 +80,18 @@ void usePhone(WidgetTester tester) {
 
 void main() {
   setUpAll(tzdata.initializeTimeZones);
+
+  testWidgets("a clock tick rebuilds only today's page", (tester) async {
+    usePhone(tester);
+    final rebuilt = await rebuiltOnTick(
+      tester,
+      const PrayerTimesScreen(),
+      lahore,
+      DateTime.utc(2026, 12, 6, 6),
+    );
+    expect(rebuilt, isNot(contains(PrayerTimesScreen)));
+    expect(rebuilt, contains(PrayerDayView));
+  });
 
   testWidgets('shows all seven times, the location and the method', (
     tester,

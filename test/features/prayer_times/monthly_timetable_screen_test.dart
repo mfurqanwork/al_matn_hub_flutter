@@ -9,7 +9,8 @@ import 'package:go_router/go_router.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'prayer_schedule_test.dart' show lahore;
-import 'prayer_times_screen_test.dart' show FixedSettings, app, usePhone;
+import 'prayer_times_screen_test.dart'
+    show FixedSettings, app, rebuiltOnTick, usePhone;
 
 class _AdjustedSettings extends PrayerSettingsNotifier {
   @override
@@ -111,6 +112,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('December 2026'), findsOneWidget);
+  });
+
+  testWidgets('with large text it opens at the Day column', (tester) async {
+    // A 360 dp phone at 1.5x text: the table is wider than the screen.
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(app(const MonthlyTimetableScreen(), lahore, dec6));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Day')).dx, greaterThanOrEqualTo(0));
+    // Today's row was still brought into view.
+    expect(tester.getTopLeft(dayRow(6)).dy, lessThan(2340 / 3));
+  });
+
+  testWidgets('a clock tick does not rebuild the table', (tester) async {
+    usePhone(tester);
+    final rebuilt = await rebuiltOnTick(
+      tester,
+      const MonthlyTimetableScreen(),
+      lahore,
+      dec6,
+    );
+    expect(rebuilt, isNot(contains(MonthlyTimetableScreen)));
   });
 
   testWidgets('the Prayer Times page opens it', (tester) async {

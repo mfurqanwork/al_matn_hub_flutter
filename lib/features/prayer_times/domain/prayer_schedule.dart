@@ -207,6 +207,11 @@ PrayerDay _dayFor(
     calculationParameters: params,
   );
   tz.TZDateTime inZone(DateTime t) => tz.TZDateTime.from(t, zone);
+  // The last third counts the night from Maghrib; where Isha's twilight runs
+  // late (high latitudes in summer) it can start before Isha. Never show
+  // Qiyam ahead of Isha.
+  final lastThird = SunnahTimes(pt).lastThirdOfTheNight;
+  final qiyam = lastThird.isBefore(pt.isha) ? pt.isha : lastThird;
   return PrayerDay(
     date: DateTime(year, month, day),
     times: {
@@ -216,7 +221,7 @@ PrayerDay _dayFor(
       PrayerSlot.asr: inZone(pt.asr),
       PrayerSlot.maghrib: inZone(pt.maghrib),
       PrayerSlot.isha: inZone(pt.isha),
-      PrayerSlot.qiyam: inZone(SunnahTimes(pt).lastThirdOfTheNight),
+      PrayerSlot.qiyam: inZone(qiyam),
     },
   );
 }

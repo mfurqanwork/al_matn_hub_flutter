@@ -253,6 +253,35 @@ void main() {
       expect([qiyam.month, qiyam.day], [12, 8]);
     });
 
+    test('never comes before Isha, even when Isha runs late', () {
+      // Zurich with the Singapore method in early June: the last third of
+      // the night, counted from Maghrib, starts before Isha.
+      const zurich = PrayerLocation(
+        name: 'Zurich',
+        countryCode: 'CH',
+        countryName: 'Switzerland',
+        latitude: 47.3769,
+        longitude: 8.5417,
+        timezone: 'Europe/Zurich',
+        fromGps: false,
+      );
+      final days = computePrayerDays(
+        location: zurich,
+        method: PrayerMethod.singapore,
+        asr: recommendedAsrFor('CH'),
+        from: DateTime(2026, 6, 1),
+        count: 14,
+      );
+      for (final day in days) {
+        final t = day.times;
+        expect(
+          t[PrayerSlot.qiyam]!.isBefore(t[PrayerSlot.isha]!),
+          isFalse,
+          reason: '${day.date}',
+        );
+      }
+    });
+
     test("Bahawalpur matches the owner's IslamicFinder timetable", () {
       final t = daysFor(bahawalpur, DateTime(2026, 12, 7), 1)[0].times;
       expect(minutesOfDay(t[PrayerSlot.fajr]!), closeTo(5 * 60 + 30, 1));

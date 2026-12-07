@@ -55,8 +55,13 @@ class _MonthlyTimetableScreenState
       // Bring today's row into view once it is laid out.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final row = _todayKey.currentContext;
-        if (row != null && row.mounted) {
-          Scrollable.ensureVisible(row, alignment: 0.3);
+        if (row == null || !row.mounted) return;
+        // Only the vertical list: Scrollable.ensureVisible would also scroll
+        // a table wider than the screen sideways, hiding the Day column.
+        final list = Scrollable.maybeOf(row, axis: Axis.vertical);
+        final box = row.findRenderObject();
+        if (list != null && box != null) {
+          list.position.ensureVisible(box, alignment: 0.3);
         }
       });
     }
@@ -103,7 +108,11 @@ class _MonthlyTimetableScreenState
                   hijriAdjustment: settings.hijriAdjustment,
                   subtitle:
                       '${location.label} · ${settings.method.label} method',
-                  note: timezoneNote(location, ref.watch(nowProvider)),
+                  note: ref.watch(
+                    // Only the note: watching the clock itself would rebuild
+                    // the whole table every second.
+                    nowProvider.select((now) => timezoneNote(location, now)),
+                  ),
                   onPrevious: month.isAfter(firstTimetableMonth)
                       ? () => _move(-1)
                       : null,
