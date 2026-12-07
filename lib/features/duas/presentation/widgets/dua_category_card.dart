@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/dua_models.dart';
@@ -24,16 +25,22 @@ class DuaCategoryCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(24),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Align(
                 alignment: Alignment.topRight,
-                child: Icon(
-                  duaCategoryIcon(category.icon),
-                  size: 32,
-                  color: Colors.white70,
+                child: SvgPicture.asset(
+                  'assets/images/dua_categories/${category.id}.svg',
+                  width: 64,
+                  height: 48,
+                  excludeFromSemantics: true,
+                  errorBuilder: (context, error, stack) => Icon(
+                    duaCategoryIcon(category.icon),
+                    size: 48,
+                    color: Colors.white70,
+                  ),
                 ),
               ),
               const Spacer(),
@@ -43,8 +50,8 @@ class DuaCategoryCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
                   height: 1.2,
                 ),
               ),

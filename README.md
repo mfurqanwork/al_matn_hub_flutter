@@ -136,7 +136,7 @@ tool/              build_cities.dart (regenerates assets/geo from GeoNames),
 - **Duas:** *Hisnul Muslim* by Sa'id ibn Ali ibn Wahf al-Qahtani; Arabic and English text via
   [hisnmuslim.com](https://www.hisnmuslim.com/), references from the
   [M-AI-C/hisnulmuslim](https://huggingface.co/datasets/M-AI-C/hisnulmuslim) dataset.
-- **Fonts:** Amiri, via [`google_fonts`](https://pub.dev/packages/google_fonts).
+- **Fonts:** Amiri is bundled for offline reading under the [SIL Open Font License](assets/fonts/OFL.txt).
 
 The Quran text, fonts, hadith collections, duas and city data keep their own terms; the MIT license below covers this
 project's code.

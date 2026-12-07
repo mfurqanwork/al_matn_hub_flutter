@@ -4,6 +4,17 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-07
+
+### Changed
+
+- Refreshed prayer times, settings, Duas and the readers with a lighter background and clearer cards. Each Dua category has its own line art.
+- Amiri is bundled, so Arabic headings and surah names render offline.
+
+### Fixed
+
+- Hadith book names, Home's cards and the bottom bar labels no longer overflow or clip at larger text sizes.
+
 ## [1.3.0] - 2026-12-07
 
 ### Added

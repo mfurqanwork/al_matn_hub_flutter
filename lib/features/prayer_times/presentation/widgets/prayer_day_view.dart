@@ -150,6 +150,7 @@ class _PrayerRow extends StatelessWidget {
           Text(
             TimeOfDay.fromDateTime(time).format(context),
             style: TextStyle(
+              fontFeatures: const [FontFeature.tabularFigures()],
               fontSize: 16,
               fontWeight: weight,
               color: textColor,

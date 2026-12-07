@@ -34,7 +34,7 @@ class DuaPage extends StatelessWidget {
               fontFamily: 'Amiri',
               fontSize: 26 * fontScale,
               height: 1.9,
-              color: const Color(0xFF1A1A1A),
+              color: theme.colorScheme.onSurface,
             ),
           ),
           if (dua.repeat > 1)
@@ -57,7 +57,7 @@ class DuaPage extends StatelessWidget {
                 fontFamily: 'Amiri',
                 fontSize: 14 * fontScale,
                 fontStyle: FontStyle.italic,
-                color: Colors.grey.shade700,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -73,7 +73,7 @@ class DuaPage extends StatelessWidget {
             style: TextStyle(
               fontSize: 17 * fontScale,
               height: 1.6,
-              color: const Color(0xFF333333),
+              color: theme.colorScheme.onSurface,
             ),
           ),
           if (reference != null) ...[
@@ -85,7 +85,10 @@ class DuaPage extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               reference,
-              style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
+              style: TextStyle(
+                fontSize: 14,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ],

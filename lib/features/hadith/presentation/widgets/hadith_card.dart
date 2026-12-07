@@ -8,13 +8,14 @@ class HadithCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       elevation: 0,
-      color: Colors.white,
+      color: theme.colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: Colors.grey.shade200, width: 1.5),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -27,10 +28,9 @@ class HadithCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 12.0),
                 child: Text(
                   hadith.In_book_reference!,
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: theme.textTheme.bodySmall?.copyWith(
                     fontStyle: FontStyle.italic,
-                    color: Color(0xFF007A33),
+                    color: theme.colorScheme.primary,
                   ),
                 ),
               ),
@@ -38,14 +38,7 @@ class HadithCard extends StatelessWidget {
             const SizedBox(height: 12),
 
             // English text
-            Text(
-              hadith.cleanEnglish,
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.6,
-                color: Color(0xFF333333),
-              ),
-            ),
+            Text(hadith.cleanEnglish, style: theme.textTheme.bodyLarge),
 
             const SizedBox(height: 16),
           ],

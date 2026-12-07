@@ -72,73 +72,59 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   @override
   Widget build(BuildContext context) {
     const double iconSizeNavBar = 32.0;
+    final selected = _calculateSelectedIndex(context);
+
+    Widget tabIcon(int index, Widget icon) =>
+        Opacity(opacity: selected == index ? 1.0 : 0.4, child: icon);
+    Widget image(String asset) =>
+        Image.asset(asset, width: iconSizeNavBar, height: iconSizeNavBar);
 
     return Scaffold(
       body: NotificationSyncListener(child: widget.child),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: _calculateSelectedIndex(context),
-        onTap: (index) => _onItemTapped(index, context),
-        selectedItemColor: const Color(0xFF007A33),
-        unselectedItemColor: Colors.grey,
-        backgroundColor: Colors.white70,
-        items: [
-          BottomNavigationBarItem(
-            icon: Opacity(
-              opacity: _calculateSelectedIndex(context) == 0 ? 1.0 : 0.4,
-              child: Image.asset(
-                'assets/icons/ic_home.png',
-                width: iconSizeNavBar,
-                height: iconSizeNavBar,
-              ),
+      // Five labels share a 360 dp bar: past 1.15x, "Bookmarks" no longer
+      // fits under its icon.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.15,
+        child: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          currentIndex: selected,
+          onTap: (index) => _onItemTapped(index, context),
+          selectedItemColor: const Color(0xFF007A33),
+          unselectedItemColor: Colors.grey,
+          backgroundColor: Colors.white70,
+          selectedFontSize: 12,
+          unselectedFontSize: 11,
+          items: [
+            BottomNavigationBarItem(
+              icon: tabIcon(0, image('assets/icons/ic_home.png')),
+              label: 'Home',
             ),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Opacity(
-              opacity: _calculateSelectedIndex(context) == 1 ? 1.0 : 0.4,
-              child: Image.asset(
-                'assets/icons/ic_quran.png',
-                width: iconSizeNavBar,
-                height: iconSizeNavBar,
-              ),
+            BottomNavigationBarItem(
+              icon: tabIcon(1, image('assets/icons/ic_quran.png')),
+              label: 'Quran',
             ),
-            label: 'Quran',
-          ),
-          BottomNavigationBarItem(
-            icon: Opacity(
-              opacity: _calculateSelectedIndex(context) == 2 ? 1.0 : 0.4,
-              child: Image.asset(
-                'assets/icons/ic_quran.png', // Same icon as quran
-                width: iconSizeNavBar,
-                height: iconSizeNavBar,
-              ),
+            BottomNavigationBarItem(
+              // Same icon as Quran.
+              icon: tabIcon(2, image('assets/icons/ic_quran.png')),
+              label: 'Hadith',
             ),
-            label: 'Hadith',
-          ),
-          BottomNavigationBarItem(
-            icon: Opacity(
-              opacity: _calculateSelectedIndex(context) == 3 ? 1.0 : 0.4,
-              child: const Icon(
-                Icons.volunteer_activism_outlined,
-                size: iconSizeNavBar,
-                color: Color(0xFF007A33),
+            BottomNavigationBarItem(
+              icon: tabIcon(
+                3,
+                const Icon(
+                  Icons.volunteer_activism_outlined,
+                  size: iconSizeNavBar,
+                  color: Color(0xFF007A33),
+                ),
               ),
+              label: 'Duas',
             ),
-            label: 'Duas',
-          ),
-          BottomNavigationBarItem(
-            icon: Opacity(
-              opacity: _calculateSelectedIndex(context) == 4 ? 1.0 : 0.4,
-              child: Image.asset(
-                'assets/icons/ic_bookmark.png',
-                width: iconSizeNavBar,
-                height: iconSizeNavBar,
-              ),
+            BottomNavigationBarItem(
+              icon: tabIcon(4, image('assets/icons/ic_bookmark.png')),
+              label: 'Bookmarks',
             ),
-            label: 'Bookmarks',
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

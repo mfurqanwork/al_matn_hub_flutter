@@ -80,6 +80,7 @@ class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
           child: _Card(
             key: ValueKey('prayer-card-$i'),
             onTap: () => context.push('/prayer-times'),
+            highlight: cards[i] is _NowCard || cards[i] is _NextCard,
             child: cards[i],
           ),
         ),
@@ -89,25 +90,37 @@ class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({super.key, required this.child, required this.onTap});
+  const _Card({
+    super.key,
+    required this.child,
+    required this.highlight,
+    required this.onTap,
+  });
 
   final Widget child;
+  final bool highlight;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: highlight
+          ? const Color(0xFF184F3D)
+          : Theme.of(context).colorScheme.surface,
       clipBehavior: Clip.antiAlias,
       shadowColor: Colors.black26,
-      elevation: 2,
+      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.grey.shade100),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: InkWell(
         onTap: onTap,
-        child: Padding(padding: const EdgeInsets.all(14), child: child),
+        child: Stack(fit: StackFit.expand, children: [
+          if (highlight) Positioned(right: -35, bottom: -46, child: ExcludeSemantics(
+            child: Icon(Icons.architecture_outlined, size: 110, color: Colors.white.withValues(alpha: 0.055)))),
+          Padding(padding: const EdgeInsets.all(14), child: child),
+        ]),
       ),
     );
   }
@@ -146,6 +159,7 @@ class _CardBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ink = badge != null ? Colors.white : theme.colorScheme.onSurface;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -158,7 +172,9 @@ class _CardBody extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.secondary,
+                    color: badge == 'Now'
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.secondary,
                     borderRadius: BorderRadius.circular(11),
                   ),
                   child: Text(
@@ -184,7 +200,7 @@ class _CardBody extends StatelessWidget {
             fontSize: 22,
             height: 1.2,
             fontWeight: FontWeight.bold,
-            color: muted ? Colors.grey.shade500 : const Color(0xFF1A1A1A),
+            color: muted ? theme.colorScheme.onSurfaceVariant : ink,
           ),
         ),
         const SizedBox(height: 2),
@@ -206,7 +222,7 @@ class _CardBody extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                     color: muted
                         ? Colors.grey.shade500
-                        : const Color(0xFF1A1A1A),
+                        : ink,
                   ),
                 ),
               ),
@@ -243,7 +259,7 @@ class _NowCard extends StatelessWidget {
       corner: Icon(
         Icons.check_circle_outline_rounded,
         size: 22,
-        color: Colors.grey.shade500,
+        color: const Color(0xFFBFD9C9),
       ),
     );
   }
@@ -279,7 +295,6 @@ class _NextCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final now = ref.watch(nowProvider);
     final total = next.time.difference(next.previous).inSeconds;
     final elapsed = now.difference(next.previous).inSeconds;
@@ -294,8 +309,8 @@ class _NextCard extends ConsumerWidget {
           value: progress,
           strokeWidth: 3,
           strokeCap: StrokeCap.round,
-          color: theme.colorScheme.primary,
-          backgroundColor: Colors.grey.shade200,
+          color: const Color(0xFFEADBAE),
+          backgroundColor: Colors.white24,
         ),
       ),
       footer: Text(
@@ -304,7 +319,7 @@ class _NextCard extends ConsumerWidget {
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: theme.colorScheme.primary,
+          color: const Color(0xFFEADBAE),
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),

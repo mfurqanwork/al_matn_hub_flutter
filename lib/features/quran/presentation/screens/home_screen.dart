@@ -24,7 +24,6 @@ class HomeScreen extends ConsumerWidget {
     final lastHadith = hadithState?.lastRead;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
@@ -92,7 +91,9 @@ class HomeScreen extends ConsumerWidget {
               crossAxisCount: 2,
               mainAxisSpacing: 16,
               crossAxisSpacing: 16,
-              childAspectRatio: 1.1,
+              // Taller as the text grows, so title and subtitle still fit.
+              childAspectRatio:
+                  1.1 / MediaQuery.textScalerOf(context).scale(1).clamp(1, 3),
               children: [
                 _ActionCard(
                   title: 'Quran',

@@ -455,6 +455,7 @@ class _DayRow extends StatelessWidget {
 /// `5:30` with a small ` AM`, or `05:30` where the phone uses 24-hour time.
 TextSpan _timeSpan(DateTime t, bool use24h, {required bool isToday}) {
   final style = TextStyle(
+    fontFeatures: const [FontFeature.tabularFigures()],
     fontSize: 13,
     fontWeight: isToday ? FontWeight.w600 : FontWeight.normal,
     color: isToday ? Colors.white : const Color(0xFF1A1A1A),

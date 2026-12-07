@@ -217,12 +217,25 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
       body = Center(
         child: Padding(
           padding: const EdgeInsets.all(20),
-          child: Text(
-            widget.source is FavouritesSource
-                ? 'No favourites yet. Tap ★ on any dua.'
-                : "Couldn't find these duas.",
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey.shade600),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.source is FavouritesSource) ...[
+                Icon(
+                  Icons.star_border_rounded,
+                  size: 48,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(height: 16),
+              ],
+              Text(
+                widget.source is FavouritesSource
+                    ? 'No favourites yet. Tap ★ on any dua.'
+                    : "Couldn't find these duas.",
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.grey.shade600),
+              ),
+            ],
           ),
         ),
       );

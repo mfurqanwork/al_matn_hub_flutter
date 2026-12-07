@@ -9,6 +9,8 @@ class ContinueReadingBanner extends StatelessWidget {
   /// Replaces the [icon] image inside the same circle when set.
   final Widget? leading;
   final VoidCallback onTap;
+
+  /// The least height: larger text grows the banner instead of clipping.
   final double height;
 
   const ContinueReadingBanner({
@@ -27,12 +29,12 @@ class ContinueReadingBanner extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        height: height,
+        constraints: BoxConstraints(minHeight: height),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF007A33).withOpacity(0.3),
+              color: const Color(0xFF007A33).withValues(alpha: 0.3),
               blurRadius: 16,
               offset: const Offset(0, 8),
             ),
@@ -49,16 +51,20 @@ class ContinueReadingBanner extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         shape: BoxShape.circle,
                       ),
-                      child: leading ?? Image.asset(icon!, width: 24, height: 24),
+                      child:
+                          leading ?? Image.asset(icon!, width: 24, height: 24),
                     ),
                     const SizedBox(width: 16),
                     Expanded(

@@ -159,7 +159,7 @@ class BookmarksScreen extends ConsumerWidget {
 
   Widget _buildIndexCircle(int index) {
     return CircleAvatar(
-      backgroundColor: const Color(0xFF007A33).withOpacity(0.1),
+      backgroundColor: const Color(0xFF007A33).withValues(alpha: 0.1),
       child: Text(
         '$index',
         style: const TextStyle(
