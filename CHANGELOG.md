@@ -4,6 +4,18 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
+### Added
+
+- **Home** shows your city and today's Hijri date at the top.
+- **Home's prayer cards** keep the day's earlier times a swipe back, and open on the prayer in progress and the next one.
+- **Update progress:** Settings shows a progress bar while an update downloads, with the percentage and how many megabytes are done. Home's update card shows the megabytes too.
+
+### Changed
+
+- **Monthly Timetable:** shaded day and date columns, banded time columns so each prayer is easy to follow down the month, and AM/PM on every time. It now fits a 360 dp phone without scrolling sideways.
+
 ## [1.1.0] - 2026-12-07
 
 ### Added

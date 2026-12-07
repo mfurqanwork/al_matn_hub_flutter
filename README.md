@@ -57,8 +57,8 @@ chapter, Arabic with English and each hadith's reference number. Bookmark hadith
   and 3 days ahead.
 - **Monthly Timetable:** a whole month in one table, with the Hijri date beside each day.
 - **Hijri dates** from the Umm al-Qura calendar, adjustable by up to 2 days to match your local moon sighting.
-- On Home, compact cards show the prayer in progress and the next one counting down; the times after it are a swipe
-  away.
+- On Home, your city and today's Hijri date sit at the top. Compact cards show the prayer in progress and the next
+  one counting down, with the day's earlier times a swipe back and the later ones a swipe forward.
 - **Your city or your location:** search 34,000+ cities, or let the app follow you as you travel (it never asks for
   precise location).
 - **The city's own time:** times are shown in the city's time zone, with a note when it differs from your phone's.
@@ -69,7 +69,7 @@ chapter, Arabic with English and each hadith's reference number. Bookmark hadith
 ### Updates without a store
 
 The Android app checks this repository for a new release when it starts. When there is one, Home and
-**Settings › App** offer it; one tap downloads it and opens Android's installer.
+**Settings › App** offer it; one tap downloads it, with a progress bar, and opens Android's installer.
 
 ## Install on Android
 
