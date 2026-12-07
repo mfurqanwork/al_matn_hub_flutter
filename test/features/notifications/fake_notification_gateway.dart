@@ -13,6 +13,13 @@ class FakeNotificationGateway implements NotificationGateway {
 
   final Map<int, PlannedAlert> pending = {};
   final Map<int, bool> exactUsed = {};
+
+  /// Ids the plugin still lists but whose alarms the system dropped (a
+  /// force-stop, or the exact-alarm permission revoked).
+  final Set<int> dropped = {};
+
+  /// Ids whose scheduling throws, like a time that has just passed.
+  final Set<int> failOn = {};
   bool granted;
   bool grantOnRequest;
   bool exactAllowed;
@@ -36,6 +43,10 @@ class FakeNotificationGateway implements NotificationGateway {
   @override
   Future<void> schedule(PlannedAlert alert, {required bool exact}) async {
     scheduleCalls++;
+    if (failOn.contains(alert.id)) {
+      throw ArgumentError.value(alert.at, 'at', 'Must be a date in the future');
+    }
+    dropped.remove(alert.id);
     pending[alert.id] = alert;
     exactUsed[alert.id] = exact;
   }

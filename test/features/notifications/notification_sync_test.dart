@@ -27,14 +27,45 @@ void main() {
     expect(gw.pending.keys.toSet(), planned.map((a) => a.id).toSet());
   });
 
-  test('second sync with the same input changes nothing', () async {
+  test('second sync with the same input leaves the same alerts', () async {
     final gw = FakeNotificationGateway();
     await syncNotifications(gateway: gw, prefs: allOn, days: days, now: now);
-    gw.scheduleCalls = 0;
+    Map<int, DateTime> state() => gw.pending.map((id, a) => MapEntry(id, a.at));
+    final before = state();
     gw.cancelCalls = 0;
     await syncNotifications(gateway: gw, prefs: allOn, days: days, now: now);
-    expect(gw.scheduleCalls, 0);
+    expect(state(), before);
     expect(gw.cancelCalls, 0);
+  });
+
+  test('sync re-arms alerts the system dropped', () async {
+    final gw = FakeNotificationGateway();
+    await syncNotifications(gateway: gw, prefs: allOn, days: days, now: now);
+    gw.dropped.addAll(gw.pending.keys);
+    await syncNotifications(gateway: gw, prefs: allOn, days: days, now: now);
+    expect(gw.dropped, isEmpty);
+  });
+
+  test('turning Exact timing on reschedules pending alerts as exact', () async {
+    final gw = FakeNotificationGateway();
+    await syncNotifications(gateway: gw, prefs: allOn, days: days, now: now);
+    expect(gw.exactUsed.values, everyElement(isFalse));
+    gw.exactAllowed = true;
+    await syncNotifications(
+      gateway: gw,
+      prefs: allOn.copyWith(exactTiming: true),
+      days: days,
+      now: now,
+    );
+    expect(gw.exactUsed.values, everyElement(isTrue));
+  });
+
+  test('one alert that fails to schedule does not stop the rest', () async {
+    final gw = FakeNotificationGateway();
+    final planned = planAlerts(prefs: allOn, days: days, now: now);
+    gw.failOn.add(planned.first.id);
+    await syncNotifications(gateway: gw, prefs: allOn, days: days, now: now);
+    expect(gw.pending.keys.toSet(), planned.skip(1).map((a) => a.id).toSet());
   });
 
   test('sync cancels alerts for the old city and schedules the new', () async {
@@ -154,6 +185,32 @@ void main() {
       await c.read(notificationSyncProvider)();
       expect(gw.pending, isNotEmpty);
       expect(gw.pending.length, lessThanOrEqualTo(alertBudget));
+    });
+
+    test('sync plans from the real clock, not the last tick', () async {
+      final gw = FakeNotificationGateway();
+      final c = ProviderContainer(
+        overrides: [
+          notificationGatewayProvider.overrideWithValue(gw),
+          // The clock last ticked 3 days ago; the app has just resumed.
+          nowProvider.overrideWithValue(now.subtract(const Duration(days: 3))),
+          notificationClockProvider.overrideWithValue(() => now),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c.read(prayerSettingsProvider.future);
+      await c.read(prayerSettingsProvider.notifier).chooseCity(bahawalpur);
+      await c.read(notificationPrefsProvider.future);
+      await c.read(notificationPrefsProvider.notifier).setAllowed(true);
+      await c.read(notificationSyncProvider)();
+      final last = gw.pending.values
+          .map((a) => a.at)
+          .reduce((a, b) => a.isAfter(b) ? a : b);
+      expect(
+        last.isAfter(now.add(const Duration(days: 6, hours: 12))),
+        isTrue,
+        reason: 'the window should reach a week past the real now',
+      );
     });
   });
 }
