@@ -1,4 +1,3 @@
-import 'package:al_matn_hub_flutter/core/widgets/brand_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -176,10 +175,9 @@ class BookmarksScreen extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const BrandIcon(
-            BrandGlyph.bookmarks,
-            size: 48,
-            color: Color(0xFF387158),
+          const Opacity(
+            opacity: 0.2,
+            child: Icon(Icons.bookmark_outline, size: 64, color: Colors.grey),
           ),
           const SizedBox(height: 16),
           Text(

@@ -66,18 +66,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   tag: 'app_logo',
                   child: Image.asset(
                     'assets/icons/logo.png',
-                    width: 96,
-                    height: 96,
+                    width: 150,
+                    height: 150,
                   ),
                 ),
                 const SizedBox(height: 32),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 108),
+                  padding: const EdgeInsets.symmetric(horizontal: 60),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: LinearProgressIndicator(
                       value: _loadingProgress,
-                      minHeight: 3,
+                      minHeight: 6,
                       backgroundColor: const Color(
                         0xFF007A33,
                       ).withValues(alpha: 0.12),

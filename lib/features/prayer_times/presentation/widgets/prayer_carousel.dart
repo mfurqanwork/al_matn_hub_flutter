@@ -39,8 +39,6 @@ class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
 
     if (location == null || upcoming == null || recent == null) {
       return ContinueReadingBanner(
-        background: Theme.of(context).colorScheme.primary,
-        foreground: Colors.white,
         title: 'Prayer Times',
         subtitle: 'Tap to set your location',
         leading: const Icon(

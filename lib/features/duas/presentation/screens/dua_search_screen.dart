@@ -1,4 +1,3 @@
-import 'package:al_matn_hub_flutter/core/widgets/brand_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -76,7 +75,11 @@ class _DuaSearchScreenState extends ConsumerState<DuaSearchScreen> {
                 hintStyle: TextStyle(color: Colors.grey.shade400),
                 prefixIcon: Padding(
                   padding: const EdgeInsets.all(14.0),
-                  child: const BrandIcon(BrandGlyph.search),
+                  child: Image.asset(
+                    'assets/icons/ic_search.png',
+                    width: 24,
+                    height: 24,
+                  ),
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),

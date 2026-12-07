@@ -1,4 +1,3 @@
-import 'package:al_matn_hub_flutter/core/widgets/brand_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -72,32 +71,60 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    const double iconSizeNavBar = 32.0;
+    final selected = _calculateSelectedIndex(context);
+
+    Widget tabIcon(int index, Widget icon) =>
+        Opacity(opacity: selected == index ? 1.0 : 0.4, child: icon);
+    Widget image(String asset) =>
+        Image.asset(asset, width: iconSizeNavBar, height: iconSizeNavBar);
+
     return Scaffold(
       body: NotificationSyncListener(child: widget.child),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _calculateSelectedIndex(context),
-        onDestinationSelected: (index) => _onItemTapped(index, context),
-        height: 68,
-        backgroundColor: colors.surface,
-        indicatorColor: colors.primaryContainer,
-        destinations: [
-          for (final entry in const {
-            BrandGlyph.home: 'Home',
-            BrandGlyph.quran: 'Quran',
-            BrandGlyph.hadith: 'Hadith',
-            BrandGlyph.duas: 'Duas',
-            BrandGlyph.bookmarks: 'Bookmarks',
-          }.entries)
-            NavigationDestination(
-              icon: BrandIcon(entry.key),
-              selectedIcon: BrandIcon(
-                entry.key,
-                color: colors.onPrimaryContainer,
-              ),
-              label: entry.value,
+      // Five labels share a 360 dp bar: past 1.15x, "Bookmarks" no longer
+      // fits under its icon.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.15,
+        child: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          currentIndex: selected,
+          onTap: (index) => _onItemTapped(index, context),
+          selectedItemColor: const Color(0xFF007A33),
+          unselectedItemColor: Colors.grey,
+          backgroundColor: Colors.white70,
+          selectedFontSize: 12,
+          unselectedFontSize: 11,
+          items: [
+            BottomNavigationBarItem(
+              icon: tabIcon(0, image('assets/icons/ic_home.png')),
+              label: 'Home',
             ),
-        ],
+            BottomNavigationBarItem(
+              icon: tabIcon(1, image('assets/icons/ic_quran.png')),
+              label: 'Quran',
+            ),
+            BottomNavigationBarItem(
+              // Same icon as Quran.
+              icon: tabIcon(2, image('assets/icons/ic_quran.png')),
+              label: 'Hadith',
+            ),
+            BottomNavigationBarItem(
+              icon: tabIcon(
+                3,
+                const Icon(
+                  Icons.volunteer_activism_outlined,
+                  size: iconSizeNavBar,
+                  color: Color(0xFF007A33),
+                ),
+              ),
+              label: 'Duas',
+            ),
+            BottomNavigationBarItem(
+              icon: tabIcon(4, image('assets/icons/ic_bookmark.png')),
+              label: 'Bookmarks',
+            ),
+          ],
+        ),
       ),
     );
   }

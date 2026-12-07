@@ -1,4 +1,3 @@
-import 'package:al_matn_hub_flutter/core/widgets/brand_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,8 +32,11 @@ class HomeScreen extends ConsumerWidget {
         title: const TodayTitle(),
         actions: [
           IconButton(
-            tooltip: 'Settings',
-            icon: const BrandIcon(BrandGlyph.settings),
+            icon: Image.asset(
+              'assets/icons/ic_settings.png',
+              width: 24,
+              height: 24,
+            ),
             onPressed: () => context.push('/settings'),
           ),
           const SizedBox(width: 8),
@@ -57,16 +59,16 @@ class HomeScreen extends ConsumerWidget {
                 ContinueReadingBanner(
                   title: 'Continue Quran',
                   subtitle: '$lastReadLabel · Page $lastReadPage',
-                  leading: const BrandIcon(BrandGlyph.quran),
+                  icon: 'assets/icons/ic_quran.png',
                   onTap: () => context.go('/quran/reader?page=$lastReadPage'),
                 ),
                 if (lastHadith != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 12),
                   ContinueReadingBanner(
                     title: 'Continue Hadith',
                     subtitle:
                         '${_getBookTitle(lastHadith['bookKey'])} · Ch ${lastHadith['chapterNumber']} · ${lastHadith['reference'].split(':').last}',
-                    leading: const BrandIcon(BrandGlyph.hadith),
+                    icon: 'assets/icons/ic_quran.png',
                     onTap: () => context.go(
                       '/hadith/${lastHadith['bookKey']}/${lastHadith['chapterNumber']}',
                     ),
@@ -83,26 +85,35 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Column(
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 2,
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 16,
+              // Taller as the text grows, so title and subtitle still fit.
+              childAspectRatio:
+                  1.1 / MediaQuery.textScalerOf(context).scale(1).clamp(1, 3),
               children: [
-                ContinueReadingBanner(
+                _ActionCard(
                   title: 'Quran',
                   subtitle: 'Read Quran',
-                  leading: const BrandIcon(BrandGlyph.quran),
+                  icon: 'assets/icons/ic_quran.png',
+                  color: const Color(0xFFB8860B),
                   onTap: () => context.go('/quran'),
                 ),
-                const SizedBox(height: 4),
-                ContinueReadingBanner(
+                _ActionCard(
                   title: 'Hadith Books',
                   subtitle: 'Read 6 major books',
-                  leading: const BrandIcon(BrandGlyph.hadith),
+                  icon: 'assets/icons/ic_quran.png',
+                  color: const Color(0xFF8B4513),
                   onTap: () => context.go('/hadith'),
                 ),
-                const SizedBox(height: 4),
-                ContinueReadingBanner(
+                _ActionCard(
                   title: 'Supplications',
                   subtitle: 'Hisnul Muslim',
-                  leading: const BrandIcon(BrandGlyph.duas),
+                  icon: 'assets/icons/ic_quran.png',
+                  color: theme.colorScheme.secondary,
                   onTap: () => context.go('/duas'),
                 ),
               ],
@@ -130,5 +141,76 @@ String _getBookTitle(String key) {
       return 'Sunan Ibn Majah';
     default:
       return 'Hadith Book';
+  }
+}
+
+class _ActionCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ActionCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Ink(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(0.08),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
+          border: Border.all(color: color.withOpacity(0.1), width: 1.5),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.05),
+                  shape: BoxShape.circle,
+                ),
+                child: Image.asset(icon, width: 32, height: 32),
+              ),
+              const Spacer(),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  color: Color(0xFF1A1A1A),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
