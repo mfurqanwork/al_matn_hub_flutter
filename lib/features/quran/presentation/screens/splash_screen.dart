@@ -36,7 +36,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         }
       },
     );
-
+    
     // Brief extra delay for branding and smooth transition
     await Future.delayed(const Duration(milliseconds: 500));
 
@@ -79,9 +79,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                       value: _loadingProgress,
                       minHeight: 6,
                       backgroundColor: const Color(0xFF007A33).withOpacity(0.1),
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        Color(0xFF007A33),
-                      ),
+                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF007A33)),
                     ),
                   ),
                 ),
