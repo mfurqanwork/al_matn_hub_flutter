@@ -69,7 +69,11 @@ class _MonthlyTimetableScreenState
 
     return Scaffold(
       appBar: AppBar(
-        leading: BackButton(onPressed: () => context.pop()),
+        leading: BackButton(
+          // The app bar theme paints icons white; this bar is white.
+          color: const Color(0xFF1A1A1A),
+          onPressed: () => context.pop(),
+        ),
         title: const PrayerAppBarTitle('Monthly Timetable'),
         centerTitle: false,
         titleSpacing: 0,
@@ -293,7 +297,11 @@ class _HeaderRow extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: Colors.grey.shade600,
     );
-    Widget label(String s) => Text(s, style: style, maxLines: 1);
+    // Scaled down rather than cut off where a column is narrow ("Maghrib").
+    Widget label(String s) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(s, style: style, maxLines: 1),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: _cells([
