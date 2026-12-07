@@ -48,3 +48,6 @@ app.*.map.json
 *.jks
 *.keystore
 key.properties
+
+# Raw Hisnul Muslim downloads (tool/build_duas.dart --fetch)
+tool/duas/source/
