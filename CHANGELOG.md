@@ -4,6 +4,19 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-07
+
+### Added
+
+- **Duas:** Hisnul Muslim (*Fortress of the Muslim*) in a new **Duas** tab, as a grid of coloured categories. Each dua shows the Arabic, how many times to say it, the English and its reference. Search in English or Arabic (with or without vowel marks), star your favourites, and make the text smaller or larger.
+- **Morning and Evening Adhkar** with a tap counter: tap the circle for each repeat and it moves on by itself when you finish a dua. The app remembers how far you got until the next Fajr (morning) or Asr (evening), and Home shows today's progress.
+- **Notifications:** a reminder at each prayer time, and for the morning and evening adhkar 20 minutes after Fajr and Asr. **Settings › Notifications** turns them on, and each one on or off. **Exact timing** makes them arrive on the minute. Tapping an adhkar reminder opens the adhkar where you left off.
+
+### Changed
+
+- The bottom bar has five tabs: Home, Quran, Hadith, Duas and Bookmarks.
+- Home's Quick Actions include **Supplications**.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

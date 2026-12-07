@@ -1,0 +1,12 @@
+{
+  "77": {"mode": "note"},
+  "78": {"mode": "replace", "englishMarker": "[In the evening:]"},
+  "80": {"mode": "note"},
+  "81": {"mode": "note"},
+  "89": {"mode": "replace", "englishMarker": "[For the evening, the supplication is read as follows:]"},
+  "90": {"mode": "note"},
+  "93": {"only": "morning", "sourceNote": "إذا أصبح"},
+  "94": {"only": "morning", "sourceNote": "إذا أصبح"},
+  "95": {"only": "morning", "sourceNote": "إذا أصبح"},
+  "97": {"only": "evening", "sourceNote": "إذا أمسى"}
+}

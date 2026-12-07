@@ -5,6 +5,7 @@ import '../providers/quran_reader_notifier.dart';
 import '../../../../core/utils/quran_helpers.dart';
 import '../../../hadith/domain/providers/hadith_providers.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
+import '../../../duas/presentation/widgets/adhkar_home_card.dart';
 import '../../../prayer_times/presentation/widgets/prayer_carousel.dart';
 import '../../../prayer_times/presentation/widgets/today_title.dart';
 import '../../../updates/presentation/update_banner.dart';
@@ -53,6 +54,8 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 const UpdateBanner(),
                 const PrayerCarousel(),
+                const SizedBox(height: 12),
+                const AdhkarHomeCard(),
                 const SizedBox(height: 12),
                 ContinueReadingBanner(
                   title: 'Continue Quran',
@@ -104,6 +107,13 @@ class HomeScreen extends ConsumerWidget {
                   icon: 'assets/icons/ic_quran.png',
                   color: const Color(0xFF8B4513),
                   onTap: () => context.go('/hadith'),
+                ),
+                _ActionCard(
+                  title: 'Supplications',
+                  subtitle: 'Hisnul Muslim',
+                  icon: 'assets/icons/ic_quran.png',
+                  color: theme.colorScheme.secondary,
+                  onTap: () => context.go('/duas'),
                 ),
               ],
             ),

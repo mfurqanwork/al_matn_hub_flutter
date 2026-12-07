@@ -19,4 +19,14 @@ abstract final class AppConstants {
   static const String prefPrayerMethod = 'prayer_method';
   static const String prefPrayerAsr = 'prayer_asr';
   static const String prefHijriAdjustment = 'prayer_hijri_adjustment';
+  static const String prefNotificationsAllowed = 'notifications_allowed';
+  static const String prefNotificationsExact = 'notifications_exact';
+
+  /// Followed by a NotificationKind name, e.g. `notification_kind_dhuhr`.
+  static const String prefNotificationKindPrefix = 'notification_kind_';
+
+  /// Followed by an AdhkarKind name, e.g. `adhkar_progress_morning`.
+  static const String prefAdhkarProgressPrefix = 'adhkar_progress_';
+  static const String prefDuaFavourites = 'dua_favourites';
+  static const String prefDuaFontScale = 'dua_font_scale';
 }

@@ -1,0 +1,95 @@
+import 'package:flutter/material.dart';
+
+import '../../domain/dua_models.dart';
+
+/// One dua: Arabic, the book's evening note when asked for, English, and its
+/// reference. Scrolls on its own and leaves room for the counter below.
+class DuaPage extends StatelessWidget {
+  const DuaPage({
+    super.key,
+    required this.dua,
+    required this.fontScale,
+    this.showEveningNote = false,
+  });
+
+  final Dua dua;
+  final double fontScale;
+  final bool showEveningNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final note = showEveningNote ? dua.eveningNote : null;
+    final reference = dua.reference;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 112),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            dua.arabic,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontFamily: 'Amiri',
+              fontSize: 26 * fontScale,
+              height: 1.9,
+              color: const Color(0xFF1A1A1A),
+            ),
+          ),
+          if (dua.repeat > 1)
+            Text(
+              '[${dua.repeat}x]',
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 15 * fontScale,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          if (note != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              note,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontFamily: 'Amiri',
+                fontSize: 14 * fontScale,
+                fontStyle: FontStyle.italic,
+                color: Colors.grey.shade700,
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Text(
+            '✿✿✿',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: theme.colorScheme.primary, fontSize: 16),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            dua.english,
+            style: TextStyle(
+              fontSize: 17 * fontScale,
+              height: 1.6,
+              color: const Color(0xFF333333),
+            ),
+          ),
+          if (reference != null) ...[
+            const SizedBox(height: 24),
+            const Text(
+              'References',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              reference,
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

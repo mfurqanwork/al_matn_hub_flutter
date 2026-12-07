@@ -66,6 +66,19 @@ chapter, Arabic with English and each hadith's reference number. Bookmark hadith
   Pakistan, Umm al-Qura in Saudi Arabia, ISNA in North America…), or any of 22 methods you choose.
 - Calculated on the phone with [adhan](https://github.com/batoulapps/adhan-js)'s astronomy; works offline.
 
+### Duas
+
+Hisnul Muslim (*Fortress of the Muslim*, by Sa'id ibn Ali ibn Wahf al-Qahtani) as a grid of categories: the Arabic,
+how many times to say it, the English and the reference for each dua. Search in English or Arabic, star favourites, and
+change the text size. **Morning and Evening Adhkar** have a tap counter and remember how far you got until the next
+Fajr or Asr; Home shows today's progress.
+
+### Notifications
+
+A reminder at each prayer time, and for the morning and evening adhkar, each turned on or off in
+**Settings › Notifications**. They're set on the phone for the week ahead and refreshed whenever you open the app, so
+they work offline; **Exact timing** makes them arrive on the minute.
+
 ### Updates without a store
 
 The Android app checks this repository for a new release when it starts. When there is one, Home and
@@ -101,10 +114,13 @@ lib/
     quran/         mushaf reader, surah and juz lists, bookmarks, Home
     hadith/        collections, chapters, reader
     prayer_times/  calculation, cities, location, Prayer Times page
+    duas/          Hisnul Muslim: categories, reader, adhkar progress, search
+    notifications/ alert planning, scheduling and the Settings section
     settings/      Settings screen
     updates/       GitHub release check and in-app install
-assets/            hadith collections, city list, icons
-tool/              build_cities.dart (regenerates assets/geo from GeoNames)
+assets/            hadith collections, duas, city list, icons
+tool/              build_cities.dart (regenerates assets/geo from GeoNames),
+                   build_duas.dart (regenerates assets/duas from hisnmuslim.com)
 ```
 
 ## Credits
@@ -117,9 +133,12 @@ tool/              build_cities.dart (regenerates assets/geo from GeoNames)
 - **Hijri dates:** [`hijri`](https://pub.dev/packages/hijri), using the Umm al-Qura calendar.
 - **City data:** [GeoNames](https://www.geonames.org/) `cities15000`, licensed
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Duas:** *Hisnul Muslim* by Sa'id ibn Ali ibn Wahf al-Qahtani; Arabic and English text via
+  [hisnmuslim.com](https://www.hisnmuslim.com/), references from the
+  [M-AI-C/hisnulmuslim](https://huggingface.co/datasets/M-AI-C/hisnulmuslim) dataset.
 - **Fonts:** Amiri, via [`google_fonts`](https://pub.dev/packages/google_fonts).
 
-The Quran text, fonts, hadith collections and city data keep their own terms; the MIT license below covers this
+The Quran text, fonts, hadith collections, duas and city data keep their own terms; the MIT license below covers this
 project's code.
 
 ## License

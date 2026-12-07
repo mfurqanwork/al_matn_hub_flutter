@@ -181,14 +181,24 @@ void main() {
         ..pending = Completer<LocationResult>();
       await pump(tester, const SettingsScreen(), location: gps);
 
-      await tester.tap(find.byType(Switch));
+      // The auto-detect row's own switch (Notifications has switches too).
+      Finder autoDetect(Type type) => find.descendant(
+        of: find
+            .ancestor(
+              of: find.text('Detect my location automatically'),
+              matching: find.byType(Row),
+            )
+            .first,
+        matching: find.byType(type),
+      );
+      await tester.tap(autoDetect(Switch));
       await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.byType(Switch), findsNothing);
+      expect(autoDetect(CircularProgressIndicator), findsOneWidget);
+      expect(autoDetect(Switch), findsNothing);
 
       gps.pending!.complete(LocationUnavailable());
       await tester.pumpAndSettle();
-      expect(find.byType(Switch), findsOneWidget);
+      expect(autoDetect(Switch), findsOneWidget);
       expect(gps.calls, [true]);
     },
   );

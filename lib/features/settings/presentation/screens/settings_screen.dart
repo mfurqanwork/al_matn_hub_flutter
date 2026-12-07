@@ -9,6 +9,7 @@ import '../../../prayer_times/domain/prayer_method.dart';
 import '../../../prayer_times/domain/prayer_providers.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
 import '../../../updates/presentation/update_tile.dart';
+import '../widgets/notification_settings_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -135,12 +136,20 @@ class SettingsScreen extends ConsumerWidget {
                         notifier.setHijriAdjustment(days ?? 0),
                   ),
                 ),
+                const _SectionHeader('Notifications'),
+                const NotificationSettingsSection(),
                 const _SectionHeader('App'),
                 const UpdateTile(),
                 const _SectionHeader('About'),
                 const SettingsTile(
                   icon: Icons.info_outline_rounded,
                   title: 'City data © GeoNames (CC BY 4.0)',
+                ),
+                const SizedBox(height: 8),
+                const SettingsTile(
+                  icon: Icons.menu_book_rounded,
+                  title:
+                      'Duas: Hisnul Muslim, al-Qahtani · text via hisnmuslim.com',
                 ),
               ],
             ),

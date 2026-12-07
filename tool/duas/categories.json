@@ -1,0 +1,386 @@
+{
+  "chapterTitles": {
+    "1": "When waking up",
+    "80": "The groom's supplication on the wedding night or when buying an animal",
+    "86": "Invocation for someone who says: May Allah forgive you",
+    "108": "Spreading the greetings of Salam (Peace)",
+    "107": "The excellence of asking for Allah's blessings upon the Prophet ﷺ"
+  },
+  "categories": [
+    {
+      "id": "morning",
+      "title": "Morning Adhkar",
+      "style": "teal",
+      "icon": "wb_sunny_rounded",
+      "chapterIds": [
+        27
+      ],
+      "adhkar": "morning"
+    },
+    {
+      "id": "evening",
+      "title": "Evening Adhkar",
+      "style": "plum",
+      "icon": "nights_stay_rounded",
+      "chapterIds": [
+        27
+      ],
+      "adhkar": "evening"
+    },
+    {
+      "id": "waking",
+      "title": "Waking Up",
+      "style": "ochre",
+      "icon": "wb_twilight_rounded",
+      "chapterIds": [
+        1
+      ]
+    },
+    {
+      "id": "sleep",
+      "title": "Sleep & Night",
+      "style": "navy",
+      "icon": "bedtime_rounded",
+      "chapterIds": [
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "id": "prayer",
+      "title": "Prayer",
+      "style": "forest",
+      "icon": "mosque_rounded",
+      "chapterIds": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        32,
+        33
+      ]
+    },
+    {
+      "id": "mosque",
+      "title": "Mosque & Adhan",
+      "style": "moss",
+      "icon": "campaign_rounded",
+      "chapterIds": [
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "id": "purification",
+      "title": "Wudu & Restroom",
+      "style": "slate",
+      "icon": "water_drop_rounded",
+      "chapterIds": [
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Home",
+      "style": "clay",
+      "icon": "home_rounded",
+      "chapterIds": [
+        10,
+        11
+      ]
+    },
+    {
+      "id": "clothing",
+      "title": "Clothing",
+      "style": "olive",
+      "icon": "checkroom_rounded",
+      "chapterIds": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "worry",
+      "title": "Worry & Distress",
+      "style": "wine",
+      "icon": "sentiment_dissatisfied_rounded",
+      "chapterIds": [
+        34,
+        35,
+        43,
+        46,
+        83
+      ]
+    },
+    {
+      "id": "oppression",
+      "title": "Facing Oppression",
+      "style": "navy",
+      "icon": "gavel_rounded",
+      "chapterIds": [
+        36,
+        37,
+        38,
+        39
+      ]
+    },
+    {
+      "id": "protection",
+      "title": "Protection from Satan",
+      "style": "plum",
+      "icon": "shield_rounded",
+      "chapterIds": [
+        40,
+        42,
+        45,
+        88,
+        92,
+        128
+      ]
+    },
+    {
+      "id": "evil_eye",
+      "title": "Evil Eye & Omens",
+      "style": "clay",
+      "icon": "visibility_rounded",
+      "chapterIds": [
+        94,
+        125
+      ]
+    },
+    {
+      "id": "debt",
+      "title": "Debt & Loans",
+      "style": "ochre",
+      "icon": "account_balance_wallet_rounded",
+      "chapterIds": [
+        41,
+        91
+      ]
+    },
+    {
+      "id": "repentance",
+      "title": "Repentance",
+      "style": "forest",
+      "icon": "replay_rounded",
+      "chapterIds": [
+        44,
+        129
+      ]
+    },
+    {
+      "id": "emotions",
+      "title": "Anger & Emotions",
+      "style": "wine",
+      "icon": "psychology_rounded",
+      "chapterIds": [
+        82,
+        106,
+        122,
+        123,
+        126
+      ]
+    },
+    {
+      "id": "illness",
+      "title": "Illness & Pain",
+      "style": "teal",
+      "icon": "healing_rounded",
+      "chapterIds": [
+        49,
+        50,
+        51,
+        124
+      ]
+    },
+    {
+      "id": "death",
+      "title": "Death & Funeral",
+      "style": "slate",
+      "icon": "spa_rounded",
+      "chapterIds": [
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60
+      ]
+    },
+    {
+      "id": "children",
+      "title": "Children",
+      "style": "moss",
+      "icon": "child_care_rounded",
+      "chapterIds": [
+        47,
+        48
+      ]
+    },
+    {
+      "id": "marriage",
+      "title": "Marriage",
+      "style": "plum",
+      "icon": "favorite_rounded",
+      "chapterIds": [
+        79,
+        80,
+        81
+      ]
+    },
+    {
+      "id": "weather",
+      "title": "Weather & Rain",
+      "style": "navy",
+      "icon": "thunderstorm_rounded",
+      "chapterIds": [
+        61,
+        62,
+        63,
+        64,
+        65,
+        66
+      ]
+    },
+    {
+      "id": "fasting",
+      "title": "Fasting & New Moon",
+      "style": "olive",
+      "icon": "dark_mode_rounded",
+      "chapterIds": [
+        67,
+        68,
+        73,
+        74,
+        75
+      ]
+    },
+    {
+      "id": "food",
+      "title": "Food & Drink",
+      "style": "ochre",
+      "icon": "restaurant_rounded",
+      "chapterIds": [
+        69,
+        70,
+        71,
+        72,
+        76
+      ]
+    },
+    {
+      "id": "sneezing",
+      "title": "Sneezing",
+      "style": "slate",
+      "icon": "sick_rounded",
+      "chapterIds": [
+        77,
+        78
+      ]
+    },
+    {
+      "id": "gatherings",
+      "title": "Gatherings",
+      "style": "teal",
+      "icon": "groups_rounded",
+      "chapterIds": [
+        84,
+        85
+      ]
+    },
+    {
+      "id": "kindness",
+      "title": "Kindness to Others",
+      "style": "clay",
+      "icon": "volunteer_activism_rounded",
+      "chapterIds": [
+        86,
+        87,
+        89,
+        90,
+        93,
+        108,
+        109,
+        112,
+        113,
+        114
+      ]
+    },
+    {
+      "id": "travel",
+      "title": "Travel",
+      "style": "forest",
+      "icon": "flight_rounded",
+      "chapterIds": [
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105
+      ]
+    },
+    {
+      "id": "hajj",
+      "title": "Hajj & Umrah",
+      "style": "moss",
+      "icon": "place_rounded",
+      "chapterIds": [
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121
+      ]
+    },
+    {
+      "id": "animals",
+      "title": "Animals",
+      "style": "olive",
+      "icon": "pets_rounded",
+      "chapterIds": [
+        110,
+        111,
+        127
+      ]
+    },
+    {
+      "id": "remembrance",
+      "title": "Remembrance & Praise",
+      "style": "wine",
+      "icon": "auto_awesome_rounded",
+      "chapterIds": [
+        107,
+        130,
+        131,
+        132
+      ]
+    }
+  ]
+}

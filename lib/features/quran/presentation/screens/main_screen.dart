@@ -2,8 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../notifications/presentation/notification_sync_listener.dart';
 import '../../../prayer_times/domain/location_sync.dart';
 import '../../../updates/domain/update_controller.dart';
+
+/// The bottom tabs' root routes, in tab order.
+const tabRoutes = ['/home', '/quran', '/hadith', '/duas', '/bookmarks'];
+
+/// The tab selected at [location]; pages outside the tabs light up Home.
+int tabIndexFor(String location) {
+  for (var i = tabRoutes.length - 1; i > 0; i--) {
+    if (location.startsWith(tabRoutes[i])) return i;
+  }
+  return 0;
+}
 
 class MainScreen extends ConsumerStatefulWidget {
   final Widget child;
@@ -51,43 +63,18 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  int _calculateSelectedIndex(BuildContext context) {
-    final String location = GoRouterState.of(context).uri.toString();
-    if (location.startsWith('/quran')) {
-      return 1;
-    }
-    if (location.startsWith('/hadith')) {
-      return 2;
-    }
-    if (location.startsWith('/bookmarks')) {
-      return 3;
-    }
-    return 0;
-  }
+  int _calculateSelectedIndex(BuildContext context) =>
+      tabIndexFor(GoRouterState.of(context).uri.toString());
 
-  void _onItemTapped(int index, BuildContext context) {
-    switch (index) {
-      case 0:
-        context.go('/home');
-        break;
-      case 1:
-        context.go('/quran');
-        break;
-      case 2:
-        context.go('/hadith');
-        break;
-      case 3:
-        context.go('/bookmarks');
-        break;
-    }
-  }
+  void _onItemTapped(int index, BuildContext context) =>
+      context.go(tabRoutes[index]);
 
   @override
   Widget build(BuildContext context) {
     const double iconSizeNavBar = 32.0;
 
     return Scaffold(
-      body: widget.child,
+      body: NotificationSyncListener(child: widget.child),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: _calculateSelectedIndex(context),
@@ -132,6 +119,17 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           BottomNavigationBarItem(
             icon: Opacity(
               opacity: _calculateSelectedIndex(context) == 3 ? 1.0 : 0.4,
+              child: const Icon(
+                Icons.volunteer_activism_outlined,
+                size: iconSizeNavBar,
+                color: Color(0xFF007A33),
+              ),
+            ),
+            label: 'Duas',
+          ),
+          BottomNavigationBarItem(
+            icon: Opacity(
+              opacity: _calculateSelectedIndex(context) == 4 ? 1.0 : 0.4,
               child: Image.asset(
                 'assets/icons/ic_bookmark.png',
                 width: iconSizeNavBar,
