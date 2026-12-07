@@ -42,6 +42,8 @@ class _NotificationSyncListenerState
 
   void _sync() {
     if (!mounted) return;
+    // The user may have changed the permission in system settings.
+    ref.invalidate(notificationPermissionProvider);
     ref.read(notificationSyncProvider)();
   }
 

@@ -58,3 +58,9 @@ class NoopNotificationGateway implements NotificationGateway {
 final notificationGatewayProvider = Provider<NotificationGateway>(
   (ref) => const NoopNotificationGateway(),
 );
+
+/// Whether the phone currently lets the app post notifications. Re-read on
+/// resume and after a permission request (invalidate it).
+final notificationPermissionProvider = FutureProvider<bool>(
+  (ref) => ref.watch(notificationGatewayProvider).permissionGranted(),
+);

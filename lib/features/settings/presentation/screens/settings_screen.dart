@@ -9,6 +9,7 @@ import '../../../prayer_times/domain/prayer_method.dart';
 import '../../../prayer_times/domain/prayer_providers.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
 import '../../../updates/presentation/update_tile.dart';
+import '../widgets/notification_settings_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -135,6 +136,8 @@ class SettingsScreen extends ConsumerWidget {
                         notifier.setHijriAdjustment(days ?? 0),
                   ),
                 ),
+                const _SectionHeader('Notifications'),
+                const NotificationSettingsSection(),
                 const _SectionHeader('App'),
                 const UpdateTile(),
                 const _SectionHeader('About'),

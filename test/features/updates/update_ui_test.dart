@@ -18,6 +18,9 @@ Future<ProviderContainer> pump(
     overrides: [updateServiceProvider.overrideWithValue(service)],
   );
   addTearDown(c.dispose);
+  // Settings is a long list; give it room so the App section is built.
+  await tester.binding.setSurfaceSize(const Size(800, 3000));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: c,
