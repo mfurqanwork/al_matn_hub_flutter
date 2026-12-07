@@ -167,7 +167,7 @@ class _CardBody extends StatelessWidget {
             ],
           ),
         ),
-        const Spacer(),
+        const SizedBox(height: 10),
         Text(
           label,
           maxLines: 1,
