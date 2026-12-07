@@ -25,8 +25,24 @@ const _columns = [
 /// Column widths in flex units: weekday, day, Hijri day, then the six times.
 const _flex = [4, 3, 3, 5, 5, 5, 5, 5, 5];
 
+/// The header row and the Hijri month rows.
+const _headerColour = Color(0xFF34373C);
+
+/// The weekday, day and Hijri day columns.
+const _dateColour = Color(0xFF4A4E55);
+
+/// Every other time column, so a column is easy to follow down the month.
+const _bandColour = Color(0xFFF1F2F4);
+
+/// The colour behind column [i] of a day row.
+Color _columnColour(int i) => i < 3
+    ? _dateColour
+    : (i - 3).isOdd
+    ? _bandColour
+    : Colors.white;
+
 /// The narrowest the table can be at normal text size, in logical pixels.
-const _minTableWidth = 340.0;
+const _minTableWidth = 328.0;
 
 class MonthlyTimetableScreen extends ConsumerStatefulWidget {
   const MonthlyTimetableScreen({super.key});
@@ -249,12 +265,9 @@ class _Table extends StatelessWidget {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.only(bottom: 24),
-                    child: Container(
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.grey.shade100),
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(12),
                       ),
                       child: Column(
                         children: [
@@ -267,7 +280,6 @@ class _Table extends StatelessWidget {
                               day: days[i],
                               hijriDay: hijri[i].day,
                               isToday: days[i].date == today,
-                              shaded: i.isOdd,
                               use24h: use24h,
                             ),
                           ],
@@ -285,40 +297,51 @@ class _Table extends StatelessWidget {
   }
 }
 
-/// Lays [cells] out in the table's columns.
-Widget _cells(List<Widget> cells) => Row(
+/// Lays [cells] out in the table's columns, each on its own [colours] entry
+/// (none where [colours] is null).
+Widget _cells(List<Widget> cells, {Color Function(int)? colours}) => Row(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
     for (var i = 0; i < cells.length; i++)
       Expanded(
         flex: _flex[i],
-        child: Center(child: cells[i]),
+        child: Container(
+          color: colours?.call(i),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
+          alignment: Alignment.center,
+          child: cells[i],
+        ),
       ),
   ],
 );
+
+/// Scaled down rather than cut off where a column is narrow.
+Widget _fit(Widget child) => FittedBox(fit: BoxFit.scaleDown, child: child);
 
 class _HeaderRow extends StatelessWidget {
   const _HeaderRow();
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
+    const style = TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w600,
-      color: Colors.grey.shade600,
+      color: Colors.white,
     );
-    // Scaled down rather than cut off where a column is narrow ("Maghrib").
-    Widget label(String s) => FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(s, style: style, maxLines: 1),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: _cells([
-        label('Day'),
-        label('Date'),
-        label('Hijri'),
-        for (final slot in _columns) label(slot.label),
-      ]),
+    Widget label(String s) => _fit(Text(s, style: style, maxLines: 1));
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+      child: ColoredBox(
+        color: _headerColour,
+        child: IntrinsicHeight(
+          child: _cells([
+            label('Day'),
+            label('Date'),
+            label('Hijri'),
+            for (final slot in _columns) label(slot.label),
+          ]),
+        ),
+      ),
     );
   }
 }
@@ -333,14 +356,14 @@ class _HijriMonthRow extends StatelessWidget {
     return Container(
       key: ValueKey('timetable-month-$name'),
       width: double.infinity,
-      color: Colors.grey.shade100,
+      color: _headerColour,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Text(
         name,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: Colors.grey.shade700,
+          color: Colors.white,
         ),
       ),
     );
@@ -354,7 +377,6 @@ class _DayRow extends StatelessWidget {
     required this.day,
     required this.hijriDay,
     required this.isToday,
-    required this.shaded,
     required this.use24h,
   });
 
@@ -363,48 +385,76 @@ class _DayRow extends StatelessWidget {
   final PrayerDay day;
   final int hijriDay;
   final bool isToday;
-  final bool shaded;
   final bool use24h;
-
-  String _time(DateTime t) {
-    final mm = t.minute.toString().padLeft(2, '0');
-    if (use24h) return '${t.hour.toString().padLeft(2, '0')}:$mm';
-    final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
-    return '$h:$mm';
-  }
 
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final color = isToday ? Colors.white : const Color(0xFF1A1A1A);
-    Widget cell(String s, {bool bold = false}) => Text(
-      s,
-      maxLines: 1,
-      softWrap: false,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: bold || isToday ? FontWeight.w600 : FontWeight.normal,
-        color: color,
+    Widget cell(String s, {required Color colour, bool bold = false}) => _fit(
+      Text(
+        s,
+        maxLines: 1,
+        softWrap: false,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: bold || isToday ? FontWeight.w600 : FontWeight.normal,
+          color: colour,
+        ),
       ),
     );
+    Widget time(DateTime t) {
+      final colour = isToday ? Colors.white : const Color(0xFF1A1A1A);
+      final mm = t.minute.toString().padLeft(2, '0');
+      if (use24h) {
+        return cell('${t.hour.toString().padLeft(2, '0')}:$mm', colour: colour);
+      }
+      final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+      return _fit(
+        Text.rich(
+          TextSpan(
+            text: '$h:$mm',
+            children: [
+              TextSpan(
+                text: t.hour < 12 ? ' AM' : ' PM',
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  color: isToday ? Colors.white70 : Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: isToday ? FontWeight.w600 : FontWeight.normal,
+            color: colour,
+          ),
+        ),
+      );
+    }
+
     return Container(
       key: rowKey,
       decoration: BoxDecoration(
-        color: isToday
-            ? primary
-            : shaded
-            ? Colors.grey.shade50
-            : Colors.white,
+        color: isToday ? primary : null,
+        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 9),
       child: KeyedSubtree(
         key: todayKey,
-        child: _cells([
-          cell(_weekdays[day.date.weekday - 1], bold: true),
-          cell('${day.date.day}', bold: true),
-          cell('$hijriDay'),
-          for (final slot in _columns) cell(_time(day.times[slot]!)),
-        ]),
+        child: IntrinsicHeight(
+          child: _cells(colours: isToday ? null : _columnColour, [
+            cell(
+              _weekdays[day.date.weekday - 1],
+              colour: Colors.white,
+              bold: true,
+            ),
+            cell('${day.date.day}', colour: Colors.white, bold: true),
+            cell('$hijriDay', colour: Colors.white),
+            for (final slot in _columns) time(day.times[slot]!),
+          ]),
+        ),
       ),
     );
   }
