@@ -99,4 +99,35 @@ void main() {
     expect(read(c).location, isNull);
     expect(read(c).methodIsRecommended, isTrue);
   });
+
+  test('the Hijri adjustment defaults to 0 and persists', () async {
+    final (c, n) = await load();
+    expect(read(c).hijriAdjustment, 0);
+    await n.setHijriAdjustment(2);
+    expect(read(c).hijriAdjustment, 2);
+    final (c2, _) = await load();
+    expect(read(c2).hijriAdjustment, 2);
+  });
+
+  test('other changes keep the Hijri adjustment', () async {
+    final (c, n) = await load();
+    await n.setHijriAdjustment(-1);
+    await n.chooseCity(lahore);
+    await n.setMethod(PrayerMethod.egyptian);
+    await n.setAsr(AsrMadhab.standard);
+    await n.setAutoDetect(true);
+    expect(read(c).hijriAdjustment, -1);
+  });
+
+  test('a stored Hijri adjustment outside -2..2 reads as 0', () async {
+    SharedPreferences.setMockInitialValues({'prayer_hijri_adjustment': 5});
+    final (c, _) = await load();
+    expect(read(c).hijriAdjustment, 0);
+  });
+
+  test('a stored Hijri adjustment of -1 reads as -1', () async {
+    SharedPreferences.setMockInitialValues({'prayer_hijri_adjustment': -1});
+    final (c, _) = await load();
+    expect(read(c).hijriAdjustment, -1);
+  });
 }
