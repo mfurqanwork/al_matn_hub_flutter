@@ -9,6 +9,7 @@ import '../features/quran/presentation/screens/bookmarks_screen.dart';
 import '../features/hadith/presentation/screens/hadith_picker_screen.dart';
 import '../features/hadith/presentation/screens/hadith_chapters_screen.dart';
 import '../features/hadith/presentation/screens/hadith_reader_screen.dart';
+import '../features/prayer_times/presentation/screens/monthly_timetable_screen.dart';
 import '../features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import '../features/prayer_times/presentation/screens/city_picker_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
@@ -73,6 +74,12 @@ final GoRouter appRouter = GoRouter(
         GoRoute(
           path: '/prayer-times',
           builder: (context, state) => const PrayerTimesScreen(),
+          routes: [
+            GoRoute(
+              path: 'month',
+              builder: (context, state) => const MonthlyTimetableScreen(),
+            ),
+          ],
         ),
         GoRoute(
           path: '/settings',
