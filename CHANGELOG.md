@@ -4,6 +4,8 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-07
+
 ### Changed
 
 - Refreshed prayer times, settings, Duas and the readers with a lighter background and clearer cards. Each Dua category has its own line art.
