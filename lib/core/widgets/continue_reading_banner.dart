@@ -1,104 +1,50 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class ContinueReadingBanner extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String? icon;
-
-  /// Replaces the [icon] image inside the same circle when set.
-  final Widget? leading;
-  final VoidCallback onTap;
-  final double height;
-
   const ContinueReadingBanner({
     super.key,
     required this.title,
     required this.subtitle,
-    this.icon,
-    this.leading,
+    required this.leading,
     required this.onTap,
-    this.height = 100,
-  }) : assert(icon != null || leading != null);
+    this.background,
+    this.foreground,
+  });
+
+  final String title;
+  final String subtitle;
+  final Widget leading;
+  final VoidCallback onTap;
+  final Color? background;
+  final Color? foreground;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF007A33).withOpacity(0.3),
-              blurRadius: 16,
-              offset: const Offset(0, 8),
-            ),
-          ],
+    final theme = Theme.of(context);
+    final ink = foreground ?? theme.colorScheme.onSurface;
+    return Material(
+      color: background ?? theme.colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: ink.withValues(alpha: 0.09)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+        leading: IconTheme(
+          data: IconThemeData(color: ink),
+          child: leading,
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: SvgPicture.asset(
-                  'assets/icons/home_bg.svg',
-                  fit: BoxFit.cover,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: leading ?? Image.asset(icon!, width: 24, height: 24),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitle,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 14,
-                              fontFamily: 'Amiri',
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        title: Text(
+          title,
+          style: theme.textTheme.titleMedium?.copyWith(color: ink),
         ),
+        subtitle: Text(
+          subtitle,
+          style: theme.textTheme.bodySmall?.copyWith(color: ink),
+        ),
+        trailing: Icon(Icons.chevron_right_rounded, color: ink),
       ),
     );
   }

@@ -60,61 +60,41 @@ class AlMatnApp extends StatelessWidget {
       title: 'Al-Matn Hub',
       debugShowCheckedModeBanner: false,
       locale: const Locale('en'),
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF007A33), // Emerald Green
-          primary: const Color(0xFF007A33),
-          secondary: const Color(0xFFB8860B), // Gold Accent
-          surface: Colors.grey.shade50,
-          onSurface: const Color(0xFF1A1A1A),
-          brightness: Brightness.light,
-        ),
-        scaffoldBackgroundColor: Colors.grey.shade50,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white60, // white
-          foregroundColor: Colors.white,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: false,
-          iconTheme: IconThemeData(color: Colors.white),
-        ),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: Colors.white60, // white
-          selectedItemColor: Color(0xFFB8860B), // Gold
-          unselectedItemColor: Colors.white60,
-          elevation: 8,
-          type: BottomNavigationBarType.fixed,
-        ),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF007A33), // Emerald Green
-          primary: const Color(0xFF007A33),
-          secondary: const Color(0xFFB8860B), // Gold Accent
-          surface: Colors.grey.shade50,
-          onSurface: const Color(0xFF1A1A1A),
-          brightness: Brightness.light,
-        ),
-        scaffoldBackgroundColor: Colors.grey.shade50,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white60, // white
-          foregroundColor: Colors.white,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: false,
-          iconTheme: IconThemeData(color: Colors.white),
-        ),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: Colors.white60, // white
-          selectedItemColor: Color(0xFFB8860B), // Gold
-          unselectedItemColor: Colors.white60,
-          elevation: 8,
-          type: BottomNavigationBarType.fixed,
-        ),
-        useMaterial3: true,
-      ),
+      theme: _readingTheme(),
       routerConfig: appRouter,
     );
   }
+}
+
+ThemeData _readingTheme() {
+  final colors = ColorScheme.fromSeed(
+    seedColor: const Color(0xFF176348),
+    primary: const Color(0xFF176348),
+    primaryContainer: const Color(0xFFD9EDE2),
+    secondary: const Color(0xFF785D28),
+    surface: const Color(0xFFFFFEFA),
+    onSurface: const Color(0xFF202D27),
+  );
+  final base = ThemeData(useMaterial3: true, colorScheme: colors);
+  return base.copyWith(
+    scaffoldBackgroundColor: const Color(0xFFF6F5EF),
+    appBarTheme: AppBarTheme(
+      backgroundColor: colors.surface,
+      foregroundColor: colors.onSurface,
+      scrolledUnderElevation: 0,
+      elevation: 0,
+    ),
+    textTheme: base.textTheme.copyWith(
+      titleLarge: base.textTheme.titleLarge?.copyWith(
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+      ),
+      titleMedium: base.textTheme.titleMedium?.copyWith(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
+      bodyLarge: base.textTheme.bodyLarge?.copyWith(fontSize: 17, height: 1.6),
+      bodySmall: base.textTheme.bodySmall?.copyWith(fontSize: 13, height: 1.4),
+    ),
+  );
 }

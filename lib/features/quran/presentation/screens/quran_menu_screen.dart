@@ -1,3 +1,4 @@
+import 'package:al_matn_hub_flutter/core/widgets/brand_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -46,7 +47,7 @@ class QuranMenuScreen extends ConsumerWidget {
               child: ContinueReadingBanner(
                 title: 'Continue Reading',
                 subtitle: '$lastReadLabel · Page $lastReadPage',
-                icon: 'assets/icons/ic_quran.png',
+                leading: const BrandIcon(BrandGlyph.quran),
                 onTap: () => _openReader(context, lastReadPage),
               ),
             ),
@@ -110,7 +111,7 @@ class _JuzGrid extends ConsumerWidget {
     return Container(
       color: theme.scaffoldBackgroundColor,
       child: GridView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
           childAspectRatio: 1.3,
@@ -125,11 +126,11 @@ class _JuzGrid extends ConsumerWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: const Color(0xFF007A33).withOpacity(0.15),
+                color: const Color(0xFF007A33).withValues(alpha: 0.15),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF007A33).withOpacity(0.04),
+                  color: const Color(0xFF007A33).withValues(alpha: 0.04),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -186,18 +187,16 @@ class _SurahTabBody extends ConsumerWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: TextField(
             decoration: InputDecoration(
               hintText: 'Search Surah...',
-              hintStyle: TextStyle(color: Colors.grey.shade400),
+              hintStyle: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               prefixIcon: Padding(
                 padding: const EdgeInsets.all(14.0),
-                child: Image.asset(
-                  'assets/icons/ic_search.png',
-                  width: 24,
-                  height: 24,
-                ),
+                child: const BrandIcon(BrandGlyph.search),
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),

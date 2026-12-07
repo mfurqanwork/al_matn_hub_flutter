@@ -39,6 +39,8 @@ class UpdateBanner extends ConsumerWidget {
     return Column(
       children: [
         ContinueReadingBanner(
+          background: Theme.of(context).colorScheme.primary,
+          foreground: Colors.white,
           title: 'Update available · Version ${release.version}',
           subtitle: subtitle,
           leading: _icon,

@@ -1,3 +1,4 @@
+import 'package:al_matn_hub_flutter/core/widgets/brand_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -159,7 +160,7 @@ class BookmarksScreen extends ConsumerWidget {
 
   Widget _buildIndexCircle(int index) {
     return CircleAvatar(
-      backgroundColor: const Color(0xFF007A33).withOpacity(0.1),
+      backgroundColor: const Color(0xFF007A33).withValues(alpha: 0.1),
       child: Text(
         '$index',
         style: const TextStyle(
@@ -175,9 +176,10 @@ class BookmarksScreen extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Opacity(
-            opacity: 0.2,
-            child: Icon(Icons.bookmark_outline, size: 64, color: Colors.grey),
+          const BrandIcon(
+            BrandGlyph.bookmarks,
+            size: 48,
+            color: Color(0xFF387158),
           ),
           const SizedBox(height: 16),
           Text(

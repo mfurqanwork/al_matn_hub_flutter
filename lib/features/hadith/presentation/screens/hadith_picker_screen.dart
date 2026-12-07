@@ -1,3 +1,4 @@
+import 'package:al_matn_hub_flutter/core/widgets/brand_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,7 +104,7 @@ class HadithPickerScreen extends ConsumerWidget {
                       title: 'Continue Reading',
                       subtitle:
                           '$bookName · Ch ${lastRead['chapterNumber']} · ${lastRead['reference'].split(':').last}',
-                      icon: 'assets/icons/ic_quran.png',
+                      leading: const BrandIcon(BrandGlyph.hadith),
                       onTap: () => context.push(
                         '/hadith/${lastRead['bookKey']}/${lastRead['chapterNumber']}',
                       ),
@@ -135,11 +136,11 @@ class HadithPickerScreen extends ConsumerWidget {
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 16,
-                childAspectRatio: 0.85,
+                mainAxisExtent: 158 + 3 * MediaQuery.textScalerOf(context).scale(14) * 1.4,
               ),
               itemCount: books.length,
               itemBuilder: (context, index) {
@@ -183,15 +184,15 @@ class _BookCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.1),
-              blurRadius: 15,
-              offset: const Offset(0, 8),
+              color: color.withValues(alpha: 0.1),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
             ),
           ],
-          border: Border.all(color: color.withOpacity(0.1), width: 1.5),
+          border: Border.all(color: color.withValues(alpha: 0.1), width: 1.5),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -200,8 +201,8 @@ class _BookCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: color.withOpacity(0.2),
-                      blurRadius: 8,
+                      color: color.withValues(alpha: 0.2),
+                      blurRadius: 4,
                       offset: const Offset(0, 4),
                     ),
                   ],
@@ -216,7 +217,7 @@ class _BookCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Text(
                 name,
                 textAlign: TextAlign.center,

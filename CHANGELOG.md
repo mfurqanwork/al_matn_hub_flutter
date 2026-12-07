@@ -4,6 +4,10 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Changed
+
+- Refreshed Home, navigation, prayer times, settings and reading surfaces. Each Dua category has original line art, and Amiri is bundled for offline Arabic typography.
+
 ## [1.3.0] - 2026-12-07
 
 ### Added

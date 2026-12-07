@@ -81,11 +81,14 @@ class DuasHomeScreen extends ConsumerWidget {
       body: book.when(
         data: (book) => GridView.builder(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: MediaQuery.textScalerOf(context).scale(17) > 24
+                ? 1
+                : 2,
             crossAxisSpacing: 16,
             mainAxisSpacing: 16,
-            childAspectRatio: 1.05,
+            mainAxisExtent:
+                88 + 3 * MediaQuery.textScalerOf(context).scale(17) * 1.2,
           ),
           itemCount: book.categories.length,
           itemBuilder: (context, index) {

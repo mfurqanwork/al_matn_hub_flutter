@@ -36,7 +36,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         }
       },
     );
-    
+
     // Brief extra delay for branding and smooth transition
     await Future.delayed(const Duration(milliseconds: 500));
 
@@ -66,20 +66,24 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   tag: 'app_logo',
                   child: Image.asset(
                     'assets/icons/logo.png',
-                    width: 150,
-                    height: 150,
+                    width: 96,
+                    height: 96,
                   ),
                 ),
                 const SizedBox(height: 32),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 60.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 108),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: LinearProgressIndicator(
                       value: _loadingProgress,
-                      minHeight: 6,
-                      backgroundColor: const Color(0xFF007A33).withOpacity(0.1),
-                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF007A33)),
+                      minHeight: 3,
+                      backgroundColor: const Color(
+                        0xFF007A33,
+                      ).withValues(alpha: 0.12),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        Color(0xFF007A33),
+                      ),
                     ),
                   ),
                 ),

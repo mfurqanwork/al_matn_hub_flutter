@@ -23,17 +23,20 @@ class SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final row = Container(
       constraints: const BoxConstraints(minHeight: 48),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.55),
+        ),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: Colors.grey.shade600),
+          Icon(icon, size: 20, color: colors.onSurfaceVariant),
           const SizedBox(width: 12),
           Expanded(
             child: Padding(
@@ -46,7 +49,7 @@ class SettingsTile extends StatelessWidget {
                     title,
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.grey.shade800,
+                      color: colors.onSurface,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -56,10 +59,8 @@ class SettingsTile extends StatelessWidget {
                       value!,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.grey.shade600,
+                        color: colors.onSurfaceVariant,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                   if (progress != null) ...[
@@ -70,7 +71,7 @@ class SettingsTile extends StatelessWidget {
                         value: progress,
                         minHeight: 4,
                         color: Theme.of(context).colorScheme.primary,
-                        backgroundColor: Colors.grey.shade200,
+                        backgroundColor: colors.surfaceContainerHighest,
                       ),
                     ),
                   ],
@@ -81,11 +82,7 @@ class SettingsTile extends StatelessWidget {
           ?trailing,
           if (trailing == null && onTap != null) ...[
             const SizedBox(width: 4),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: Colors.grey.shade400,
-            ),
+            Icon(Icons.chevron_right_rounded, size: 20, color: colors.outline),
           ],
         ],
       ),

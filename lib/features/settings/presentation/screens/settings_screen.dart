@@ -60,80 +60,89 @@ class SettingsScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
               children: [
                 const _SectionHeader('Prayer times'),
-                _AutoDetectTile(on: settings.autoDetect),
-                const SizedBox(height: 8),
-                SettingsTile(
-                  icon: Icons.location_city_rounded,
-                  title: 'Choose city',
-                  value: settings.location?.label ?? 'Not set',
-                  onTap: () => context.push('/settings/city'),
-                ),
-                const SizedBox(height: 8),
-                SettingsTile(
-                  icon: Icons.calculate_outlined,
-                  title: 'Calculation method',
-                  value: _withRecommended(
-                    settings.method.label,
-                    settings.methodIsRecommended,
-                  ),
-                  onTap: () => _pickOption<PrayerMethod>(
-                    context,
-                    title: 'Calculation method',
-                    recommendedLabel: _recommendedLabel(
-                      settings,
-                      recommendedMethodFor(
-                        settings.location?.countryCode ?? '',
-                      ).label,
-                    ),
-                    options: PrayerMethod.values,
-                    labelOf: (m) => m.label,
-                    selected: settings.methodOverride,
-                    onSelected: notifier.setMethod,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SettingsTile(
-                  icon: Icons.wb_sunny_outlined,
-                  title: 'Asr method',
-                  value: _withRecommended(
-                    settings.asr.label,
-                    settings.asrIsRecommended,
-                  ),
-                  onTap: () => _pickOption<AsrMadhab>(
-                    context,
-                    title: 'Asr method',
-                    recommendedLabel: _recommendedLabel(
-                      settings,
-                      recommendedAsrFor(
-                        settings.location?.countryCode ?? '',
-                      ).label,
-                    ),
-                    options: AsrMadhab.values,
-                    labelOf: (a) => a.label,
-                    selected: settings.asrOverride,
-                    onSelected: notifier.setAsr,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SettingsTile(
-                  icon: Icons.calendar_today_rounded,
-                  title: 'Hijri date',
-                  value: _hijriValue(
-                    ref.watch(cityDateProvider) ??
-                        ref.watch(deviceDateProvider),
-                    settings.hijriAdjustment,
-                  ),
-                  onTap: () => _pickOption<int>(
-                    context,
-                    title: 'Hijri date',
-                    recommendedLabel: 'As calculated (Umm al-Qura)',
-                    options: const [-2, -1, 1, 2],
-                    labelOf: _adjustmentLabel,
-                    selected: settings.hijriAdjustment == 0
-                        ? null
-                        : settings.hijriAdjustment,
-                    onSelected: (days) =>
-                        notifier.setHijriAdjustment(days ?? 0),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  elevation: 0,
+                  margin: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      _AutoDetectTile(on: settings.autoDetect),
+                      const Divider(height: 1, indent: 48, endIndent: 16),
+                      SettingsTile(
+                        icon: Icons.location_city_rounded,
+                        title: 'Choose city',
+                        value: settings.location?.label ?? 'Not set',
+                        onTap: () => context.push('/settings/city'),
+                      ),
+                      const Divider(height: 1, indent: 48, endIndent: 16),
+                      SettingsTile(
+                        icon: Icons.calculate_outlined,
+                        title: 'Calculation method',
+                        value: _withRecommended(
+                          settings.method.label,
+                          settings.methodIsRecommended,
+                        ),
+                        onTap: () => _pickOption<PrayerMethod>(
+                          context,
+                          title: 'Calculation method',
+                          recommendedLabel: _recommendedLabel(
+                            settings,
+                            recommendedMethodFor(
+                              settings.location?.countryCode ?? '',
+                            ).label,
+                          ),
+                          options: PrayerMethod.values,
+                          labelOf: (m) => m.label,
+                          selected: settings.methodOverride,
+                          onSelected: notifier.setMethod,
+                        ),
+                      ),
+                      const Divider(height: 1, indent: 48, endIndent: 16),
+                      SettingsTile(
+                        icon: Icons.wb_sunny_outlined,
+                        title: 'Asr method',
+                        value: _withRecommended(
+                          settings.asr.label,
+                          settings.asrIsRecommended,
+                        ),
+                        onTap: () => _pickOption<AsrMadhab>(
+                          context,
+                          title: 'Asr method',
+                          recommendedLabel: _recommendedLabel(
+                            settings,
+                            recommendedAsrFor(
+                              settings.location?.countryCode ?? '',
+                            ).label,
+                          ),
+                          options: AsrMadhab.values,
+                          labelOf: (a) => a.label,
+                          selected: settings.asrOverride,
+                          onSelected: notifier.setAsr,
+                        ),
+                      ),
+                      const Divider(height: 1, indent: 48, endIndent: 16),
+                      SettingsTile(
+                        icon: Icons.calendar_today_rounded,
+                        title: 'Hijri date',
+                        value: _hijriValue(
+                          ref.watch(cityDateProvider) ??
+                              ref.watch(deviceDateProvider),
+                          settings.hijriAdjustment,
+                        ),
+                        onTap: () => _pickOption<int>(
+                          context,
+                          title: 'Hijri date',
+                          recommendedLabel: 'As calculated (Umm al-Qura)',
+                          options: const [-2, -1, 1, 2],
+                          labelOf: _adjustmentLabel,
+                          selected: settings.hijriAdjustment == 0
+                              ? null
+                              : settings.hijriAdjustment,
+                          onSelected: (days) =>
+                              notifier.setHijriAdjustment(days ?? 0),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const _SectionHeader('Notifications'),
