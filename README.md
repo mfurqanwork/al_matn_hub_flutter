@@ -53,7 +53,11 @@ chapter, Arabic with English and each hadith's reference number. Bookmark hadith
 
 ### Prayer times
 
-- Today's Fajr, Sunrise, Dhuhr, Asr, Maghrib and Isha, and a live countdown to the next prayer on Home.
+- Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha and Qiyam (the last third of the night). Swipe through 3 days back
+  and 3 days ahead.
+- **Monthly Timetable:** a whole month in one table, with the Hijri date beside each day.
+- **Hijri dates** from the Umm al-Qura calendar, adjustable by up to 2 days to match your local moon sighting.
+- On Home, the next time counts down in a ring, and the times after it are a swipe away.
 - **Your city or your location:** search 34,000+ cities, or let the app follow you as you travel (it never asks for
   precise location).
 - **The city's own time:** times are shown in the city's time zone, with a note when it differs from your phone's.
@@ -109,6 +113,7 @@ tool/              build_cities.dart (regenerates assets/geo from GeoNames)
   Complex's QCF fonts.
 - **Prayer calculation:** [`adhan_dart`](https://pub.dev/packages/adhan_dart), a port of the Batoul Apps
   [adhan](https://github.com/batoulapps/adhan-js) library.
+- **Hijri dates:** [`hijri`](https://pub.dev/packages/hijri), using the Umm al-Qura calendar.
 - **City data:** [GeoNames](https://www.geonames.org/) `cities15000`, licensed
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Fonts:** Amiri, via [`google_fonts`](https://pub.dev/packages/google_fonts).

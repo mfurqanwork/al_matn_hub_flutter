@@ -4,6 +4,20 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
+### Added
+
+- **Prayer times by the week:** swipe the Prayer Times page through 3 days back and 3 days ahead, with dots showing where you are. Each day has an icon for every time.
+- **Monthly Timetable:** every day of a month in one table (weekday, date, Hijri day, Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha) with today highlighted. Switch months with the arrows.
+- **Hijri dates** on the Prayer Times page and in the timetable, from the Umm al-Qura calendar. **Settings › Prayer times › Hijri date** moves them up to 2 days either way to match your local moon sighting.
+- **Qiyam:** the start of the last third of the night, shown after Isha.
+- **Home:** the next time is a card with a countdown ring. Swipe for the times after it.
+
+### Changed
+
+- CI and release workflows use the current GitHub Actions versions (Node 24).
+
 ## [1.0.0] - 2026-12-06
 
 The first release on GitHub.
