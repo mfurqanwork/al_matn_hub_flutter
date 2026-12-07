@@ -24,7 +24,7 @@ class NotificationPrefsNotifier extends AsyncNotifier<NotificationPrefs> {
       exactTiming: p.getBool(AppConstants.prefNotificationsExact) ?? false,
       enabled: {
         for (final kind in NotificationKind.values)
-          if (p.getBool(_kindKey(kind)) case final on?) kind: on,
+          kind: ?p.getBool(_kindKey(kind)),
       },
     );
   }
