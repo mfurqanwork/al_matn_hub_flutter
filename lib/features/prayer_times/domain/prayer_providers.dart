@@ -84,6 +84,13 @@ final upcomingTimesProvider = Provider<List<UpcomingTime>?>((ref) {
   return upcomingTimes(days, ref.watch(nowProvider));
 });
 
+/// The five times before now for Home's carousel, the one in progress last.
+final recentTimesProvider = Provider<List<PastTime>?>((ref) {
+  final days = ref.watch(_prayerDaysProvider);
+  if (days == null) return null;
+  return recentTimes(days, ref.watch(nowProvider));
+});
+
 /// Today's times in the location's own time zone; null until a location is set.
 final todayPrayersProvider = Provider<PrayerDay?>(
   (ref) => ref.watch(_prayerDaysProvider)?[1],

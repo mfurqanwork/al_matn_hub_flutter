@@ -101,6 +101,7 @@ void main() {
     expect(c.read(todayPrayersProvider), isNull);
     expect(c.read(prayerWeekProvider), isNull);
     expect(c.read(upcomingTimesProvider), isNull);
+    expect(c.read(recentTimesProvider), isNull);
     expect(c.read(cityDateProvider), isNull);
   });
 
@@ -145,5 +146,13 @@ void main() {
     final up = c.read(upcomingTimesProvider)!;
     expect(up.length, 6);
     expect(up.first.slot, PrayerSlot.dhuhr);
+  });
+
+  test('recent times end with the time in progress', () async {
+    final c = await container(lahore);
+    // 11:00 in Lahore: Sunrise has begun, Dhuhr has not.
+    final recent = c.read(recentTimesProvider)!;
+    expect(recent.length, 5);
+    expect(recent.last.slot, PrayerSlot.sunrise);
   });
 }

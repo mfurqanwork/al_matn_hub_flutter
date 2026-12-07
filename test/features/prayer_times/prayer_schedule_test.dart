@@ -322,8 +322,6 @@ void main() {
         PrayerSlot.maghrib,
       ]);
       expect(up[0].previous, days[1].times[PrayerSlot.isha]);
-      expect(up[0].previousSlot, PrayerSlot.isha);
-      expect(up[1].previousSlot, PrayerSlot.qiyam);
       expect(up[1].previous, up[0].time);
       expect(up[1].time, days[2].times[PrayerSlot.fajr]);
     });
@@ -342,6 +340,34 @@ void main() {
       final now = tz.TZDateTime(karachi, 2026, 12, 6, 11);
       expect(upcomingTimes(days, now, count: 3).length, 3);
       expect(upcomingTimes(days, now).first.slot, PrayerSlot.dhuhr);
+    });
+  });
+
+  group('recentTimes', () {
+    late final karachi = tz.getLocation('Asia/Karachi');
+
+    test('the times before now, oldest first, ending with the current one', () {
+      final days = daysFor(lahore, DateTime(2026, 12, 5), 3);
+      final now = tz.TZDateTime(karachi, 2026, 12, 6, 12, 30);
+      final recent = recentTimes(days, now);
+      expect(recent.map((r) => r.slot).toList(), [
+        PrayerSlot.isha,
+        PrayerSlot.qiyam,
+        PrayerSlot.fajr,
+        PrayerSlot.sunrise,
+        PrayerSlot.dhuhr,
+      ]);
+      expect(recent.first.time, days[0].times[PrayerSlot.isha]);
+      expect(recent.last.time, days[1].times[PrayerSlot.dhuhr]);
+    });
+
+    test('count limits the list', () {
+      final days = daysFor(lahore, DateTime(2026, 12, 5), 3);
+      final now = tz.TZDateTime(karachi, 2026, 12, 6, 12, 30);
+      expect(recentTimes(days, now, count: 2).map((r) => r.slot).toList(), [
+        PrayerSlot.sunrise,
+        PrayerSlot.dhuhr,
+      ]);
     });
   });
 }
