@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:al_matn_hub_flutter/core/utils/hadith_helpers.dart';
+import '../../../hasanat/data/deed_recorder.dart';
+import '../../../hasanat/data/hasanat_providers.dart';
+import '../../../hasanat/domain/reading_gate.dart';
+import '../../../hasanat/presentation/dwell_tracker.dart';
+import '../../data/models/hadith_model.dart';
 import '../../domain/providers/hadith_providers.dart';
 import '../widgets/hadith_card.dart';
 
@@ -22,6 +27,47 @@ class HadithReaderScreen extends ConsumerStatefulWidget {
 class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
   int _currentIndex = 0;
   bool _isInitialized = false;
+
+  // A hadith counts once it has been on screen for its reading time.
+  late final DwellTracker _dwell;
+  late final DeedRecorder _recorder;
+  List<Hadith>? _shownList;
+  int? _shownIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _dwell = DwellTracker(ref.read(deedClockProvider));
+    _recorder = ref.read(deedRecorderProvider.notifier);
+  }
+
+  @override
+  void dispose() {
+    _leaveHadith();
+    _dwell.dispose();
+    super.dispose();
+  }
+
+  String _deedRef(Hadith h, int index) =>
+      '${widget.bookKey}:${h.Reference ?? '${widget.chapterNumber}/$index'}';
+
+  void _showHadith(List<Hadith> hadiths, int index) {
+    _shownList = hadiths;
+    _shownIndex = index;
+    final h = hadiths[index];
+    _dwell.show(_deedRef(h, index), hadithMinimum(h.cleanEnglish.length));
+  }
+
+  void _leaveHadith() {
+    final key = _dwell.leave();
+    final list = _shownList;
+    final index = _shownIndex;
+    if (key == null || list == null || index == null) return;
+    _recorder.recordHadith(
+      ref: key,
+      englishChars: list[index].cleanEnglish.length,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -180,6 +226,7 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
               }
             });
             _isInitialized = true;
+            _showHadith(hadiths, _currentIndex);
           }
 
           return Column(
@@ -197,6 +244,8 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
                   controller: PageController(initialPage: _currentIndex),
                   itemCount: hadiths.length,
                   onPageChanged: (index) {
+                    _leaveHadith();
+                    _showHadith(hadiths, index);
                     setState(() => _currentIndex = index);
                     final h = hadiths[index];
                     ref
