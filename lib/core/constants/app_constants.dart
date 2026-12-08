@@ -32,4 +32,5 @@ abstract final class AppConstants {
   static const String prefDuaShowTransliteration = 'dua_show_transliteration';
   static const String prefMasjidSettings = 'masjid_settings';
   static const String prefShowHasanatNote = 'hasanat_show_while_reading';
+  static const String prefHabitGoals = 'habit_goals';
 }
