@@ -109,8 +109,20 @@ class DuaFavouritesNotifier extends AsyncNotifier<Set<String>> {
   @override
   Future<Set<String>> build() async {
     _store = await _prefs();
-    return {...?_store?.getStringList(AppConstants.prefDuaFavourites)};
+    final saved = _store?.getStringList(AppConstants.prefDuaFavourites);
+    if (saved == null) return {};
+    final migrated = {for (final id in saved) _splitInto[id] ?? id};
+    if (saved.any(_splitInto.containsKey)) {
+      await _store?.setStringList(AppConstants.prefDuaFavourites, [
+        ...migrated,
+      ]);
+    }
+    return migrated;
   }
+
+  /// Duas split into separate counters (v1.5.0); a favourite moves to the
+  /// first part.
+  static const _splitInto = {'69': '69a', '106': '106a'};
 
   Future<void> toggle(String id) async {
     final current = state.value ?? const <String>{};

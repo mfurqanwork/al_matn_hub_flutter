@@ -1,0 +1,48 @@
+{
+  "69": [
+    {
+      "id": "69a",
+      "arabic": "سُبْحَانَ اللَّهِ",
+      "english": "How perfect Allah is.",
+      "repeat": 33
+    },
+    {
+      "id": "69b",
+      "arabic": "الْحَمْدُ لِلَّهِ",
+      "english": "All praise is for Allah.",
+      "repeat": 33
+    },
+    {
+      "id": "69c",
+      "arabic": "اللَّهُ أَكْبَرُ",
+      "english": "Allah is the greatest.",
+      "repeat": 33
+    },
+    {
+      "id": "69d",
+      "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      "english": "None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise and He is over all things omnipotent.",
+      "repeat": 1
+    }
+  ],
+  "106": [
+    {
+      "id": "106a",
+      "arabic": "سُبْحَانَ اللَّهِ",
+      "english": "How perfect Allah is.",
+      "repeat": 33
+    },
+    {
+      "id": "106b",
+      "arabic": "وَالْحَمْدُ لِلَّهِ",
+      "english": "All praise is for Allah.",
+      "repeat": 33
+    },
+    {
+      "id": "106c",
+      "arabic": "وَاللَّهُ أَكْبَرُ",
+      "english": "Allah is the greatest.",
+      "repeat": 34
+    }
+  ]
+}

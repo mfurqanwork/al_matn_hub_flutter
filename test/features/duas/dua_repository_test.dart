@@ -2,7 +2,10 @@ import 'package:al_matn_hub_flutter/features/duas/domain/dua_models.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_providers.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_search.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:al_matn_hub_flutter/features/duas/domain/duas_prefs_notifier.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/domain/letter_count.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,5 +26,61 @@ void main() {
     }
     expect(book.source, contains('Hisnul Muslim'));
     expect(searchDuas(book, 'اصبحنا'), isNotEmpty);
+  });
+
+  group('hasanat data in the real asset', () {
+    late DuaBook book;
+    setUpAll(() async {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      book = await c.read(duaBookProvider.future);
+    });
+
+    List<int> repeats(List<String> ids) => [
+      for (final id in ids) book.duas[id]!.repeat,
+    ];
+
+    test('splits 69 into four counters', () {
+      expect(
+        book.chapters[25]!.duaIds,
+        containsAllInOrder(['69a', '69b', '69c', '69d']),
+      );
+      expect(book.duas.containsKey('69'), isFalse);
+      expect(repeats(['69a', '69b', '69c', '69d']), [33, 33, 33, 1]);
+      expect(book.duas['69c']!.reference, contains('Muslim'));
+    });
+
+    test('splits 106 into three counters', () {
+      expect(repeats(['106a', '106b', '106c']), [33, 33, 34]);
+    });
+
+    test('recited letters override the arabic field', () {
+      expect(book.duas['258']!.letters, countArabicLetters('سبحان الله'));
+      expect(
+        book.duas['93']!.letters,
+        countArabicLetters(
+          'لا إله إلا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير',
+        ),
+      );
+    });
+
+    test('detects the Quran in Ayat al-Kursi and the three Quls', () {
+      expect(book.duas['75']!.quranLetters, 184);
+      expect(book.duas['76']!.quranLetters, 198);
+      expect(book.duas['77']!.quranLetters, 0);
+    });
+
+    test('255 english is the ten-times hadith', () {
+      expect(book.duas['255']!.english, contains('ten times'));
+    });
+  });
+
+  test('favourite 69 migrates to 69a', () async {
+    SharedPreferences.setMockInitialValues({
+      'dua_favourites': ['69', '106', '77'],
+    });
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    expect(await c.read(duaFavouritesProvider.future), {'69a', '106a', '77'});
   });
 }
