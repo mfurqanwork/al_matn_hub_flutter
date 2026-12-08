@@ -264,6 +264,22 @@ void main() {
       }
     });
 
+    test('without a city the keep-going notice names no prayer alerts', () {
+      final alerts = planAlerts(
+        prefs: habitOn,
+        days: null,
+        now: morning,
+        habit: (minutes: 20 * 60, metToday: false),
+      );
+      final notice = alerts.last;
+      expect(notice.title, 'Keep your reminders coming');
+      expect(notice.at, DateTime(2026, 12, 13, 20, 1).toUtc());
+      expect(
+        notice.body,
+        'Open Al-Matn Hub to keep your daily reminder going.',
+      );
+    });
+
     test("met minimum skips only today's reminder", () {
       final alerts = reminders(
         planAlerts(

@@ -141,8 +141,11 @@ List<PlannedAlert> planAlerts({
   reminders.sort((a, b) => a.at.compareTo(b.at));
 
   // After the last prayer-side alert kept: where the week runs out first.
+  // With no city only the daily reminder is planned, so the body says that.
   const title = 'Keep your reminders coming';
-  const body = 'Open Al-Matn Hub to keep your prayer and adhkar alerts going.';
+  final body = kept.isEmpty
+      ? 'Open Al-Matn Hub to keep your daily reminder going.'
+      : 'Open Al-Matn Hub to keep your prayer and adhkar alerts going.';
   final noticeAt = (kept.isEmpty ? reminders : kept).last.at.add(
     const Duration(minutes: 1),
   );
