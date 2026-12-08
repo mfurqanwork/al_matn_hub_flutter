@@ -74,13 +74,28 @@ void main() {
     });
 
     test("every dua's arabic carries harakat", () {
-      // Fixed with their evening texts (Task 2).
-      const knownBare = {'78e', '89e'};
       final bare = [
         for (final d in book.duas.values)
-          if (!knownBare.contains(d.id) && hasBareWord(d.arabic)) d.id,
+          if (hasBareWord(d.arabic)) d.id,
       ];
       expect(bare, isEmpty);
+    });
+
+    test('evening set uses its own words', () {
+      final evening = book.adhkar[AdhkarKind.evening]!;
+      for (final id in ['77', '78', '80', '81', '89', '90']) {
+        expect(evening, contains('${id}e'), reason: id);
+        expect(evening, isNot(contains(id)), reason: id);
+        final dua = book.duas['${id}e']!;
+        expect(dua.arabic, contains('أَمْسَ'), reason: id);
+        expect(dua.eveningNote, isNull, reason: id);
+        expect(dua.transliteration, isNotNull, reason: id);
+        expect(book.duas[id]!.eveningNote, isNull, reason: id);
+        final morningWord = dua.arabic.replaceAll('وَبِكَ أَصْبَحْنَا', '');
+        expect(morningWord, isNot(contains('أَصْبَح')), reason: id);
+      }
+      expect(book.duas['81e']!.note, contains('evening'));
+      expect(book.duas['81']!.note, isNot(contains('evening')));
     });
 
     test('255 says the words, and its note the ten-times reward', () {

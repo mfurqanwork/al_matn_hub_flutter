@@ -101,7 +101,10 @@
   },
   "81": {
     "english": "O Allah, whatever blessing I or any of Your creation have risen upon is from You alone, without partner, so for You is all praise and unto You all thanks.",
-    "note": "Whoever says this in the morning has given thanks for his day, and whoever says it in the evening has given thanks for his night. In the evening, say “amsa” instead of “asbaha”."
+    "note": "Whoever says this in the morning has given thanks for his day."
+  },
+  "81e": {
+    "note": "Whoever says this in the evening has given thanks for his night."
   },
   "82": {
     "arabic": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ",
@@ -122,6 +125,13 @@
     "arabic": "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيّاً",
     "repeat": 3,
     "english": "I am pleased with Allah as a Lord, Islam as a religion and Muhammad ﷺ as a Prophet."
+  },
+  "90": {
+    "english": "We rise upon the fitrah of Islam, and the word of pure faith, and upon the religion of our Prophet Muhammad ﷺ and the religion of our forefather Ibraheem, who was a Muslim and of true faith and was not of those who associate others with Allah.",
+    "note": "Fitrah: the religion of Islam, the way of Ibraheem."
+  },
+  "90e": {
+    "note": "Fitrah: the religion of Islam, the way of Ibraheem."
   },
   "91": {
     "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",

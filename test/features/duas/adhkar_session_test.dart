@@ -336,6 +336,33 @@ void main() {
       );
     });
 
+    test('old evening progress with 77 opens at 77e', () async {
+      TestWidgetsFlutterBinding.ensureInitialized(); // loads the real asset
+      final now = fixtureNow();
+      SharedPreferences.setMockInitialValues({
+        '${AppConstants.prefAdhkarProgressPrefix}evening': jsonEncode({
+          'key': sessionKey(AdhkarKind.evening, now, days),
+          'readIds': ['77'],
+          'currentId': '77',
+          'repeatsLeft': 1,
+        }),
+      });
+      final c = ProviderContainer(
+        overrides: [
+          nowProvider.overrideWithValue(now),
+          alertDaysProvider.overrideWithValue(days),
+        ],
+      );
+      addTearDown(c.dispose);
+      final book = await c.read(duaBookProvider.future);
+      final ids = book.adhkar[AdhkarKind.evening]!;
+      final p = await c.read(adhkarProgressProvider(AdhkarKind.evening).future);
+      expect(ids.first, '75');
+      expect(ids, contains('77e'));
+      expect(p.firstUnreadIndex(ids), 0);
+      expect(ids.where(p.readIds.contains), isEmpty);
+    });
+
     test('finished set closes the window', () async {
       SharedPreferences.setMockInitialValues({});
       final c = ProviderContainer(
