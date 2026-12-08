@@ -7,6 +7,8 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'core/router.dart';
 import 'features/hadith/data/models/hadith_model.dart';
+import 'features/hasanat/data/deed_store.dart';
+import 'features/hasanat/data/hasanat_providers.dart';
 import 'features/notifications/data/fln_notification_gateway.dart';
 import 'features/notifications/data/notification_gateway.dart';
 
@@ -17,6 +19,7 @@ void main() async {
 
   await Hive.initFlutter();
   Hive.registerAdapter(HadithAdapter());
+  final deeds = await HiveDeedStore.open();
 
   final notifications = await startNotifications(
     _notificationGateway(),
@@ -25,7 +28,10 @@ void main() async {
 
   runApp(
     ProviderScope(
-      overrides: [notificationGatewayProvider.overrideWithValue(notifications)],
+      overrides: [
+        notificationGatewayProvider.overrideWithValue(notifications),
+        deedStoreProvider.overrideWithValue(deeds),
+      ],
       child: const AlMatnApp(),
     ),
   );
