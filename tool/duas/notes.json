@@ -46,6 +46,14 @@
     "repeat": 3,
     "english": "How perfect my Lord is, The Supreme."
   },
+  "38": {
+    "english": "May Allah answer the one who praises Him.",
+    "note": "Say this while rising from bowing."
+  },
+  "40": {
+    "english": "The heavens and the Earth and all between them abound with Your praises, and all that You will abounds with Your praises. O Possessor of praise and majesty, the truest thing a slave has said (of You), and we are all Your slaves. O Allah, none can prevent what You have willed to bestow and none can bestow what You have willed to prevent, and no wealth or majesty can benefit anyone, as from You is all wealth and majesty.",
+    "note": "Optional, said only together with the previous dua."
+  },
   "41": {
     "arabic": "سُبْحَانَ رَبِّيَ الأَعْلَى",
     "repeat": 3,
@@ -90,6 +98,10 @@
     "arabic": "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ",
     "repeat": 4,
     "english": "O Allah, I have reached the morning and call on You, the bearers of Your throne, Your angels and all of Your creation to witness that You are Allah, none has the right to be worshipped except You, alone, without partner, and that Muhammad is Your slave and Messenger."
+  },
+  "81": {
+    "english": "O Allah, whatever blessing I or any of Your creation have risen upon is from You alone, without partner, so for You is all praise and unto You all thanks.",
+    "note": "Whoever says this in the morning has given thanks for his day, and whoever says it in the evening has given thanks for his night. In the evening, say “amsa” instead of “asbaha”."
   },
   "82": {
     "arabic": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ",
@@ -161,6 +173,10 @@
     "note": "Recite Surat As-Sajdah (32) and Surat Al-Mulk (67) before you sleep.",
     "kind": "action"
   },
+  "111": {
+    "english": "O Allah, I submit my soul unto You, and I entrust my affair unto You, and I turn my face towards You, and I totally rely on You, in hope and fear of You. There is no refuge nor safe haven from You except with You. I believe in Your Book which You have revealed and in Your Prophet whom You have sent.",
+    "note": "If you die that night, you die upon the fitrah (the religion of Islam)."
+  },
   "114": {
     "note": "Spit lightly to your left three times, seek refuge in Allah from Shaytan and from the evil of what you saw three times, tell no one about it, and turn over onto your other side.",
     "kind": "action"
@@ -222,7 +238,8 @@
   "148": {
     "arabic": "أَسْأَلُ اللَّهَ الْعَظيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفيَكَ",
     "repeat": 7,
-    "english": "I ask Allah the Supreme, Lord of the magnificent throne, to cure you."
+    "english": "I ask Allah the Supreme, Lord of the magnificent throne, to cure you.",
+    "note": "Seven times: the sick person will be cured, unless his time has come."
   },
   "149": {
     "note": "Visit the sick: the visitor is in the harvest of Paradise, and seventy thousand angels pray for him.",
@@ -238,7 +255,8 @@
       "اللَّهُمَّ اغْفِرْ لِفُلاَنٍ",
       "وَارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ، وَاخْلُفْهُ فِي عَقِبِهِ فِي الْغَابِرِينَ، وَاغْفِرْ لَنَا وَلَهُ يَا رَبَّ الْعَالَمِينَ، وَافْسَحْ لَهُ فِي قَبْرِهِ، وَنَوِّرْ لَهُ فِيهِ."
     ],
-    "note": "Say the name of the deceased where it says “fulan”."
+    "note": "Say the name of the deceased where it says “fulan”.",
+    "english": "O Allah, forgive [name] and raise his rank among the rightly guided, be a successor to those he has left behind, and forgive us and him, O Lord of the worlds. Make his grave spacious for him and give him light in it."
   },
   "158": {
     "note": "Name the person where it says “fulan ibn fulan”."
@@ -300,9 +318,25 @@
     "repeat": 100,
     "english": "My Lord, forgive me and accept my repentance. You are the Oft-Returning, the Oft-Forgiving."
   },
+  "197": {
+    "english": "And you.",
+    "note": "The Prophet ﷺ said this in reply to “May Allah forgive you”."
+  },
+  "198": {
+    "english": "May Allah reward you with goodness.",
+    "note": "When someone does you a favour, saying this is the best of praise."
+  },
   "199": {
     "note": "Memorise the first ten verses of Surat Al-Kahf, and seek refuge in Allah from the Dajjal's trial after the last tashahhud of every prayer.",
     "kind": "action"
+  },
+  "204": {
+    "english": "And may Allah bless you.",
+    "note": "Reply this when someone says “May Allah bless you”: their dua is returned, and your reward stays with you."
+  },
+  "205": {
+    "english": "O Allah, there is no omen but there is reliance on You, there is no good except Your good, and none has the right to be worshipped except You.",
+    "note": "Say this when a bad omen crosses your mind, to reject it and rely on Allah."
   },
   "207": {
     "arabic": "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ﴾ اللَّهُمَّ إِنّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا البِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَليفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ",
