@@ -1,4 +1,33 @@
 {
+  "66": [
+    {
+      "id": "66a",
+      "arabic": "أَسْتَغْفِرُ اللَّهَ",
+      "english": "I ask Allah for forgiveness.",
+      "repeat": 3
+    },
+    {
+      "id": "66b",
+      "arabic": "اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ.",
+      "english": "O Allah, You are As-Salam, and from You is all peace. Blessed are You, O Possessor of majesty and honour.",
+      "repeat": 1,
+      "note": "As-Salam: the One free from every defect."
+    }
+  ],
+  "67": [
+    {
+      "id": "67a",
+      "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      "english": "None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things omnipotent.",
+      "repeat": 3
+    },
+    {
+      "id": "67b",
+      "arabic": "اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الجَدُّ.",
+      "english": "O Allah, none can withhold what You give, and none can give what You withhold, and the wealth of the wealthy cannot benefit him against You.",
+      "repeat": 1
+    }
+  ],
   "69": [
     {
       "id": "69a",
@@ -43,6 +72,22 @@
       "arabic": "وَاللَّهُ أَكْبَرُ",
       "english": "Allah is the greatest.",
       "repeat": 34
+    }
+  ],
+  "243": [
+    {
+      "id": "243a",
+      "arabic": "بِسْمِ اللَّهِ",
+      "english": "In the name of Allah.",
+      "repeat": 3,
+      "note": "Put your hand where it hurts and say three times:"
+    },
+    {
+      "id": "243b",
+      "arabic": "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ.",
+      "english": "I take refuge in Allah and His power from the evil of what I feel and fear.",
+      "repeat": 7,
+      "note": "Then say seven times:"
     }
   ]
 }

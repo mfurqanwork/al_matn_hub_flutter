@@ -7,9 +7,10 @@
 // and the Hugging Face set M-AI-C/hisnulmuslim (references). Categories and
 // the book's evening variants are configured in tool/duas/*.json, as are the
 // split tasbih counters, the words recited for repeated duas and English
-// fixes. Quranic verses come from qcf_quran_plus. Writes
-// tool/duas_evening_review.md and tool/duas_quranic_review.md for a person
-// to check.
+// fixes, and the notes that move instructions out of the Arabic
+// (tool/duas/notes.json). Quranic verses come from qcf_quran_plus. Writes
+// tool/duas_evening_review.md, tool/duas_quranic_review.md and
+// tool/duas_notes_review.md for a person to check.
 import 'dart:convert';
 import 'dart:io';
 
@@ -82,6 +83,7 @@ void _build() {
     splits: read('tool/duas/splits.json'),
     recited: read('tool/duas/recited.json'),
     englishFixes: read('tool/duas/english_fixes.json'),
+    notes: read('tool/duas/notes.json'),
     verses: versesFromQcfSource(qcfDataFile().readAsStringSync()),
   );
   if (result.missingRecited.isNotEmpty) {
@@ -96,6 +98,7 @@ void _build() {
   asset.writeAsStringSync(jsonEncode(result.json));
   File('tool/duas_evening_review.md').writeAsStringSync(result.eveningReview);
   File('tool/duas_quranic_review.md').writeAsStringSync(result.quranicReview);
+  File('tool/duas_notes_review.md').writeAsStringSync(result.notesReview);
 
   final duas = (result.json['duas'] as List).length;
   stdout
