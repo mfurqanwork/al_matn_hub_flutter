@@ -717,4 +717,100 @@ void main() {
       countArabicLetters('ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ'),
     );
   });
+
+  group('after prayer', () {
+    Map<String, dynamic> withAfter(Map<String, dynamic> rules) => {
+      ...config,
+      'afterPrayer': {'chapterId': 27, 'rules': rules},
+    };
+
+    test('after-prayer list carries per-prayer rules', () {
+      final r = build(
+        cfg: withAfter({
+          '93': {
+            'prayers': ['fajr'],
+          },
+          '97': {
+            'repeat': {'fajr': 3, 'maghrib': 3},
+          },
+        }),
+      );
+      final adhkar = r.json['adhkar'] as Map<String, dynamic>;
+      final chapter = (r.json['chapters'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((c) => c['id'] == 27);
+      final list = (adhkar['afterPrayer'] as List).cast<Map<String, dynamic>>();
+      expect(list.map((e) => e['id']), chapter['duaIds']);
+      expect(list.firstWhere((e) => e['id'] == '93'), {
+        'id': '93',
+        'prayers': ['fajr'],
+      });
+      expect(list.firstWhere((e) => e['id'] == '97'), {
+        'id': '97',
+        'repeat': {'fajr': 3, 'maghrib': 3},
+      });
+      expect(list.firstWhere((e) => e['id'] == '77'), {'id': '77'});
+    });
+
+    test('a rule for a dua not in the chapter throws', () {
+      expect(
+        () => build(
+          cfg: withAfter({
+            '1': {
+              'prayers': ['fajr'],
+            },
+          }),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('an unknown prayer name throws', () {
+      expect(
+        () => build(
+          cfg: withAfter({
+            '93': {
+              'prayers': ['sunrise'],
+            },
+          }),
+        ),
+        throwsStateError,
+      );
+      expect(
+        () => build(
+          cfg: withAfter({
+            '93': {
+              'repeat': {'jumuah': 2},
+            },
+          }),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('no after-prayer config leaves the list out', () {
+      expect(
+        (build().json['adhkar'] as Map).containsKey('afterPrayer'),
+        isFalse,
+      );
+    });
+
+    test('shipped after-prayer list is chapter 25 with its rules', () {
+      final book =
+          jsonDecode(File('assets/duas/hisnul_muslim.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final list = ((book['adhkar'] as Map)['afterPrayer'] as List)
+          .cast<Map<String, dynamic>>();
+      final chapter = (book['chapters'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((c) => c['id'] == 25);
+      expect(list.map((e) => e['id']), chapter['duaIds']);
+      Map<String, dynamic> rule(String id) =>
+          list.firstWhere((e) => e['id'] == id);
+      expect(rule('70')['repeat'], {'fajr': 3, 'maghrib': 3});
+      expect(rule('72')['prayers'], ['fajr', 'maghrib']);
+      expect(rule('73')['prayers'], ['fajr']);
+      expect(rule('66a'), {'id': '66a'});
+    });
+  });
 }

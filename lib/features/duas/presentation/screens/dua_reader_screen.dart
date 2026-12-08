@@ -10,6 +10,7 @@ import '../../../hasanat/data/deed_recorder.dart';
 import '../../../hasanat/data/hasanat_providers.dart';
 import '../../../hasanat/domain/reading_gate.dart';
 import '../../../hasanat/presentation/dwell_tracker.dart';
+import '../../../prayer_times/domain/prayer_providers.dart';
 import '../widgets/dua_page.dart';
 import '../widgets/dua_text_sheet.dart';
 import '../widgets/tap_counter.dart';
@@ -152,7 +153,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
   }
 
   String _title(DuaBook? book) => switch (widget.source) {
-    AdhkarSource(:final kind) => kind.title,
+    AdhkarSource(:final kind) => kind.titleOn(ref.read(nowProvider)),
     ChapterSource(:final chapterId) =>
       book?.chapters[chapterId]?.title ?? 'Duas',
     FavouritesSource() => 'Favourites',

@@ -6,7 +6,7 @@ import 'screens/dua_reader_screen.dart';
 import 'screens/dua_search_screen.dart';
 import 'screens/duas_home_screen.dart';
 
-/// `/duas` and its pages. Reader pages take an optional `?dua=<id>` to open on.
+/// `/duas` and its pages; `/duas/adhkar/<kind.ref>` opens a set. Reader pages take an optional `?dua=<id>` to open on.
 final duasRoute = GoRoute(
   path: '/duas',
   builder: (context, state) => const DuasHomeScreen(),
@@ -48,5 +48,6 @@ final duasRoute = GoRoute(
   ],
 );
 
+/// `morning`, `after-dhuhr`, or the kind's name (`afterDhuhr`).
 AdhkarKind? _adhkarKind(String name) =>
-    AdhkarKind.values.where((k) => k.name == name).firstOrNull;
+    AdhkarKind.values.where((k) => k.ref == name || k.name == name).firstOrNull;

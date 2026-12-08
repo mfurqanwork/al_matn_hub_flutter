@@ -40,7 +40,7 @@ class DeedRecorder extends Notifier<DeedAward?> {
   }) => _record(DeedKind.hadith, ref, units: englishChars);
 
   Future<DeedAward> recordAdhkarSet(AdhkarKind kind) =>
-      _record(DeedKind.adhkarSet, kind.name, units: 0);
+      _record(DeedKind.adhkarSet, kind.ref, units: 0);
 
   Future<DeedAward> _record(
     DeedKind kind,

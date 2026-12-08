@@ -54,6 +54,7 @@ void main() {
     DuaListSource source, {
     String? initialDuaId,
     DuaBook? book,
+    DateTime? now,
   }) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
@@ -62,7 +63,7 @@ void main() {
       ProviderScope(
         overrides: [
           duaBookProvider.overrideWith((ref) async => book ?? smallBook()),
-          nowProvider.overrideWithValue(_now),
+          nowProvider.overrideWithValue(now ?? _now),
           alertDaysProvider.overrideWithValue(null),
           deedClockProvider.overrideWithValue(() => clock),
           deedStoreProvider.overrideWithValue(store),
@@ -469,5 +470,39 @@ void main() {
     await tester.tap(find.byTooltip('Smaller text'));
     await tester.pumpAndSettle();
     expect(c.read(duaFontScaleProvider).value, 0.9);
+  });
+
+  testWidgets("reader title says After Jumu'ah on friday", (tester) async {
+    await pumpReader(
+      tester,
+      const AdhkarSource(AdhkarKind.afterDhuhr),
+      now: DateTime(2026, 12, 11, 13),
+    );
+    expect(find.text("After Jumu'ah Adhkar"), findsOneWidget);
+  });
+
+  testWidgets('after-prayer set has its own repeats', (tester) async {
+    await pumpReader(
+      tester,
+      const AdhkarSource(AdhkarKind.afterFajr),
+      initialDuaId: '79b',
+    );
+    expect(find.text('After Fajr Adhkar'), findsOneWidget);
+    expect(find.text('[3x]'), findsOneWidget);
+  });
+
+  testWidgets('finishing an after-prayer set records after-dhuhr with 5 '
+      'noor', (tester) async {
+    await pumpReader(tester, const AdhkarSource(AdhkarKind.afterDhuhr));
+    for (var i = 0; i < 3; i++) {
+      await tapCounter(tester);
+      await tester.pumpAndSettle();
+    }
+    wait(60);
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Adhkar complete. May Allah accept it.'), findsOneWidget);
+    expect(deedRefs(), ['d79a', 'after-dhuhr']);
+    expect(store.all().last.n, 5);
   });
 }

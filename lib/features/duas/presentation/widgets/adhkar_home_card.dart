@@ -35,7 +35,7 @@ class AdhkarHomeCard extends ConsumerWidget {
         color: Colors.white,
         size: 24,
       ),
-      onTap: () => context.go('/duas/adhkar/${kind.name}'),
+      onTap: () => context.go('/duas/adhkar/${kind.ref}'),
     );
   }
 }

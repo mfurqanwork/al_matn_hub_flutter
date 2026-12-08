@@ -130,6 +130,15 @@ Map<String, dynamic> smallBookJson() => {
   'adhkar': {
     'morning': ['77', '78'],
     'evening': ['77', '78e', '97'],
+    'afterPrayer': [
+      {'id': '79a'},
+      {
+        'id': '79b',
+        'prayers': ['fajr', 'maghrib'],
+        'repeat': {'fajr': 3},
+      },
+      {'id': '300'},
+    ],
   },
   'formerIds': {
     '79': ['79a', '79b'],
