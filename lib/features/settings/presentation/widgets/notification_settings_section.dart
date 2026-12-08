@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/settings_tile.dart';
+import '../../../hasanat/data/habit_providers.dart';
 import '../../../notifications/data/notification_gateway.dart';
 import '../../../notifications/domain/notification_prefs_notifier.dart';
 import '../../../notifications/domain/notification_types.dart';
@@ -85,6 +86,12 @@ class NotificationSettingsSection extends ConsumerWidget {
               : null,
         ),
       );
+      if (type.kind == NotificationKind.habitReminder &&
+          prefs.switchOn(type.kind)) {
+        rows
+          ..add(const SizedBox(height: 8))
+          ..add(_reminderTime(context, ref));
+      }
     }
 
     return Column(
@@ -181,7 +188,36 @@ class NotificationSettingsSection extends ConsumerWidget {
     );
   }
 
+  /// "Reminder time" for the daily minimum, with the time picker.
+  Widget _reminderTime(BuildContext context, WidgetRef ref) {
+    final goals = ref.watch(habitGoalsProvider).value;
+    if (goals == null) return const SizedBox.shrink();
+    final time = TimeOfDay(
+      hour: goals.reminderMinutes ~/ 60,
+      minute: goals.reminderMinutes % 60,
+    );
+    return SettingsTile(
+      icon: Icons.schedule_rounded,
+      title: 'Reminder time',
+      value: MaterialLocalizations.of(context).formatTimeOfDay(time),
+      onTap: () async {
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: time,
+          useRootNavigator: true,
+        );
+        if (picked == null) return;
+        await ref
+            .read(habitGoalsProvider.notifier)
+            .set(
+              goals.copyWith(reminderMinutes: picked.hour * 60 + picked.minute),
+            );
+      },
+    );
+  }
+
   static IconData _iconFor(NotificationKind kind) => switch (kind) {
+    NotificationKind.habitReminder => Icons.flag_rounded,
     NotificationKind.morningAdhkar => Icons.wb_sunny_rounded,
     NotificationKind.eveningAdhkar => Icons.nights_stay_rounded,
     NotificationKind.fajrMasjid ||

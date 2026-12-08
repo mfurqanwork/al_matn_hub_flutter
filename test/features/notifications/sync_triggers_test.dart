@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/masjid_settings.dart';
 import 'package:al_matn_hub_flutter/features/notifications/data/notification_gateway.dart';
@@ -6,6 +9,11 @@ import 'package:al_matn_hub_flutter/features/notifications/domain/notification_s
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_types.dart';
 import 'package:al_matn_hub_flutter/features/notifications/presentation/notification_sync_listener.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/data/habit_providers.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/data/hasanat_providers.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/domain/deed.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/domain/habit_goals.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/domain/hasanat_rules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +21,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_notification_gateway.dart';
 import 'prayer_fixture.dart';
+
+final _rules = RuleBook.fromJson(
+  jsonDecode(File('assets/hasanat/rules.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
 
 /// Counts how often a sync runs, without touching real scheduling.
 class _Counter {
@@ -26,6 +39,9 @@ Future<(ProviderContainer, _Counter)> _pump(WidgetTester tester) async {
       notificationSyncProvider.overrideWithValue(() async {
         counter.runs++;
       }),
+      // No midnight timer, and no asset load, inside a widget test.
+      currentDayProvider.overrideWithBuild((ref, _) => dayKey(DateTime.now())),
+      ruleBookProvider.overrideWith((ref) async => _rules),
     ],
   );
   addTearDown(c.dispose);
@@ -102,5 +118,49 @@ void main() {
         .setRule(PrayerSlot.asr, const MasjidOffset(10));
     await tester.pumpAndSettle();
     expect(counter.runs, 3);
+  });
+
+  testWidgets('the listener re-syncs when the minimum is met', (tester) async {
+    final (c, counter) = await _pump(tester);
+    await tester.runAsync(() async {
+      await c.read(deedsProvider.future);
+      await c.read(habitGoalsProvider.future);
+    });
+    await tester.pumpAndSettle();
+    final before = counter.runs;
+    Deed deed(DeedKind kind, String ref) => Deed(
+      t: DateTime.now(),
+      day: dayKey(DateTime.now()),
+      kind: kind,
+      ref: ref,
+      rule: 'none',
+      units: 0,
+      reps: 1,
+      h: 10,
+      n: 0,
+    );
+    await tester.runAsync(() async {
+      final deeds = c.read(deedsProvider.notifier);
+      await deeds.add(deed(DeedKind.quranPage, 'p1'));
+      await deeds.add(deed(DeedKind.adhkarSet, 'morning'));
+    });
+    await tester.pumpAndSettle();
+    expect(counter.runs, before + 1);
+  });
+
+  testWidgets('the listener re-syncs when the reminder time changes', (
+    tester,
+  ) async {
+    final (c, counter) = await _pump(tester);
+    await tester.runAsync(() => c.read(habitGoalsProvider.future));
+    await tester.pumpAndSettle();
+    final before = counter.runs;
+    await tester.runAsync(
+      () => c
+          .read(habitGoalsProvider.notifier)
+          .set(const HabitGoals(reminderMinutes: 21 * 60)),
+    );
+    await tester.pumpAndSettle();
+    expect(counter.runs, before + 1);
   });
 }

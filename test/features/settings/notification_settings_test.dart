@@ -1,3 +1,4 @@
+import 'package:al_matn_hub_flutter/features/notifications/domain/notification_types.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/masjid_settings.dart';
 import 'package:al_matn_hub_flutter/features/notifications/data/notification_gateway.dart';
@@ -181,5 +182,27 @@ void main() {
     await _pump(tester, FakeNotificationGateway());
     expect(find.text('Before masjid'), findsNothing);
     expect(find.text('Minutes before masjid'), findsNothing);
+  });
+
+  testWidgets('daily minimum reminder shows its time while on', (tester) async {
+    final gw = FakeNotificationGateway();
+    final c = await _pump(tester, gw);
+    await c.read(notificationPrefsProvider.notifier).setAllowed(true);
+    await tester.pumpAndSettle();
+    expect(find.text('Reminders'), findsOneWidget);
+    expect(_switchOf(tester, 'Daily minimum').value, isFalse);
+    expect(find.text('Reminder time'), findsNothing);
+    await tester.ensureVisible(find.text('Daily minimum'));
+    await tester.tap(find.text('Daily minimum'));
+    await tester.pumpAndSettle();
+    expect(
+      c
+          .read(notificationPrefsProvider)
+          .requireValue
+          .switchOn(NotificationKind.habitReminder),
+      isTrue,
+    );
+    expect(find.text('Reminder time'), findsOneWidget);
+    expect(find.text('8:00 PM'), findsOneWidget);
   });
 }

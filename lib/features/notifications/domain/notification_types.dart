@@ -30,6 +30,9 @@ enum NotificationKind {
   asrMasjid,
   maghribMasjid,
   ishaMasjid,
+
+  /// In the evening, while today's daily minimum isn't done.
+  habitReminder,
 }
 
 /// How one [NotificationKind] is listed in Settings. Icons are chosen by the
@@ -46,7 +49,8 @@ class NotificationTypeDef {
 
   final NotificationKind kind;
 
-  /// The sub-heading it sits under: 'Prayer alerts' or 'Adhkar'.
+  /// The sub-heading it sits under: 'Prayer alerts', 'Adhkar' or
+  /// 'Reminders'.
   final String group;
   final String title;
   final String subtitle;
@@ -56,6 +60,7 @@ class NotificationTypeDef {
 
 const _prayerGroup = 'Prayer alerts';
 const _adhkarGroup = 'Adhkar';
+const _remindersGroup = 'Reminders';
 const _beforeMasjid = 'Before masjid';
 const _beforeMasjidSubtitle = 'Before the masjid time';
 
@@ -150,6 +155,14 @@ const List<NotificationTypeDef> notificationTypes = [
     title: 'Evening adhkar',
     subtitle: '20 min after Asr',
     channel: NotificationChannel.adhkar,
+  ),
+  NotificationTypeDef(
+    kind: NotificationKind.habitReminder,
+    group: _remindersGroup,
+    title: 'Daily minimum',
+    subtitle: "If today's minimum isn't done",
+    channel: NotificationChannel.reminders,
+    defaultOn: false,
   ),
 ];
 

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../hasanat/data/habit_providers.dart';
 import '../../prayer_times/domain/masjid_settings.dart';
 import '../../prayer_times/domain/prayer_settings.dart';
 import '../data/notification_gateway.dart';
@@ -13,8 +14,8 @@ Future<String> startRoute(NotificationGateway gateway) async =>
 
 /// Keeps scheduled alerts current: syncs on the first frame, on every resume
 /// (which slides the 7-day window forward), and whenever a notification
-/// switch, the prayer-time inputs (city, method, Asr) or the masjid
-/// settings change.
+/// switch, the prayer-time inputs (city, method, Asr), the masjid
+/// settings, the reminder time or whether today's minimum is met change.
 class NotificationSyncListener extends ConsumerStatefulWidget {
   const NotificationSyncListener({super.key, required this.child});
 
@@ -65,6 +66,17 @@ class _NotificationSyncListenerState
       },
     );
     ref.listen(masjidSettingsProvider.select((s) => s.value), (prev, next) {
+      if (prev != null && next != null && prev != next) _sync();
+    });
+    // Today's reminder goes once the minimum is met, and comes back if
+    // the goal is raised.
+    ref.listen(habitMinimumMetTodayProvider, (prev, next) {
+      if (prev != null && prev != next) _sync();
+    });
+    ref.listen(habitGoalsProvider.select((g) => g.value?.reminderMinutes), (
+      prev,
+      next,
+    ) {
       if (prev != null && next != null && prev != next) _sync();
     });
     return widget.child;
