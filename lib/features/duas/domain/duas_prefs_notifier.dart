@@ -182,3 +182,25 @@ final duaFontScaleProvider =
     AsyncNotifierProvider<DuaFontScaleNotifier, double>(
       DuaFontScaleNotifier.new,
     );
+
+/// Whether the reader shows the transliteration under the Arabic. On by
+/// default.
+class ShowTransliterationNotifier extends AsyncNotifier<bool> {
+  SharedPreferences? _store;
+
+  @override
+  Future<bool> build() async {
+    _store = await _prefs();
+    return _store?.getBool(AppConstants.prefDuaShowTransliteration) ?? true;
+  }
+
+  Future<void> set(bool value) async {
+    state = AsyncData(value);
+    await _store?.setBool(AppConstants.prefDuaShowTransliteration, value);
+  }
+}
+
+final showTransliterationProvider =
+    AsyncNotifierProvider<ShowTransliterationNotifier, bool>(
+      ShowTransliterationNotifier.new,
+    );

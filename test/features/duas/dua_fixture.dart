@@ -61,6 +61,7 @@ Map<String, dynamic> smallBookJson() => {
       'chapterId': 27,
       'arabic': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ',
       'english': 'We have reached the morning.',
+      'transliteration': 'Asbahna wa asbahal-mulku lillah.',
       'repeat': 3,
       'reference': 'Muslim 4/2088',
       'eveningNote': 'أمسينا وأمسى الملك لله',
@@ -95,6 +96,7 @@ Map<String, dynamic> smallBookJson() => {
       'arabic': 'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا',
       'english':
           'How perfect He is, the One Who has placed this at our service.',
+      'transliteration': 'Subhan-Allah, alladhi sakhkhara lana hadha.',
       'repeat': 1,
       'reference': null,
     },

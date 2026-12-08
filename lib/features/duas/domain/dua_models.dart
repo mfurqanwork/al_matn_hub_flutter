@@ -23,6 +23,7 @@ class Dua {
     this.reference,
     this.eveningNote,
     this.note,
+    this.transliteration,
     this.isAction = false,
     int? letters,
     this.quranLetters = 0,
@@ -37,6 +38,7 @@ class Dua {
     reference: j['reference'] as String?,
     eveningNote: j['eveningNote'] as String?,
     note: j['note'] as String?,
+    transliteration: j['transliteration'] as String?,
     isAction: j['kind'] == 'action',
     letters: j['letters'] as int?,
     quranLetters: (j['quranLetters'] as int?) ?? 0,
@@ -58,6 +60,9 @@ class Dua {
   /// When or how to say it, in English: the book's instruction, moved out
   /// of the Arabic. Shown above the Arabic.
   final String? note;
+
+  /// The Arabic in plain Latin letters, shown under it. Actions have none.
+  final String? transliteration;
 
   /// Something to do, not words to say: no counter, and no hasanat. In a
   /// set it counts as read once passed.

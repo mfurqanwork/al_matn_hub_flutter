@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../domain/dua_models.dart';
 
-/// One dua: its note, Arabic, the book's evening note when asked for,
-/// English, and its reference. Scrolls on its own and leaves room for the
+/// One dua: its note, Arabic, transliteration when asked for, the book's
+/// evening note when asked for, English, and its reference. Scrolls on its own and leaves room for the
 /// counter below.
 class DuaPage extends StatelessWidget {
   const DuaPage({
@@ -11,11 +11,13 @@ class DuaPage extends StatelessWidget {
     required this.dua,
     required this.fontScale,
     this.showEveningNote = false,
+    this.showTransliteration = true,
   });
 
   final Dua dua;
   final double fontScale;
   final bool showEveningNote;
+  final bool showTransliteration;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +25,7 @@ class DuaPage extends StatelessWidget {
     final note = showEveningNote ? dua.eveningNote : null;
     final instruction = dua.note;
     final reference = dua.reference;
+    final latin = showTransliteration ? dua.transliteration : null;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 112),
       child: Column(
@@ -61,6 +64,18 @@ class DuaPage extends StatelessWidget {
                 color: theme.colorScheme.primary,
               ),
             ),
+          if (latin != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              latin,
+              style: TextStyle(
+                fontSize: 17 * fontScale,
+                height: 1.6,
+                fontStyle: FontStyle.italic,
+                color: Colors.grey.shade700,
+              ),
+            ),
+          ],
           if (note != null) ...[
             const SizedBox(height: 8),
             Text(

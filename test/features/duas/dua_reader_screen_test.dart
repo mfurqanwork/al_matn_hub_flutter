@@ -438,4 +438,36 @@ void main() {
       expect(deedRefs(), ['d77', 'd78', 'morning', 'd78']);
     });
   });
+
+  testWidgets('transliteration shows under the arabic and hides with the '
+      'switch', (tester) async {
+    final c = await pumpReader(tester, const ChapterSource(27));
+    const latin = 'Asbahna wa asbahal-mulku lillah.';
+    expect(showing(tester, latin), isTrue);
+    final arabicY = tester
+        .getTopLeft(find.text('أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ'))
+        .dy;
+    expect(tester.getTopLeft(find.text(latin)).dy, greaterThan(arabicY));
+
+    await tester.tap(find.byTooltip('Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Transliteration'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(latin), findsNothing);
+    expect(c.read(showTransliterationProvider).value, isFalse);
+  });
+
+  testWidgets('text sheet changes the shared font scale', (tester) async {
+    final c = await pumpReader(tester, const ChapterSource(27));
+    await tester.tap(find.byTooltip('Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Larger text'));
+    await tester.pumpAndSettle();
+    expect(c.read(duaFontScaleProvider).value, 1.1);
+    await tester.tap(find.byTooltip('Smaller text'));
+    await tester.tap(find.byTooltip('Smaller text'));
+    await tester.pumpAndSettle();
+    expect(c.read(duaFontScaleProvider).value, 0.9);
+  });
 }

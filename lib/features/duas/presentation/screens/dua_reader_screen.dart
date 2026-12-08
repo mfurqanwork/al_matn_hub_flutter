@@ -11,6 +11,7 @@ import '../../../hasanat/data/hasanat_providers.dart';
 import '../../../hasanat/domain/reading_gate.dart';
 import '../../../hasanat/presentation/dwell_tracker.dart';
 import '../widgets/dua_page.dart';
+import '../widgets/dua_text_sheet.dart';
 import '../widgets/tap_counter.dart';
 
 /// Reads a list of duas one page at a time, with a tap counter for repeats.
@@ -295,6 +296,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
         ? null
         : ref.watch(adhkarProgressProvider(kind));
     final fontScale = ref.watch(duaFontScaleProvider).value ?? 1.0;
+    final showLatin = ref.watch(showTransliterationProvider).value ?? true;
 
     final book = bookAsync.value;
     final favourites = favouritesAsync.value;
@@ -364,6 +366,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
                           dua: duas[i],
                           fontScale: fontScale,
                           showEveningNote: kind == AdhkarKind.evening,
+                          showTransliteration: showLatin,
                         )
                       : const _CompletePage(),
                 ),
@@ -419,6 +422,11 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
         titleSpacing: 20,
         actions: [
           if (current != null) ...[
+            IconButton(
+              tooltip: 'Text',
+              icon: const Icon(Icons.text_fields_rounded, color: Colors.black),
+              onPressed: () => showDuaTextSheet(context),
+            ),
             IconButton(
               tooltip: starred ? 'Remove from favourites' : 'Add to favourites',
               icon: starred
