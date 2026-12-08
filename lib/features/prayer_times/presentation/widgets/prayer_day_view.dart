@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/hijri_date.dart';
+import '../../domain/masjid_settings.dart';
+import '../../domain/masjid_time.dart';
 import '../../domain/prayer_schedule.dart';
 
 extension PrayerSlotIcon on PrayerSlot {
@@ -15,8 +17,9 @@ extension PrayerSlotIcon on PrayerSlot {
   };
 }
 
-/// One day on the Prayer Times page: its date, Hijri date and seven times.
-/// Only today's page marks the next prayer and the ones already past.
+/// One day on the Prayer Times page: its date, Hijri date and seven times,
+/// with the masjid's time under each that has one while [masjid] is on. Only
+/// today's page marks the next prayer and the ones already past.
 class PrayerDayView extends StatelessWidget {
   const PrayerDayView({
     super.key,
@@ -24,10 +27,12 @@ class PrayerDayView extends StatelessWidget {
     required this.hijriAdjustment,
     this.now,
     this.next,
+    this.masjid = const MasjidSettings(),
   });
 
   final PrayerDay day;
   final int hijriAdjustment;
+  final MasjidSettings masjid;
 
   /// Set on today's page only.
   final DateTime? now;
@@ -39,6 +44,7 @@ class PrayerDayView extends StatelessWidget {
     final now = this.now;
     final next = this.next;
     final isToday = now != null;
+    final showMasjid = masjid.enabled && masjid.anySet;
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       children: [
@@ -60,7 +66,9 @@ class PrayerDayView extends StatelessWidget {
         for (final slot in PrayerSlot.values) ...[
           _PrayerRow(
             slot: slot,
+            label: isJumuah(day, slot) ? "Jumu'ah" : slot.label,
             time: day.times[slot]!,
+            masjidTime: showMasjid ? masjidTime(masjid, day, slot) : null,
             isPast: isToday && slot.isPrayer && !day.times[slot]!.isAfter(now),
             countdown: isToday && next != null && next.time == day.times[slot]
                 ? formatCountdown(next.remaining)
@@ -92,14 +100,20 @@ class PrayerDayView extends StatelessWidget {
 class _PrayerRow extends StatelessWidget {
   const _PrayerRow({
     required this.slot,
+    required this.label,
     required this.time,
+    required this.masjidTime,
     required this.isPast,
     required this.countdown,
   });
 
   final PrayerSlot slot;
+  final String label;
   final DateTime time;
   final bool isPast;
+
+  /// The masjid's time, shown under the adhan; null when none.
+  final DateTime? masjidTime;
 
   /// Non-null only on the next prayer's row.
   final String? countdown;
@@ -129,7 +143,7 @@ class _PrayerRow extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Text(
-            slot.label,
+            label,
             style: TextStyle(
               fontSize: 16,
               fontWeight: weight,
@@ -147,14 +161,39 @@ class _PrayerRow extends StatelessWidget {
             ),
           ],
           const Spacer(),
-          Text(
-            TimeOfDay.fromDateTime(time).format(context),
-            style: TextStyle(
-              fontFeatures: const [FontFeature.tabularFigures()],
-              fontSize: 16,
-              fontWeight: weight,
-              color: textColor,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                TimeOfDay.fromDateTime(time).format(context),
+                style: TextStyle(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  fontSize: 16,
+                  fontWeight: weight,
+                  color: textColor,
+                ),
+              ),
+              if (masjidTime case final at?)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.mosque_rounded,
+                      size: 13,
+                      color: Colors.grey.shade700,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      TimeOfDay.fromDateTime(at).format(context),
+                      style: TextStyle(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        fontSize: 13,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
           ),
           SizedBox(
             width: 28,

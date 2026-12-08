@@ -6,6 +6,7 @@ import '../../../../core/widgets/settings_tile.dart';
 import '../../../hasanat/presentation/widgets/hasanat_note_switch_tile.dart';
 import '../../../prayer_times/domain/hijri_date.dart';
 import '../../../prayer_times/domain/location_sync.dart';
+import '../../../prayer_times/domain/masjid_settings.dart';
 import '../../../prayer_times/domain/prayer_method.dart';
 import '../../../prayer_times/domain/prayer_providers.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
@@ -142,6 +143,15 @@ class SettingsScreen extends ConsumerWidget {
                           onSelected: (days) =>
                               notifier.setHijriAdjustment(days ?? 0),
                         ),
+                      ),
+                      const Divider(height: 1, indent: 48, endIndent: 16),
+                      SettingsTile(
+                        icon: Icons.mosque_rounded,
+                        title: 'My masjid',
+                        value: _masjidValue(
+                          ref.watch(masjidSettingsProvider).value,
+                        ),
+                        onTap: () => context.push('/settings/masjid'),
                       ),
                     ],
                   ),
@@ -315,6 +325,12 @@ Future<void> _pickOption<T>(
       ),
     ),
   );
+}
+
+/// "Off", or the masjid's name ("On" without one).
+String _masjidValue(MasjidSettings? s) {
+  if (s == null || !s.enabled) return 'Off';
+  return s.name.isEmpty ? 'On' : s.name;
 }
 
 class _SectionHeader extends StatelessWidget {

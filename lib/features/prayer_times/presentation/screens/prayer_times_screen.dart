@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/masjid_settings.dart';
 import '../../domain/prayer_providers.dart';
 import '../../domain/prayer_schedule.dart';
 import '../../domain/prayer_settings.dart';
@@ -124,6 +125,8 @@ class _WeekPagerState extends ConsumerState<_WeekPager> {
 
   @override
   Widget build(BuildContext context) {
+    final masjid =
+        ref.watch(masjidSettingsProvider).value ?? const MasjidSettings();
     return Column(
       children: [
         Expanded(
@@ -138,11 +141,13 @@ class _WeekPagerState extends ConsumerState<_WeekPager> {
                       hijriAdjustment: widget.hijriAdjustment,
                       now: ref.watch(nowProvider),
                       next: ref.watch(nextPrayerProvider),
+                      masjid: masjid,
                     ),
                   )
                 : PrayerDayView(
                     day: widget.week[i],
                     hijriAdjustment: widget.hijriAdjustment,
+                    masjid: masjid,
                   ),
           ),
         ),

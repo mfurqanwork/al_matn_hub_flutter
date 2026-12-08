@@ -1,5 +1,8 @@
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/masjid_settings.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_location.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_method.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/widgets/page_dots.dart';
@@ -19,14 +22,40 @@ class FixedSettings extends PrayerSettingsNotifier {
   Future<PrayerSettings> build() async => PrayerSettings(location: location);
 }
 
-Widget app(Widget child, PrayerLocation? location, DateTime now) =>
-    ProviderScope(
-      overrides: [
-        nowProvider.overrideWithValue(now),
-        prayerSettingsProvider.overrideWith(() => FixedSettings(location)),
-      ],
-      child: MaterialApp(home: child),
-    );
+class FixedMasjid extends MasjidSettingsNotifier {
+  FixedMasjid(this.settings);
+  final MasjidSettings settings;
+
+  @override
+  Future<MasjidSettings> build() async => settings;
+}
+
+Widget app(
+  Widget child,
+  PrayerLocation? location,
+  DateTime now, {
+  MasjidSettings masjid = const MasjidSettings(),
+}) => ProviderScope(
+  overrides: [
+    nowProvider.overrideWithValue(now),
+    prayerSettingsProvider.overrideWith(() => FixedSettings(location)),
+    masjidSettingsProvider.overrideWith(() => FixedMasjid(masjid)),
+  ],
+  child: MaterialApp(home: child),
+);
+
+/// Dhuhr at 1:30 PM at the masjid, Jumu'ah at 1:15 PM; nothing else set.
+const dhuhrMasjid = MasjidSettings(
+  enabled: true,
+  rules: {
+    PrayerSlot.fajr: MasjidOff(),
+    PrayerSlot.dhuhr: MasjidFixed(13, 30),
+    PrayerSlot.asr: MasjidOff(),
+    PrayerSlot.maghrib: MasjidOff(),
+    PrayerSlot.isha: MasjidOff(),
+  },
+  jumuah: MasjidFixed(13, 15),
+);
 
 class _TickingClock extends Notifier<DateTime> {
   _TickingClock(this.start);
@@ -215,5 +244,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Set your location for prayer times'), findsOneWidget);
     expect(find.text('Choose city'), findsOneWidget);
+  });
+
+  testWidgets('prayer page shows masjid column only when enabled', (
+    tester,
+  ) async {
+    usePhone(tester);
+    final now = DateTime.utc(2026, 12, 6, 6);
+    await tester.pumpWidget(
+      app(const PrayerTimesScreen(), lahore, now, masjid: dhuhrMasjid),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('1:30 PM'), findsOneWidget);
+    expect(find.byIcon(Icons.mosque_rounded), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      app(
+        const PrayerTimesScreen(),
+        lahore,
+        now,
+        masjid: dhuhrMasjid.copyWith(enabled: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('1:30 PM'), findsNothing);
+    expect(find.byIcon(Icons.mosque_rounded), findsNothing);
+  });
+
+  testWidgets("friday dhuhr row reads Jumu'ah", (tester) async {
+    usePhone(tester);
+    final friday = computePrayerDay(
+      location: lahore,
+      method: PrayerMethod.karachi,
+      asr: AsrMadhab.hanafi,
+      now: DateTime.utc(2026, 12, 11, 6),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PrayerDayView(
+            day: friday,
+            hijriAdjustment: 0,
+            masjid: dhuhrMasjid,
+          ),
+        ),
+      ),
+    );
+    expect(find.text("Jumu'ah"), findsOneWidget);
+    expect(find.text('Dhuhr'), findsNothing);
+    expect(find.text('1:15 PM'), findsOneWidget);
   });
 }
