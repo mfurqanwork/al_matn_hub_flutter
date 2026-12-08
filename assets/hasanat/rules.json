@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "updated": "2026-12-08",
+  "rules": [
+    {
+      "id": "quran.letter",
+      "kind": "stated",
+      "unit": "letter",
+      "amount": 10,
+      "title": "Each letter of the Quran",
+      "text": "Whoever reads a letter from the Book of Allah earns a good deed, and a good deed is multiplied by ten. I do not say Alif-Lam-Mim is one letter: Alif is a letter, Lam is a letter and Mim is a letter.",
+      "reference": "Jami' at-Tirmidhi 2910 (Ibn Mas'ud)",
+      "grade": "Sahih (Albani; Ahmad Shakir)",
+      "note": "Applies to each Quran page read and to duas that recite whole verses or quote the Quran. Letters are counted in the Uthmani text, written letters only.",
+      "url": "https://sunnah.com/tirmidhi:2910"
+    },
+    {
+      "id": "dhikr.tasbih100",
+      "kind": "stated",
+      "unit": "completion",
+      "amount": 1000,
+      "title": "SubhanAllah a hundred times",
+      "text": "Is any of you unable to earn a thousand good deeds each day? Let him glorify Allah a hundred times, and a thousand good deeds are written for him or a thousand sins are wiped away.",
+      "reference": "Sahih Muslim 2698 (Sa'd ibn Abi Waqqas)",
+      "grade": "Sahih",
+      "note": "Some narrations read \"and\" rather than \"or\" a thousand sins are wiped away; we count the thousand good deeds only.",
+      "url": "https://sunnah.com/muslim:2698",
+      "duaIds": ["258"]
+    },
+    {
+      "id": "dhikr.tahlil100",
+      "kind": "stated",
+      "unit": "completion",
+      "amount": 100,
+      "title": "La ilaha illallah wahdahu a hundred times",
+      "text": "Whoever says \"None has the right to be worshipped but Allah alone, without partner; His is the dominion and His is the praise, and He is able to do all things\" a hundred times in a day has the reward of freeing ten slaves, a hundred good deeds are written for him and a hundred sins are wiped away.",
+      "reference": "Sahih al-Bukhari 3293, Sahih Muslim 2691 (Abu Hurayrah)",
+      "grade": "Sahih",
+      "url": "https://sunnah.com/bukhari:3293",
+      "duaIds": ["93"]
+    },
+    {
+      "id": "dhikr.tahlil.morningEvening",
+      "kind": "stated",
+      "unit": "completion",
+      "amount": 10,
+      "title": "La ilaha illallah wahdahu in the morning",
+      "text": "Whoever says in the morning \"None has the right to be worshipped but Allah alone, without partner; His is the dominion and His is the praise, and He is able to do all things\" has the reward of freeing a slave from the children of Isma'il, ten good deeds are written for him and ten sins are wiped away.",
+      "reference": "Sunan Abi Dawud 5077 (Abu 'Ayyash)",
+      "grade": "Sahih (Albani)",
+      "note": "A narration in Musnad Ahmad (hasan per Ibn Baz) gives a hundred good deeds for saying it ten times; we count the smaller amount from the sahih narration. Credited when the counter completes; saying it once when tired is not counted separately.",
+      "url": "https://sunnah.com/abudawud:5077",
+      "duaIds": ["92"]
+    },
+    {
+      "id": "general.deed",
+      "kind": "general",
+      "unit": "repetition",
+      "amount": 10,
+      "title": "general rule: we count one dua / one hadith as one good deed",
+      "text": "Whoever intends a good deed and does it, Allah writes it for him as ten good deeds, up to seven hundred times or many times more.",
+      "reference": "Sahih al-Bukhari 6491, Sahih Muslim 131 (Ibn 'Abbas)",
+      "grade": "Sahih",
+      "note": "No hadith gives a number for most duas or for reading a hadith. We count each repetition of a dua, and each hadith read, as one good deed of ten. Allah multiplies as He wills.",
+      "url": "https://sunnah.com/bukhari:6491"
+    }
+  ]
+}
