@@ -19,13 +19,15 @@ class HasanatDeedsScreen extends ConsumerWidget {
 
   static String _title(DeedSource s) => switch (s) {
     DeedSource.quran => 'Quran today',
-    DeedSource.duas => 'Duas today',
+    DeedSource.duas => 'Duas & adhkar today',
     DeedSource.hadith => 'Hadith today',
   };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rules = ref.watch(ruleBookProvider).value;
+    final rulesAsync = ref.watch(ruleBookProvider);
+    final deedsAsync = ref.watch(deedsProvider);
+    final rules = rulesAsync.value;
     final book = ref.watch(duaBookProvider).value;
     final deeds = [
       for (final d in ref.watch(todayDeedsProvider).reversed)
@@ -34,7 +36,9 @@ class HasanatDeedsScreen extends ConsumerWidget {
     final ruleById = {for (final r in rules?.rules ?? const []) r.id: r};
 
     final Widget body;
-    if (rules == null) {
+    if (rulesAsync.hasError || deedsAsync.hasError) {
+      body = const Center(child: Text(hasanatLoadError));
+    } else if (rules == null || !deedsAsync.hasValue) {
       body = Center(
         child: CircularProgressIndicator(
           color: Theme.of(context).colorScheme.primary,
@@ -48,7 +52,7 @@ class HasanatDeedsScreen extends ConsumerWidget {
             Opacity(opacity: 0.2, child: SourceIcon(source, size: 64)),
             const SizedBox(height: 16),
             const Text(
-              'Nothing here yet today',
+              'Nothing yet today',
               style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
           ],

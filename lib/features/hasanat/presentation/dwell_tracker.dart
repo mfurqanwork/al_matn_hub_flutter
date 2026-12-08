@@ -27,6 +27,10 @@ class DwellTracker {
     if (_paused) _timer.pause(_clock());
   }
 
+  /// Whether the item on screen has stayed its minimum, not counting time
+  /// while the app was hidden.
+  bool get met => _key != null && _timer.elapsed(_clock()) >= _minimum;
+
   /// Ends the current item: its key if it met its minimum, else null.
   String? leave() {
     final key = _key;

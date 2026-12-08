@@ -315,6 +315,37 @@ void main() {
       expect(store.all().single.h, 10);
     });
 
+    testWidgets('a single dua tapped after its time away does not count', (
+      tester,
+    ) async {
+      await pumpReader(tester, const ChapterSource(27), initialDuaId: '78');
+      void go(List<AppLifecycleState> states) {
+        for (final s in states) {
+          tester.binding.handleAppLifecycleStateChanged(s);
+        }
+      }
+
+      // 78 needs 3 s, spent in another app.
+      go(const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]);
+      wait(10);
+      go(const [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]);
+      await tester.tap(find.byKey(_counter).hitTestable());
+      await tester.pumpAndSettle();
+      expect(store.all(), isEmpty);
+      wait(4);
+      await tester.tap(find.byKey(_counter).hitTestable());
+      await tester.pumpAndSettle();
+      expect(deedRefs(), ['d78']);
+    });
+
     testWidgets('swiping past a repeat dua early records nothing', (
       tester,
     ) async {

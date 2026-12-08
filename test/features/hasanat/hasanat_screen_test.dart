@@ -57,6 +57,7 @@ void main() {
     WidgetTester tester, {
     String at = '/hasanat',
     double textScale = 1.0,
+    DeedStore? deedStore,
   }) async {
     tester.view.physicalSize = const Size(1080, 2340); // 360 dp wide
     tester.view.devicePixelRatio = 3;
@@ -74,7 +75,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          deedStoreProvider.overrideWithValue(store),
+          deedStoreProvider.overrideWithValue(deedStore ?? store),
           ruleBookProvider.overrideWith((ref) async => _rules),
           deedClockProvider.overrideWithValue(() => _now),
         ],
@@ -183,5 +184,24 @@ void main() {
     await tester.tap(find.text('Duas & adhkar · 1'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    expect(find.text('Duas & adhkar today'), findsOneWidget);
   });
+
+  for (final at in ['/hasanat', '/hasanat/deeds?source=quran']) {
+    testWidgets('$at shows an error, not a spinner, when deeds fail', (
+      tester,
+    ) async {
+      await pumpApp(tester, at: at, deedStore: _BrokenStore());
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text("Couldn't load your hasanat."), findsOneWidget);
+    });
+  }
+}
+
+class _BrokenStore extends MemoryDeedStore {
+  @override
+  int? get rulesVersion => 1;
+
+  @override
+  List<Deed> all() => throw StateError('broken');
 }

@@ -6,8 +6,13 @@ import '../domain/deed.dart';
 /// change and past deeds are re-priced.
 abstract class DeedStore {
   Future<void> add(Deed d);
+
+  /// The deeds this version can read; an entry it can't is skipped.
   List<Deed> all();
-  Future<void> replaceAll(List<Deed> deeds);
+
+  /// Writes [deeds] over the ones [all] returned, one for one and in place,
+  /// so nothing is lost if the app stops halfway.
+  Future<void> rewrite(List<Deed> deeds);
 
   /// The rules version the stored deeds were priced under; null if never.
   int? get rulesVersion;
@@ -25,9 +30,10 @@ class MemoryDeedStore implements DeedStore {
   List<Deed> all() => List.unmodifiable(_deeds);
 
   @override
-  Future<void> replaceAll(List<Deed> deeds) async => _deeds
-    ..clear()
-    ..addAll(deeds);
+  Future<void> rewrite(List<Deed> deeds) async {
+    assert(deeds.length == _deeds.length);
+    _deeds.setAll(0, deeds);
+  }
 
   @override
   int? get rulesVersion => _version;
@@ -52,15 +58,32 @@ class HiveDeedStore implements DeedStore {
   @override
   Future<void> add(Deed d) => _box.add(d.toJson());
 
-  @override
-  List<Deed> all() => [
-    for (final m in _box.values) Deed.fromJson(m.cast<String, dynamic>()),
+  /// Readable entries with their keys. One this version can't read (a kind
+  /// from a newer version, a damaged map) is left in the box and skipped.
+  List<(dynamic, Deed)> _entries() => [
+    for (final key in _box.keys)
+      if (_read(_box.get(key)) case final d?) (key, d),
   ];
 
+  static Deed? _read(Map? m) {
+    if (m == null) return null;
+    try {
+      return Deed.fromJson(m.cast<String, dynamic>());
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
-  Future<void> replaceAll(List<Deed> deeds) async {
-    await _box.clear();
-    await _box.addAll([for (final d in deeds) d.toJson()]);
+  List<Deed> all() => [for (final (_, d) in _entries()) d];
+
+  @override
+  Future<void> rewrite(List<Deed> deeds) async {
+    final entries = _entries();
+    assert(deeds.length == entries.length);
+    await _box.putAll({
+      for (var i = 0; i < entries.length; i++) entries[i].$1: deeds[i].toJson(),
+    });
   }
 
   @override

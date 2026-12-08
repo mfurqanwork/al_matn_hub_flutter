@@ -44,3 +44,6 @@ String sourceTitle(DeedSource s, int count) => switch (s) {
   DeedSource.duas => 'Duas & adhkar · $count',
   DeedSource.hadith => 'Hadith · $count read',
 };
+
+/// Shown when the deeds or the rules can't be read.
+const hasanatLoadError = "Couldn't load your hasanat.";

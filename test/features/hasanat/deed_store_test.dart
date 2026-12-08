@@ -7,7 +7,10 @@ import 'package:al_matn_hub_flutter/features/hasanat/domain/day_totals.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/domain/deed.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/domain/deed_pricing.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/domain/hasanat_rules.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/presentation/hasanat_note_listener.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 
@@ -134,9 +137,32 @@ void main() {
     final back = reopened.all().single;
     expect((back.t, back.ref, back.h, back.reps), (day, 'd86', 30, 3));
     expect(reopened.rulesVersion, 1);
-    await reopened.replaceAll([]);
-    expect(reopened.all(), isEmpty);
     expect(reopened.rulesVersion, 1);
+  });
+
+  test('hive store skips an unreadable entry and re-prices in place', () async {
+    final dir = await Directory.systemTemp.createTemp('deeds');
+    addTearDown(() async {
+      await Hive.close();
+      await dir.delete(recursive: true);
+    });
+    Hive.init(dir.path);
+    final store = await HiveDeedStore.open();
+    await store.add(price(DeedKind.dua, 'd86', day, units: 150));
+    // An entry this version can't read, as after a downgrade.
+    await Hive.box<Map>('deeds').add({'kind': 'fasting', 't': 'x'});
+    await store.add(price(DeedKind.quranPage, 'p1', day, units: 139));
+
+    final deeds = store.all();
+    expect(deeds.map((d) => d.ref), ['d86', 'p1']);
+
+    await store.rewrite([
+      for (final d in deeds) Deed.fromJson({...d.toJson(), 'h': 7}),
+    ]);
+    expect(store.all().map((d) => d.h), [7, 7]);
+    // The unreadable entry is kept, and nothing was cleared and re-added.
+    expect(Hive.box<Map>('deeds').length, 3);
+    expect(Hive.box<Map>('deeds').values.elementAt(1)['kind'], 'fasting');
   });
 
   test(
@@ -183,4 +209,87 @@ void main() {
       expect(week.first.totals.hasanat, 0);
     },
   );
+
+  group('today after midnight', () {
+    late DateTime now;
+    late MemoryDeedStore store;
+    final overrides = <Override>[];
+    setUp(() async {
+      now = DateTime(2026, 12, 8, 23, 50);
+      store = MemoryDeedStore();
+      await store.add(price(DeedKind.quranPage, 'p1', now, units: 139));
+      await store.setRulesVersion(rules.version);
+      overrides
+        ..clear()
+        ..addAll([
+          deedStoreProvider.overrideWithValue(store),
+          deedClockProvider.overrideWithValue(() => now),
+          ruleBookProvider.overrideWith((ref) async => rules),
+        ]);
+    });
+
+    Future<ProviderContainer> pumpListener(WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: overrides,
+          child: const MaterialApp(
+            home: Scaffold(body: HasanatNoteListener(child: SizedBox())),
+          ),
+        ),
+      );
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(SizedBox)),
+      );
+      // Keep today's views alive, as Home and the Hasanat page do.
+      c.listen(todayTotalsProvider, (_, _) {});
+      c.listen(todayDeedsProvider, (_, _) {});
+      c.listen(weekTotalsProvider, (_, _) {});
+      await tester.pump();
+      await tester.pump();
+      expect(c.read(todayTotalsProvider).hasanat, 1390);
+      return c;
+    }
+
+    void expectNewDay(ProviderContainer c) {
+      expect(c.read(todayTotalsProvider).hasanat, 0);
+      expect(c.read(todayDeedsProvider), isEmpty);
+      final week = c.read(weekTotalsProvider);
+      expect(week.last.day, '2026-12-09');
+      expect(week[5].totals.hasanat, 1390);
+    }
+
+    testWidgets('moves on at local midnight while the app stays open', (
+      tester,
+    ) async {
+      final c = await pumpListener(tester);
+      now = DateTime(2026, 12, 9, 0, 0, 2);
+      await tester.pump(const Duration(minutes: 11));
+      expectNewDay(c);
+    });
+
+    testWidgets('moves on when the app comes back the next morning', (
+      tester,
+    ) async {
+      final c = await pumpListener(tester);
+      void go(List<AppLifecycleState> states) {
+        for (final s in states) {
+          tester.binding.handleAppLifecycleStateChanged(s);
+        }
+      }
+
+      go(const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]);
+      now = DateTime(2026, 12, 9, 7, 30);
+      go(const [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]);
+      await tester.pump();
+      expectNewDay(c);
+    });
+  });
 }

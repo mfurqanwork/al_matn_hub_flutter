@@ -19,11 +19,15 @@ class HasanatScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rules = ref.watch(ruleBookProvider).value;
-    final loaded = ref.watch(deedsProvider).hasValue && rules != null;
+    final rulesAsync = ref.watch(ruleBookProvider);
+    final deedsAsync = ref.watch(deedsProvider);
+    final rules = rulesAsync.value;
+    final loaded = deedsAsync.hasValue && rules != null;
     return Scaffold(
       appBar: hasanatAppBar(context, 'Hasanat'),
-      body: !loaded
+      body: rulesAsync.hasError || deedsAsync.hasError
+          ? const Center(child: Text(hasanatLoadError))
+          : !loaded
           ? Center(
               child: CircularProgressIndicator(
                 color: Theme.of(context).colorScheme.primary,
@@ -347,7 +351,7 @@ class _WeekTab extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
                             Text(
                               _days[DateTime.parse(week[i].day).weekday - 1],
                               maxLines: 1,
@@ -452,11 +456,11 @@ class _SourcesTab extends StatelessWidget {
                   ),
                   Text('Grade: ${r.grade}', style: muted),
                   if (r.note != null) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(r.note!, style: muted),
                   ],
                   if (r.url != null) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     SelectableText(
                       r.url!,
                       style: TextStyle(

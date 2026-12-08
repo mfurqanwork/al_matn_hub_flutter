@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -26,6 +27,29 @@ final pageLettersProvider = FutureProvider<List<int>>((ref) async {
 /// The time a deed is recorded at.
 final deedClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
+/// Today's local day key. Moves on just after local midnight, and when
+/// [CurrentDayNotifier.refresh] is called as the app comes back.
+class CurrentDayNotifier extends Notifier<String> {
+  @override
+  String build() {
+    final now = ref.watch(deedClockProvider)();
+    final midnight = DateTime(now.year, now.month, now.day + 1);
+    final timer = Timer(
+      midnight.difference(now) + const Duration(seconds: 1),
+      ref.invalidateSelf,
+    );
+    ref.onDispose(timer.cancel);
+    return dayKey(now);
+  }
+
+  /// Reads the clock again: the phone may have slept past midnight.
+  void refresh() => ref.invalidateSelf();
+}
+
+final currentDayProvider = NotifierProvider<CurrentDayNotifier, String>(
+  CurrentDayNotifier.new,
+);
+
 /// Every deed, oldest first. On first read, deeds priced under an older
 /// rules version are re-priced.
 class DeedsNotifier extends AsyncNotifier<List<Deed>> {
@@ -37,7 +61,7 @@ class DeedsNotifier extends AsyncNotifier<List<Deed>> {
       final deeds = store.all();
       if (deeds.isNotEmpty) {
         final book = await ref.read(duaBookProvider.future);
-        await store.replaceAll(
+        await store.rewrite(
           recalculate(
             deeds,
             rules,
@@ -72,7 +96,7 @@ final deedTotalsProvider = Provider<Map<String, DayTotals>>((ref) {
 });
 
 final todayTotalsProvider = Provider<DayTotals>((ref) {
-  final today = dayKey(ref.watch(deedClockProvider)());
+  final today = ref.watch(currentDayProvider);
   return ref.watch(deedTotalsProvider)[today] ?? DayTotals();
 });
 
@@ -80,7 +104,7 @@ final todayTotalsProvider = Provider<DayTotals>((ref) {
 final weekTotalsProvider = Provider<List<({String day, DayTotals totals})>>((
   ref,
 ) {
-  final now = ref.watch(deedClockProvider)();
+  final now = DateTime.parse(ref.watch(currentDayProvider));
   final totals = ref.watch(deedTotalsProvider);
   return [
     for (var i = 6; i >= 0; i--)
@@ -96,7 +120,7 @@ final allTimeHasanatProvider = Provider<int>(
 
 /// Today's deeds, oldest first.
 final todayDeedsProvider = Provider<List<Deed>>((ref) {
-  final today = dayKey(ref.watch(deedClockProvider)());
+  final today = ref.watch(currentDayProvider);
   return [
     for (final d in ref.watch(deedsProvider).value ?? const <Deed>[])
       if (d.day == today) d,

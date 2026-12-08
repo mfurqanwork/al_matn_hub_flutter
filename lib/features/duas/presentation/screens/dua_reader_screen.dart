@@ -69,8 +69,10 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     }
     final dua = duas[index];
     final read = duaReadMinimum(dua.letters);
-    _gate = TapGate(dua.repeat == 1 ? read : tapMinimum(dua.letters))
-      ..start(_clock());
+    // A dua said once waits on the dwell timer, which leaves out time away.
+    _gate = dua.repeat == 1
+        ? null
+        : (TapGate(tapMinimum(dua.letters))..start(_clock()));
     _dwell.show('d${dua.id}', read);
   }
 
@@ -177,7 +179,10 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     final dua = duas[index];
     if (_visitPage != index) _beginVisit(index);
     // Faster than the words can be said: the tap doesn't count.
-    if (!(_gate?.accept(_clock()) ?? true)) return;
+    final inTime = dua.repeat == 1
+        ? _dwell.met
+        : (_gate?.accept(_clock()) ?? true);
+    if (!inTime) return;
     var left = _leftFor(dua, progress);
     if (left <= 0) left = dua.repeat;
     left -= 1;
