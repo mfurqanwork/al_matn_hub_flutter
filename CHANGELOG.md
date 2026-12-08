@@ -4,6 +4,18 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-09
+
+### Added
+
+- **Daily goal and streak:** set a daily minimum in **Settings › Daily goal** (Quran pages, the morning or evening adhkar, after-prayer adhkar, hadith; one page and the adhkar by default). Every day you meet it adds to your streak, and one missed day a week is covered by a free freeze. The Hasanat page opens with a Habits card: a ring of today's hasanat against your goal, the streak, today's checklist and the week at a glance. Home's hasanat tile shows the streak.
+- **Evening reminder:** an optional notification at a time you choose (8 PM by default) if today's minimum isn't done yet, in **Settings › Notifications**. It works without a city.
+- **Dark mode:** **Settings › Appearance › Theme** chooses System, Light or Dark. Every screen follows it, and the Quran page turns light text on a warm near-black page.
+
+### Changed
+
+- Morning adhkar that are said differently in the evening now have their own evening text (أمسينا, هذه الليلة and so on), with matching English and transliteration.
+- Every dua now carries full harakat, including the phrases and parts that had bare letters.
 ## [1.6.0] - 2026-12-08
 
 ### Added
