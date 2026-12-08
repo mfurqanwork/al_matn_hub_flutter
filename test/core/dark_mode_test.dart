@@ -48,7 +48,10 @@ final _rules = RuleBook.fromJson(
 );
 
 Future<void> _pumpDark(WidgetTester tester, Widget screen) async {
-  tester.view.physicalSize = const Size(1170, 2532); // 390 dp, as the screen tests
+  tester.view.physicalSize = const Size(
+    1170,
+    2532,
+  ); // 390 dp, as the screen tests
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final router = GoRouter(
@@ -147,5 +150,26 @@ void main() {
     expect(view.ayahStyle?.color, AppPalette.dark.mushafInk);
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
     expect(scaffold.backgroundColor, AppPalette.dark.mushafPage);
+  });
+
+  testWidgets('prayer card badges keep their colours on the green art', (
+    tester,
+  ) async {
+    await _pumpDark(tester, const HomeScreen());
+    Color badge(String text) =>
+        (tester
+                    .widget<Container>(
+                      find
+                          .ancestor(
+                            of: find.text(text),
+                            matching: find.byType(Container),
+                          )
+                          .first,
+                    )
+                    .decoration!
+                as BoxDecoration)
+            .color!;
+    expect(badge('Now'), const Color(0xFF176348));
+    expect(badge('Next'), const Color(0xFF785D28));
   });
 }

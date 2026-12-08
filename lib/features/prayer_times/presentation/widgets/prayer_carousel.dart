@@ -191,6 +191,11 @@ String _countdown(Duration d) {
       '${two(d.inSeconds.remainder(60))}';
 }
 
+/// The badges sit on the green card art, which is the same in both
+/// themes, so they keep the light theme's emerald and gold.
+const _nowBadge = Color(0xFF176348);
+const _nextBadge = Color(0xFF785D28);
+
 /// The badge, the name and the time, with [corner] at the top right and
 /// [footer] under the time.
 class _CardBody extends StatelessWidget {
@@ -230,9 +235,7 @@ class _CardBody extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: badge == 'Now'
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.secondary,
+                    color: badge == 'Now' ? _nowBadge : _nextBadge,
                     borderRadius: BorderRadius.circular(11),
                   ),
                   child: Text(
