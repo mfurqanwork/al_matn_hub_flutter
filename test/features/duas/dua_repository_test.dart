@@ -1,3 +1,4 @@
+import 'package:al_matn_hub_flutter/features/duas/domain/arabic_text.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_models.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_providers.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_search.dart';
@@ -72,6 +73,16 @@ void main() {
       expect(book.duas['77']!.quranLetters, 0);
     });
 
+    test("every dua's arabic carries harakat", () {
+      // Fixed with their evening texts (Task 2).
+      const knownBare = {'78e', '89e'};
+      final bare = [
+        for (final d in book.duas.values)
+          if (!knownBare.contains(d.id) && hasBareWord(d.arabic)) d.id,
+      ];
+      expect(bare, isEmpty);
+    });
+
     test('255 says the words, and its note the ten-times reward', () {
       final dua = book.duas['255']!;
       expect(dua.english, startsWith('None has the right to be worshipped'));
@@ -120,5 +131,17 @@ void main() {
     expect(book.duas['79b']!.note, 'After the salam, say:');
     expect(book.duas['300']!.isAction, isTrue);
     expect(book.duas['79b']!.isAction, isFalse);
+  });
+
+  group('hasBareWord', () {
+    test('finds a word without harakat', () {
+      expect(hasBareWord('صلى الله عليه وسلم'), isTrue);
+      expect(hasBareWord('صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ'), isFalse);
+    });
+
+    test('ignores the disjoined letters and short words', () {
+      expect(hasBareWord('﴿الم﴾'), isFalse);
+      expect(hasBareWord('أَعُوذُ ﴿الم﴾ يا'), isFalse);
+    });
   });
 }

@@ -141,6 +141,7 @@ DuaBookResult build({
   Map<String, dynamic> englishFixes = const {},
   Map<String, dynamic> notes = const {},
   Map<String, dynamic> transliterations = const {},
+  Map<String, dynamic> harakat = const {},
   List<QuranVerse> verses = const [],
 }) => convertDuaBook(
   enIndex: enIndex,
@@ -154,6 +155,7 @@ DuaBookResult build({
   englishFixes: englishFixes,
   notes: notes,
   transliterations: transliterations,
+  harakat: harakat,
   verses: verses,
 );
 
@@ -401,6 +403,30 @@ void main() {
     test('english fix replaces the english', () {
       final r = build(englishFixes: {'2': 'Fixed.'});
       expect(dua(r, '2')['english'], 'Fixed.');
+    });
+  });
+
+  group('harakat', () {
+    test('a phrase is vowelled in every dua and listed for review', () {
+      final r = build(harakat: {'إلاّ اللّهُ': 'إِلَّا اللَّهُ'});
+      expect(dua(r, '2')['arabic'], 'لا إلهَ إِلَّا اللَّهُ');
+      expect(r.harakatReview, contains('إلاّ اللّهُ → إِلَّا اللَّهُ (2)'));
+    });
+
+    test('a phrase in no dua throws', () {
+      expect(
+        () => build(harakat: {'سبحان ربي': 'سُبْحَانَ رَبِّي'}),
+        throwsStateError,
+      );
+    });
+
+    test('hand-written arabic is listed for review', () {
+      final r = build(
+        notes: {
+          '2': {'arabic': 'لَا إِلَهَ إِلَّا اللَّهُ', 'unchecked': true},
+        },
+      );
+      expect(r.harakatReview, contains('### 2'));
     });
   });
 

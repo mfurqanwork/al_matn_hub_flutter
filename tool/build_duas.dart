@@ -86,6 +86,7 @@ void _build() {
     englishFixes: read('tool/duas/english_fixes.json'),
     notes: read('tool/duas/notes.json'),
     transliterations: read('tool/duas/transliteration.json'),
+    harakat: read('tool/duas/harakat.json'),
     verses: versesFromQcfSource(qcfDataFile().readAsStringSync()),
   );
   if (result.missingRecited.isNotEmpty) {
@@ -109,6 +110,7 @@ void _build() {
   File('tool/duas_evening_review.md').writeAsStringSync(result.eveningReview);
   File('tool/duas_quranic_review.md').writeAsStringSync(result.quranicReview);
   File('tool/duas_notes_review.md').writeAsStringSync(result.notesReview);
+  File('tool/duas_harakat_review.md').writeAsStringSync(result.harakatReview);
   File(
     'tool/duas_transliteration_review.md',
   ).writeAsStringSync(result.transliterationReview);
