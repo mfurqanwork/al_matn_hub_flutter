@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/theme_mode_provider.dart';
 import '../../../../core/widgets/settings_tile.dart';
 import '../../../hasanat/data/habit_providers.dart';
 import '../../../hasanat/presentation/screens/habit_goals_screen.dart';
@@ -172,6 +173,8 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 const HasanatNoteSwitchTile(),
+                const _SectionHeader('Appearance'),
+                const _ThemeTile(),
                 const _SectionHeader('App'),
                 const UpdateTile(),
                 const _SectionHeader('About'),
@@ -361,6 +364,60 @@ class _SectionHeader extends StatelessWidget {
           fontWeight: FontWeight.w700,
           color: Colors.grey.shade800,
         ),
+      ),
+    );
+  }
+}
+
+/// Settings › Appearance › Theme: System, Light or Dark, from a sheet.
+class _ThemeTile extends ConsumerWidget {
+  const _ThemeTile();
+
+  static const _labels = {
+    ThemeMode.system: 'System',
+    ThemeMode.light: 'Light',
+    ThemeMode.dark: 'Dark',
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
+    return SettingsTile(
+      icon: Icons.dark_mode_rounded,
+      title: 'Theme',
+      value: _labels[mode],
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        showDragHandle: true,
+        builder: (sheetContext) {
+          final primary = Theme.of(sheetContext).colorScheme.primary;
+          return SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Text(
+                    'Theme',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                for (final entry in _labels.entries)
+                  ListTile(
+                    title: Text(entry.value),
+                    trailing: entry.key == mode
+                        ? Icon(Icons.check_rounded, color: primary)
+                        : null,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      ref.read(themeModeProvider.notifier).set(entry.key);
+                    },
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

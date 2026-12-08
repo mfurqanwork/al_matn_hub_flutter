@@ -33,4 +33,5 @@ abstract final class AppConstants {
   static const String prefMasjidSettings = 'masjid_settings';
   static const String prefShowHasanatNote = 'hasanat_show_while_reading';
   static const String prefHabitGoals = 'habit_goals';
+  static const String prefThemeMode = 'theme_mode';
 }
