@@ -191,6 +191,39 @@ void main() {
     expect(find.text('Next'), findsNothing);
   });
 
+  testWidgets('the cards follow the clock to a new prayer and a new day', (
+    tester,
+  ) async {
+    usePhone(tester);
+    final c = ProviderContainer(
+      overrides: [
+        nowProvider.overrideWith((ref) => ref.watch(_clock)),
+        prayerSettingsProvider.overrideWith(() => FixedSettings(lahore)),
+      ],
+    );
+    addTearDown(c.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: MaterialApp(home: home(const PrayerCarousel())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Next').hitTestable(), findsOneWidget);
+
+    // 17:30 in Lahore: Maghrib is in progress.
+    c.read(_clock.notifier).state = DateTime.utc(2026, 12, 6, 12, 30);
+    await tester.pumpAndSettle();
+    expect(find.text('Now').hitTestable(), findsOneWidget);
+    expect(find.text('Maghrib').hitTestable(), findsOneWidget);
+
+    // Past the next Fajr: the new prayer day opens at its Fajr.
+    c.read(_clock.notifier).state = DateTime.utc(2026, 12, 7, 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Now').hitTestable(), findsOneWidget);
+    expect(find.text('Fajr').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('without a location invites the user to set one', (tester) async {
     usePhone(tester);
     await tester.pumpWidget(

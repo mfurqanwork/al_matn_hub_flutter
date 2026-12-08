@@ -24,10 +24,11 @@ class PrayerCarousel extends ConsumerStatefulWidget {
 
 class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
   // Kept across rebuilds: the clock rebuilds this every second, and a new
-  // controller would throw the user back. Made with the first times, so it
-  // opens at the one in progress; the list keeps that position as time
-  // moves on.
+  // controller would throw the user back. Opens at the time in progress, and
+  // moves there again only when that changes: a new prayer begins, or Fajr
+  // starts a new prayer day.
   PageController? _controller;
+  (DateTime, int)? _following;
 
   @override
   void dispose() {
@@ -87,10 +88,23 @@ class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
               : _LaterCard(upcoming, label: label, masjid: mosque);
         }(),
     ];
+    final start = current < 0 ? 0 : current;
+    final following = (times.first.day.date, start);
     final controller = _controller ??= PageController(
       viewportFraction: 0.47,
-      initialPage: current < 0 ? 0 : current,
+      initialPage: start,
     );
+    if (_following != null && _following != following) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !controller.hasClients) return;
+        controller.animateToPage(
+          start,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      });
+    }
+    _following = following;
 
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
     return SizedBox(
