@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:al_matn_hub_flutter/features/duas/domain/dua_providers.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/data/deed_store.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/data/hasanat_providers.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/domain/day_totals.dart';
@@ -13,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
+
+import '../duas/dua_fixture.dart';
 
 Map<String, dynamic> rulesJson() =>
     jsonDecode(File('assets/hasanat/rules.json').readAsStringSync())
@@ -209,6 +212,36 @@ void main() {
       expect(week.first.totals.hasanat, 0);
     },
   );
+
+  test("former id re-prices with parts' quran letters", () async {
+    final store = MemoryDeedStore();
+    // A deed recorded before #79 was split, priced under an older rule set.
+    await store.add(
+      Deed(
+        t: day,
+        day: '2026-12-08',
+        kind: DeedKind.dua,
+        ref: 'd79',
+        rule: 'general.deed',
+        units: 40,
+        reps: 2,
+        h: 1,
+        n: 1,
+      ),
+    );
+    await store.setRulesVersion(0);
+    final c = ProviderContainer(
+      overrides: [
+        deedStoreProvider.overrideWithValue(store),
+        duaBookProvider.overrideWith((ref) async => smallBook()),
+        deedClockProvider.overrideWithValue(() => DateTime(2026, 12, 8, 12)),
+      ],
+    );
+    addTearDown(c.dispose);
+    final deed = (await c.read(deedsProvider.future)).single;
+    expect(deed.units, 15 * 2);
+    expect(deed.rule, isNot('general.deed'));
+  });
 
   group('today after midnight', () {
     late DateTime now;

@@ -126,9 +126,15 @@ class DuaFavouritesNotifier extends AsyncNotifier<Set<String>> {
     return migrated;
   }
 
-  /// Duas split into separate counters (v1.5.0); a favourite moves to the
-  /// first part.
-  static const _splitInto = {'69': '69a', '106': '106a'};
+  /// Duas split into separate counters (v1.5.0, v1.6.0); a favourite moves
+  /// to the first part.
+  static const _splitInto = {
+    '66': '66a',
+    '67': '67a',
+    '69': '69a',
+    '106': '106a',
+    '243': '243a',
+  };
 
   Future<void> toggle(String id) async {
     final current = state.value ?? const <String>{};

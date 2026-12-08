@@ -65,8 +65,7 @@ class DeedsNotifier extends AsyncNotifier<List<Deed>> {
           recalculate(
             deeds,
             rules,
-            duaQuranLetters: (r) =>
-                book.duas[r.substring(1)]?.quranLetters ?? 0,
+            duaQuranLetters: (r) => book.quranLettersFor(r.substring(1)),
           ),
         );
       }

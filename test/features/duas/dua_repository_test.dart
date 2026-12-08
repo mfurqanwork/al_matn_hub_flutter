@@ -7,6 +7,8 @@ import 'package:al_matn_hub_flutter/features/hasanat/domain/letter_count.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'dua_fixture.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -82,5 +84,29 @@ void main() {
     final c = ProviderContainer();
     addTearDown(c.dispose);
     expect(await c.read(duaFavouritesProvider.future), {'69a', '106a', '77'});
+  });
+
+  test('favourite 66 moves to 66a', () async {
+    SharedPreferences.setMockInitialValues({
+      'dua_favourites': ['66', '67', '243'],
+    });
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    expect(await c.read(duaFavouritesProvider.future), {'66a', '67a', '243a'});
+  });
+
+  test('quranLettersFor sums a former id over its parts', () {
+    final book = smallBook();
+    expect(book.formerIds['79'], ['79a', '79b']);
+    expect(book.quranLettersFor('79'), 15);
+    expect(book.quranLettersFor('79a'), 10);
+    expect(book.quranLettersFor('nope'), 0);
+  });
+
+  test('notes and action entries load', () {
+    final book = smallBook();
+    expect(book.duas['79b']!.note, 'After the salam, say:');
+    expect(book.duas['300']!.isAction, isTrue);
+    expect(book.duas['79b']!.isAction, isFalse);
   });
 }

@@ -1,7 +1,10 @@
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_models.dart';
 
 /// A small book in the asset's shape.
-DuaBook smallBook() => DuaBook.fromJson({
+DuaBook smallBook() => DuaBook.fromJson(smallBookJson());
+
+/// [smallBook] as JSON, for tests that change a list.
+Map<String, dynamic> smallBookJson() => {
   'source': 'test',
   'categories': [
     {
@@ -45,6 +48,11 @@ DuaBook smallBook() => DuaBook.fromJson({
       'id': 96,
       'title': 'Invocation for traveling',
       'duaIds': ['200'],
+    },
+    {
+      'id': 25,
+      'title': 'After prayer',
+      'duaIds': ['79a', '79b', '300'],
     },
   ],
   'duas': [
@@ -90,9 +98,38 @@ DuaBook smallBook() => DuaBook.fromJson({
       'repeat': 1,
       'reference': null,
     },
+    {
+      'id': '79a',
+      'chapterId': 25,
+      'arabic': 'أَسْتَغْفِرُ اللَّهَ',
+      'english': 'I ask Allah for forgiveness.',
+      'repeat': 3,
+      'quranLetters': 10,
+    },
+    {
+      'id': '79b',
+      'chapterId': 25,
+      'arabic': 'اللَّهُمَّ أَنْتَ السَّلاَمُ',
+      'english': 'O Allah, You are As-Salam.',
+      'repeat': 1,
+      'note': 'After the salam, say:',
+      'quranLetters': 5,
+    },
+    {
+      'id': '300',
+      'chapterId': 25,
+      'arabic': 'يَقُومُ يُصَلِّي',
+      'english': 'Get up and pray, if you wish.',
+      'repeat': 1,
+      'kind': 'action',
+      'note': 'Get up and pray, if you wish.',
+    },
   ],
   'adhkar': {
     'morning': ['77', '78'],
     'evening': ['77', '78e', '97'],
   },
-});
+  'formerIds': {
+    '79': ['79a', '79b'],
+  },
+};

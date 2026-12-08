@@ -53,6 +53,7 @@ void main() {
     WidgetTester tester,
     DuaListSource source, {
     String? initialDuaId,
+    DuaBook? book,
   }) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
@@ -60,7 +61,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          duaBookProvider.overrideWith((ref) async => smallBook()),
+          duaBookProvider.overrideWith((ref) async => book ?? smallBook()),
           nowProvider.overrideWithValue(_now),
           alertDaysProvider.overrideWithValue(null),
           deedClockProvider.overrideWithValue(() => clock),
@@ -248,6 +249,56 @@ void main() {
   testWidgets('favourites with none shows the empty text', (tester) async {
     await pumpReader(tester, const FavouritesSource());
     expect(find.text('No favourites yet. Tap ★ on any dua.'), findsOneWidget);
+  });
+
+  testWidgets('note shows above the arabic', (tester) async {
+    await pumpReader(tester, const ChapterSource(25), initialDuaId: '79b');
+    final note = find.text('After the salam, say:');
+    expect(note.hitTestable(), findsOneWidget);
+    expect(
+      tester.getTopLeft(note).dy,
+      lessThan(tester.getTopLeft(find.text('اللَّهُمَّ أَنْتَ السَّلاَمُ')).dy),
+    );
+  });
+
+  group('action duas', () {
+    testWidgets('action dua has no counter and records no deed', (
+      tester,
+    ) async {
+      await pumpReader(tester, const ChapterSource(25), initialDuaId: '300');
+      expect(showing(tester, 'Get up and pray, if you wish.'), isTrue);
+      expect(find.byKey(_counter), findsNothing);
+      wait(60);
+      await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(store.all(), isEmpty);
+    });
+
+    testWidgets('an action dua in adhkar counts as read and the set finishes', (
+      tester,
+    ) async {
+      final json = smallBookJson();
+      (json['adhkar'] as Map)['morning'] = ['77', '300'];
+      final c = await pumpReader(
+        tester,
+        const AdhkarSource(AdhkarKind.morning),
+        book: DuaBook.fromJson(json),
+      );
+      for (var i = 0; i < 3; i++) {
+        await tapCounter(tester);
+        await tester.pumpAndSettle();
+      }
+      expect(find.byKey(_counter), findsNothing);
+      wait(60);
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Adhkar complete. May Allah accept it.'),
+        findsOneWidget,
+      );
+      expect(readIds(c), containsAll(['77', '300']));
+      expect(deedRefs(), ['d77', 'morning']);
+    });
   });
 
   group('hasanat', () {

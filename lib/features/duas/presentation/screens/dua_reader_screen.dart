@@ -68,6 +68,11 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
       return;
     }
     final dua = duas[index];
+    if (dua.isAction) {
+      // Nothing to say, so nothing to time or record.
+      _gate = null;
+      return;
+    }
     final read = duaReadMinimum(dua.letters);
     // A dua said once waits on the dwell timer, which leaves out time away.
     _gate = dua.repeat == 1
@@ -86,7 +91,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     final duas = _duas;
     if (index == null || duas == null || index >= duas.length) return;
     final dua = duas[index];
-    if (met && dua.repeat == 1 && !_visitRecorded) {
+    if (met && !dua.isAction && dua.repeat == 1 && !_visitRecorded) {
       _visitRecorded = true;
       if (closing) {
         _recorder.recordDua(dua);
@@ -108,7 +113,8 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     final p = ref.read(adhkarProgressProvider(kind)).value;
     final duas = _duas;
     if (p == null || p.setRecorded || duas == null) return;
-    if (duas.every((d) => p.earnedIds.contains(d.id))) {
+    // Actions have nothing to earn; passing them is enough.
+    if (duas.every((d) => d.isAction || p.earnedIds.contains(d.id))) {
       await notifier.markSetRecorded();
       await _recorder.recordAdhkarSet(kind);
     }
@@ -361,7 +367,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
                         )
                       : const _CompletePage(),
                 ),
-                if (current != null)
+                if (current != null && !current.isAction)
                   Positioned(
                     left: 0,
                     right: 0,

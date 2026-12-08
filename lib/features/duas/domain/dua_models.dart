@@ -22,6 +22,8 @@ class Dua {
     required this.repeat,
     this.reference,
     this.eveningNote,
+    this.note,
+    this.isAction = false,
     int? letters,
     this.quranLetters = 0,
   }) : _letters = letters;
@@ -34,6 +36,8 @@ class Dua {
     repeat: (j['repeat'] as int?) ?? 1,
     reference: j['reference'] as String?,
     eveningNote: j['eveningNote'] as String?,
+    note: j['note'] as String?,
+    isAction: j['kind'] == 'action',
     letters: j['letters'] as int?,
     quranLetters: (j['quranLetters'] as int?) ?? 0,
   );
@@ -50,6 +54,14 @@ class Dua {
 
   /// The book's note on the evening wording, shown in Evening Adhkar.
   final String? eveningNote;
+
+  /// When or how to say it, in English: the book's instruction, moved out
+  /// of the Arabic. Shown above the Arabic.
+  final String? note;
+
+  /// Something to do, not words to say: no counter, and no hasanat. In a
+  /// set it counts as read once passed.
+  final bool isAction;
 
   /// Arabic letters said in one repetition: the words recited, without the
   /// book's instructions. Falls back to every letter of [arabic].
@@ -159,6 +171,7 @@ class DuaBook {
     required this.chapters,
     required this.duas,
     required this.adhkar,
+    this.formerIds = const {},
   });
 
   factory DuaBook.fromJson(Map<String, dynamic> j) {
@@ -183,6 +196,11 @@ class DuaBook {
         for (final kind in AdhkarKind.values)
           kind: (adhkar[kind.name] as List).cast<String>(),
       },
+      formerIds: {
+        for (final MapEntry(:key, :value)
+            in ((j['formerIds'] as Map?) ?? const {}).entries)
+          key as String: (value as List).cast<String>(),
+      },
     );
   }
 
@@ -192,6 +210,18 @@ class DuaBook {
   final Map<int, DuaChapter> chapters;
   final Map<String, Dua> duas;
   final Map<AdhkarKind, List<String>> adhkar;
+
+  /// Ids that were split into parts ("66" → "66a", "66b"). Deeds recorded
+  /// before a split keep the old id.
+  final Map<String, List<String>> formerIds;
+
+  /// Quran letters of dua [id]; for an id that was split, its parts' sum.
+  int quranLettersFor(String id) =>
+      duas[id]?.quranLetters ??
+      (formerIds[id] ?? const <String>[]).fold(
+        0,
+        (sum, part) => sum + (duas[part]?.quranLetters ?? 0),
+      );
 
   /// The duas a reader shows for [source], in book order. Favourites are
   /// listed in book order too, skipping ids no longer in the book.
