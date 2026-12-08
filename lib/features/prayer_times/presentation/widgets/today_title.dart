@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/hijri_date.dart';
 import '../../domain/prayer_providers.dart';
 import '../../domain/prayer_settings.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// Home's title: the logo, the city (or the app's name until one is set) and
 /// today's Hijri date there, with the user's adjustment.
@@ -33,17 +34,17 @@ class TodayTitle extends ConsumerWidget {
                 city ?? 'Al-Matn Hub',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  color: context.palette.ink,
                 ),
               ),
               Text(
                 hijri,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 13, color: context.palette.mutedInk),
               ),
             ],
           ),

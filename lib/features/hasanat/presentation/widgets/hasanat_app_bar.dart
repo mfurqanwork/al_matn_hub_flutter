@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// The app bar of the Hasanat pages, as Settings writes its own: logo and
 /// Amiri title on the left, a close button on the right.
@@ -27,12 +28,12 @@ AppBar hasanatAppBar(BuildContext context, String title) => AppBar(
   actions: [
     IconButton(
       tooltip: 'Close',
-      icon: const Icon(Icons.close, color: Colors.black, size: 24),
+      icon: Icon(Icons.close, color: context.palette.ink, size: 24),
       onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
     ),
     const SizedBox(width: 8),
   ],
-  backgroundColor: Colors.white,
-  foregroundColor: const Color(0xFF1A1A1A),
+  backgroundColor: context.palette.card,
+  foregroundColor: context.palette.ink,
   elevation: 0,
 );

@@ -15,6 +15,7 @@ import '../../../prayer_times/domain/prayer_providers.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
 import '../../../updates/presentation/update_tile.dart';
 import '../widgets/notification_settings_section.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -46,13 +47,13 @@ class SettingsScreen extends ConsumerWidget {
         titleSpacing: 20,
         actions: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => context.pop(),
           ),
           const SizedBox(width: 8),
         ],
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: settings == null
@@ -325,10 +326,10 @@ Future<void> _pickOption<T>(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  color: context.palette.ink,
                 ),
               ),
             ),
@@ -362,7 +363,7 @@ class _SectionHeader extends StatelessWidget {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: Colors.grey.shade800,
+          color: context.palette.ink.withValues(alpha: 0.8),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/dua_models.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// One dua: its note, Arabic, transliteration when asked for, the book's
 /// evening note when asked for, English, and its reference. Scrolls on its own and leaves room for the
@@ -72,7 +73,7 @@ class DuaPage extends StatelessWidget {
                 fontSize: 17 * fontScale,
                 height: 1.6,
                 fontStyle: FontStyle.italic,
-                color: Colors.grey.shade700,
+                color: context.palette.mutedInk,
               ),
             ),
           ],

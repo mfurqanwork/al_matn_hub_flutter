@@ -13,6 +13,7 @@ import '../../../hasanat/presentation/widgets/hasanat_home_card.dart';
 import '../../../prayer_times/presentation/widgets/prayer_carousel.dart';
 import '../../../prayer_times/presentation/widgets/today_title.dart';
 import '../../../updates/presentation/update_banner.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -147,7 +148,7 @@ class HomeScreen extends ConsumerWidget {
               'Quick Actions',
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: const Color(0xFF1A1A1A),
+                color: context.palette.ink,
               ),
             ),
             const SizedBox(height: 12),
@@ -238,7 +239,7 @@ class _ActionCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Ink(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.palette.card,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
@@ -266,10 +267,10 @@ class _ActionCard extends StatelessWidget {
                 title,
                 textAlign: TextAlign.center,
                 maxLines: 2,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 12,
-                  color: Color(0xFF1A1A1A),
+                  color: context.palette.ink,
                 ),
               ),
             ],

@@ -9,6 +9,7 @@ import '../../domain/prayer_settings.dart';
 import '../widgets/page_dots.dart';
 import '../widgets/prayer_app_bar_title.dart';
 import '../widgets/prayer_day_view.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class PrayerTimesScreen extends ConsumerWidget {
   const PrayerTimesScreen({super.key});
@@ -30,13 +31,13 @@ class PrayerTimesScreen extends ConsumerWidget {
         titleSpacing: 20,
         actions: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => context.pop(),
           ),
           const SizedBox(width: 8),
         ],
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: settingsAsync.hasError
@@ -87,7 +88,10 @@ class PrayerTimesScreen extends ConsumerWidget {
                   child: Text(
                     '${settings.method.label} method · '
                     '${settings.asr.label} Asr',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: context.palette.mutedInk,
+                    ),
                   ),
                 ),
               ],
@@ -182,7 +186,7 @@ class _LocationHeader extends StatelessWidget {
                     label,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1A1A1A),
+                      color: context.palette.ink,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -198,7 +202,7 @@ class _LocationHeader extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 note!,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 12, color: context.palette.mutedInk),
               ),
             ],
           ],
@@ -222,7 +226,7 @@ class _NoLocation extends StatelessWidget {
             Text(
               'Set your location for prayer times',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+              style: TextStyle(fontSize: 16, color: context.palette.mutedInk),
             ),
             const SizedBox(height: 16),
             FilledButton(

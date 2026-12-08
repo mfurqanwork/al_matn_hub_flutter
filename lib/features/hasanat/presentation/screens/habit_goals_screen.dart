@@ -6,6 +6,7 @@ import '../../../../core/widgets/settings_tile.dart';
 import '../../data/habit_providers.dart';
 import '../../domain/habit_goals.dart';
 import '../../domain/hasanat_format.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// Settings › Daily goal: the minimum that keeps the streak, and the ring.
 class HabitGoalsScreen extends ConsumerWidget {
@@ -32,15 +33,15 @@ class HabitGoalsScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Close',
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => context.canPop()
                 ? context.pop()
                 : Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: 8),
         ],
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: goals == null
@@ -70,7 +71,7 @@ class _Body extends StatelessWidget {
       goals.hadith > 0,
     ].where((on) => on).length;
     final last = itemsOn <= 1;
-    final hint = TextStyle(fontSize: 13, color: Colors.grey.shade600);
+    final hint = TextStyle(fontSize: 13, color: context.palette.mutedInk);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -158,14 +159,14 @@ class _Body extends StatelessWidget {
         child: ListView(
           shrinkWrap: true,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
                 'Ring goal',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  color: context.palette.ink,
                 ),
               ),
             ),
@@ -272,7 +273,7 @@ class _SectionHeader extends StatelessWidget {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: Colors.grey.shade800,
+          color: context.palette.ink.withValues(alpha: 0.8),
         ),
       ),
     );

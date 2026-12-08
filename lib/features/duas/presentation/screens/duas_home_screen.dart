@@ -6,6 +6,7 @@ import '../../domain/dua_models.dart';
 import '../../domain/dua_providers.dart';
 import '../../domain/duas_prefs_notifier.dart';
 import '../widgets/dua_category_card.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// Where tapping a category card goes: the adhkar reader, the only chapter,
 /// or the category's chapter list.
@@ -51,8 +52,8 @@ class DuasHomeScreen extends ConsumerWidget {
         centerTitle: false,
         automaticallyImplyLeading: false,
         titleSpacing: 20,
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
         actions: [
           IconButton(

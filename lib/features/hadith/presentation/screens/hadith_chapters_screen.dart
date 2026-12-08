@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:al_matn_hub_flutter/core/utils/hadith_helpers.dart';
 import '../../domain/providers/hadith_providers.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class HadithChaptersScreen extends ConsumerWidget {
   final String bookKey;
@@ -24,7 +25,7 @@ class HadithChaptersScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: context.palette.paper,
       appBar: AppBar(
         title: Row(
           mainAxisSize: MainAxisSize.min,
@@ -45,13 +46,13 @@ class HadithChaptersScreen extends ConsumerWidget {
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => context.pop(),
           ),
           const SizedBox(width: 8),
         ],
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: chaptersAsync.when(
@@ -67,11 +68,11 @@ class HadithChaptersScreen extends ConsumerWidget {
               final chapter = chapters[index];
               return Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.palette.card,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
+                      color: context.palette.ink.withOpacity(0.03),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -90,8 +91,8 @@ class HadithChaptersScreen extends ConsumerWidget {
                     ),
                     child: Text(
                       '${chapter['number']}',
-                      style: const TextStyle(
-                        color: Color(0xFF007A33),
+                      style: TextStyle(
+                        color: context.palette.emerald,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -110,8 +111,8 @@ class HadithChaptersScreen extends ConsumerWidget {
             },
           );
         },
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: Color(0xFF007A33)),
+        loading: () => Center(
+          child: CircularProgressIndicator(color: context.palette.emerald),
         ),
         error: (e, s) => Center(child: Text('Error: $e')),
       ),

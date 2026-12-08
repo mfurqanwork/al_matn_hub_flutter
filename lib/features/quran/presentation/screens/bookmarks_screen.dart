@@ -5,6 +5,7 @@ import 'package:al_matn_hub_flutter/features/quran/presentation/providers/quran_
 import 'package:al_matn_hub_flutter/core/utils/quran_helpers.dart';
 import 'package:al_matn_hub_flutter/features/hadith/data/models/hadith_model.dart';
 import 'package:al_matn_hub_flutter/features/hadith/domain/providers/hadith_providers.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class BookmarksScreen extends ConsumerWidget {
   const BookmarksScreen({super.key});
@@ -39,15 +40,15 @@ class BookmarksScreen extends ConsumerWidget {
           actions: [
             IconButton(
               tooltip: 'Close',
-              icon: const Icon(Icons.close, color: Colors.black, size: 24),
+              icon: Icon(Icons.close, color: context.palette.ink, size: 24),
               onPressed: () =>
                   context.canPop() ? context.pop() : context.go('/home'),
             ),
             const SizedBox(width: 8),
           ],
-          bottom: const TabBar(
-            indicatorColor: Color(0xFF007A33),
-            labelColor: Color(0xFF007A33),
+          bottom: TabBar(
+            indicatorColor: context.palette.emerald,
+            labelColor: context.palette.emerald,
             unselectedLabelColor: Colors.grey,
             tabs: [
               Tab(text: 'Quran'),
@@ -96,7 +97,7 @@ class BookmarksScreen extends ConsumerWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           child: ListTile(
-            leading: _buildIndexCircle(index + 1),
+            leading: _buildIndexCircle(context, index + 1),
             title: Text(
               label,
               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -143,7 +144,7 @@ class BookmarksScreen extends ConsumerWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           child: ListTile(
-            leading: _buildIndexCircle(index + 1),
+            leading: _buildIndexCircle(context, index + 1),
             title: Text(
               bookName,
               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -166,13 +167,13 @@ class BookmarksScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildIndexCircle(int index) {
+  Widget _buildIndexCircle(BuildContext context, int index) {
     return CircleAvatar(
       backgroundColor: const Color(0xFF007A33).withValues(alpha: 0.1),
       child: Text(
         '$index',
-        style: const TextStyle(
-          color: Color(0xFF007A33),
+        style: TextStyle(
+          color: context.palette.emerald,
           fontWeight: FontWeight.bold,
         ),
       ),

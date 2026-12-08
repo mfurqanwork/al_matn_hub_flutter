@@ -15,6 +15,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.gold,
     required this.mushafPage,
     required this.mushafInk,
+    required this.fill,
+    required this.paper,
   });
 
   /// Behind every page.
@@ -38,6 +40,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color mushafPage;
   final Color mushafInk;
 
+  /// Text fields and chips on a card.
+  final Color fill;
+
+  /// The plain page behind lists of cards.
+  final Color paper;
+
   static const light = AppPalette(
     background: Color(0xFFF6F5EF),
     card: Colors.white,
@@ -48,6 +56,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     gold: Color(0xFFD4AF37),
     mushafPage: Colors.white,
     mushafInk: Color(0xFF1A1A1A),
+    fill: Color(0xFFF5F5F5), // grey.shade100
+    paper: Color(0xFFFAFAFA), // grey.shade50
   );
 
   static const dark = AppPalette(
@@ -60,6 +70,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     gold: Color(0xFFD4AF37),
     mushafPage: Color(0xFF15130F),
     mushafInk: Color(0xFFEDE6D3),
+    fill: Color(0xFF232C28),
+    paper: Color(0xFF101614),
   );
 
   @override
@@ -73,6 +85,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? gold,
     Color? mushafPage,
     Color? mushafInk,
+    Color? fill,
+    Color? paper,
   }) => AppPalette(
     background: background ?? this.background,
     card: card ?? this.card,
@@ -83,6 +97,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     gold: gold ?? this.gold,
     mushafPage: mushafPage ?? this.mushafPage,
     mushafInk: mushafInk ?? this.mushafInk,
+    fill: fill ?? this.fill,
+    paper: paper ?? this.paper,
   );
 
   @override
@@ -99,6 +115,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       gold: mix(gold, other.gold),
       mushafPage: mix(mushafPage, other.mushafPage),
       mushafInk: mix(mushafInk, other.mushafInk),
+      fill: mix(fill, other.fill),
+      paper: mix(paper, other.paper),
     );
   }
 
@@ -113,7 +131,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
       other.emerald == emerald &&
       other.gold == gold &&
       other.mushafPage == mushafPage &&
-      other.mushafInk == mushafInk;
+      other.mushafInk == mushafInk &&
+      other.fill == fill &&
+      other.paper == paper;
 
   @override
   int get hashCode => Object.hash(
@@ -126,6 +146,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     gold,
     mushafPage,
     mushafInk,
+    fill,
+    paper,
   );
 }
 

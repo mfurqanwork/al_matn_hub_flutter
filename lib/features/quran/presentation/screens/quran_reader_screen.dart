@@ -10,10 +10,9 @@ import '../../../hasanat/data/hasanat_providers.dart';
 import '../../../hasanat/domain/reading_gate.dart';
 import '../../../hasanat/presentation/dwell_tracker.dart';
 import '../providers/quran_reader_notifier.dart';
+import '../../../../core/theme/app_palette.dart';
 
 // ── Medinah Mushaf Color Palette ─────────────────────────────────────────────
-const _kMushafText = Color(0xFF1A1A1A); // near-black for text
-const _kMushafGreen = Color(0xFF007A33); // Islamic green
 
 class QuranReaderScreen extends ConsumerStatefulWidget {
   const QuranReaderScreen({super.key, required this.initialPage});
@@ -82,9 +81,11 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     final readerAsync = ref.watch(quranReaderNotifierProvider);
 
     return readerAsync.when(
-      loading: () => const Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(child: CircularProgressIndicator(color: _kMushafGreen)),
+      loading: () => Scaffold(
+        backgroundColor: context.palette.mushafPage,
+        body: Center(
+          child: CircularProgressIndicator(color: context.palette.emerald),
+        ),
       ),
       error: (e, _) => Scaffold(body: Center(child: Text('Error: $e'))),
       data: (reader) => _buildReader(context, reader),
@@ -113,10 +114,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     final isBookmarked = reader.isBookmarked(page);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.palette.mushafPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.mushafPage,
+        foregroundColor: context.palette.ink,
         elevation: 0,
         centerTitle: true,
         automaticallyImplyLeading: false,
@@ -129,11 +130,11 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             children: [
               Text(
                 'سُورَةُ $surahNameAr',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Amiri',
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: _kMushafText,
+                  color: context.palette.mushafInk,
                 ),
               ),
               Text(
@@ -141,7 +142,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                 style: TextStyle(
                   fontFamily: 'Amiri',
                   fontSize: 12,
-                  color: Colors.grey.shade600,
+                  color: context.palette.mutedInk,
                 ),
               ),
             ],
@@ -149,10 +150,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
         ),
         title: Text(
           toArabicNumber(page),
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Amiri',
             fontSize: 22,
-            color: _kMushafText,
+            color: context.palette.mushafInk,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -160,14 +161,16 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
           IconButton(
             icon: Icon(
               isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-              color: isBookmarked ? _kMushafGreen : Colors.black,
+              color: isBookmarked
+                  ? context.palette.emerald
+                  : context.palette.ink,
             ),
             onPressed: () => ref
                 .read(quranReaderNotifierProvider.notifier)
                 .toggleBookmark(page),
           ),
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => context.go('/quran'),
           ),
           const SizedBox(width: 8),
@@ -183,6 +186,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                 pageController: _externalController,
                 highlights: const [],
                 isDarkMode: Theme.of(context).brightness == Brightness.dark,
+                pageBackgroundColor: context.palette.mushafPage,
+                // Honoured where the package does not force black or white.
+                ayahStyle: TextStyle(color: context.palette.mushafInk),
                 isTajweed: false,
                 topBar: _MushafPageHeader(),
                 bottomBar: _MushafFooter(),

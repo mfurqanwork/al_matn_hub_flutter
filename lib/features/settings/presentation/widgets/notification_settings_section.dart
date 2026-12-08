@@ -10,6 +10,7 @@ import '../../../notifications/domain/notification_types.dart';
 import '../../../prayer_times/domain/masjid_settings.dart';
 import '../../../prayer_times/domain/prayer_schedule.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// The rows of Settings › Notifications: the main switch, exact timing, and
 /// one switch per [notificationTypes] entry under its group's sub-heading.
@@ -157,14 +158,14 @@ class NotificationSettingsSection extends ConsumerWidget {
           child: ListView(
             shrinkWrap: true,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
                   'Minutes before masjid',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1A1A),
+                    color: context.palette.ink,
                   ),
                 ),
               ),
@@ -279,7 +280,7 @@ class _SubHeader extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: Colors.grey.shade600,
+          color: context.palette.mutedInk,
         ),
       ),
     );

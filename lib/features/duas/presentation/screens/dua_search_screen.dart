@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/settings_tile.dart';
 import '../../domain/dua_providers.dart';
 import '../../domain/dua_search.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// Finds duas by English, Arabic (diacritics ignored) or chapter title.
 class DuaSearchScreen extends ConsumerStatefulWidget {
@@ -30,7 +31,7 @@ class _DuaSearchScreenState extends ConsumerState<DuaSearchScreen> {
     final book = ref.watch(duaBookProvider);
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: context.palette.paper,
       appBar: AppBar(
         title: Row(
           mainAxisSize: MainAxisSize.min,
@@ -55,13 +56,13 @@ class _DuaSearchScreenState extends ConsumerState<DuaSearchScreen> {
         actions: [
           IconButton(
             tooltip: 'Close',
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: 8),
         ],
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: Column(
@@ -86,7 +87,7 @@ class _DuaSearchScreenState extends ConsumerState<DuaSearchScreen> {
                   borderSide: BorderSide.none,
                 ),
                 filled: true,
-                fillColor: Colors.grey.shade100,
+                fillColor: context.palette.fill,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 16,
@@ -104,7 +105,7 @@ class _DuaSearchScreenState extends ConsumerState<DuaSearchScreen> {
                   return Center(
                     child: Text(
                       'No duas found',
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: context.palette.mutedInk),
                     ),
                   );
                 }

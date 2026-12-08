@@ -8,6 +8,7 @@ import '../../../../core/utils/quran_helpers.dart';
 import '../widgets/surah_list_tile.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
 import '../../../../core/widgets/settings_tile.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class QuranMenuScreen extends ConsumerWidget {
   const QuranMenuScreen({super.key});
@@ -57,7 +58,7 @@ class QuranMenuScreen extends ConsumerWidget {
                 title: 'Auto Track Last Read',
                 trailing: Switch.adaptive(
                   value: readerState.value?.autoTracingEnabled ?? true,
-                  activeColor: const Color(0xFF007A33),
+                  activeColor: context.palette.emerald,
                   onChanged: (val) => ref
                       .read(quranReaderNotifierProvider.notifier)
                       .toggleAutoTracing(),
@@ -122,7 +123,7 @@ class _JuzGrid extends ConsumerWidget {
           final juz = juzList[index];
           return Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.palette.card,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: const Color(0xFF007A33).withValues(alpha: 0.15),
@@ -146,8 +147,8 @@ class _JuzGrid extends ConsumerWidget {
                       children: [
                         Text(
                           'Juz ${juz.number}',
-                          style: const TextStyle(
-                            color: Color(0xFF1A1A1A),
+                          style: TextStyle(
+                            color: context.palette.ink,
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                           ),
@@ -206,7 +207,7 @@ class _SurahTabBody extends ConsumerWidget {
                 borderSide: BorderSide.none,
               ),
               filled: true,
-              fillColor: Colors.grey.shade100,
+              fillColor: context.palette.fill,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 20,
                 vertical: 16,

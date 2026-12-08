@@ -4,6 +4,7 @@ import '../../domain/hijri_date.dart';
 import '../../domain/masjid_settings.dart';
 import '../../domain/masjid_time.dart';
 import '../../domain/prayer_schedule.dart';
+import '../../../../core/theme/app_palette.dart';
 
 extension PrayerSlotIcon on PrayerSlot {
   IconData get icon => switch (this) {
@@ -53,14 +54,14 @@ class PrayerDayView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF1A1A1A),
+            color: context.palette.ink,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           hijriFor(day.date, adjustment: hijriAdjustment).label,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+          style: TextStyle(fontSize: 14, color: context.palette.mutedInk),
         ),
         const SizedBox(height: 16),
         for (final slot in PrayerSlot.values) ...[
@@ -122,15 +123,15 @@ class _PrayerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     final isNext = countdown != null;
-    final textColor = isNext ? primary : const Color(0xFF1A1A1A);
+    final textColor = isNext ? primary : context.palette.ink;
     final weight = isNext ? FontWeight.bold : FontWeight.w500;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.palette.card,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isNext ? primary : Colors.grey.shade100,
+          color: isNext ? primary : context.palette.fill,
           width: isNext ? 1.5 : 1,
         ),
       ),
@@ -139,7 +140,7 @@ class _PrayerRow extends StatelessWidget {
           Icon(
             slot.icon,
             size: 20,
-            color: isNext ? primary : Colors.grey.shade700,
+            color: isNext ? primary : context.palette.mutedInk,
           ),
           const SizedBox(width: 12),
           Text(
@@ -180,7 +181,7 @@ class _PrayerRow extends StatelessWidget {
                     Icon(
                       Icons.mosque_rounded,
                       size: 13,
-                      color: Colors.grey.shade700,
+                      color: context.palette.mutedInk,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -188,7 +189,7 @@ class _PrayerRow extends StatelessWidget {
                       style: TextStyle(
                         fontFeatures: const [FontFeature.tabularFigures()],
                         fontSize: 13,
-                        color: Colors.grey.shade700,
+                        color: context.palette.mutedInk,
                       ),
                     ),
                   ],
