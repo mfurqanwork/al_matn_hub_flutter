@@ -15,10 +15,14 @@ void main() {
     }
   });
 
-  test('isOn falls back to defaultOn (true for all 7) once allowed', () {
+  test('isOn falls back to defaultOn once allowed: on, but masjid off', () {
     final prefs = NotificationPrefs.defaults.copyWith(allowed: true);
     for (final kind in NotificationKind.values) {
-      expect(prefs.isOn(kind), isTrue, reason: kind.name);
+      expect(
+        prefs.isOn(kind),
+        !kind.name.endsWith('Masjid'),
+        reason: kind.name,
+      );
     }
     final off = prefs.copyWith(enabled: {NotificationKind.asr: false});
     expect(off.isOn(NotificationKind.asr), isFalse);
@@ -48,20 +52,33 @@ void main() {
     },
   );
 
-  test('notificationTypes lists 5 prayers then 2 adhkar in order', () {
+  test('notificationTypes lists each prayer with its masjid alert, then '
+      'adhkar', () {
     expect(notificationTypes.map((t) => t.kind).toList(), [
       NotificationKind.fajr,
+      NotificationKind.fajrMasjid,
       NotificationKind.dhuhr,
+      NotificationKind.dhuhrMasjid,
       NotificationKind.asr,
+      NotificationKind.asrMasjid,
       NotificationKind.maghrib,
+      NotificationKind.maghribMasjid,
       NotificationKind.isha,
+      NotificationKind.ishaMasjid,
       NotificationKind.morningAdhkar,
       NotificationKind.eveningAdhkar,
     ]);
     expect(
-      notificationTypes.take(5).every((t) => t.group == 'Prayer alerts'),
+      notificationTypes.take(10).every((t) => t.group == 'Prayer alerts'),
       isTrue,
     );
-    expect(notificationTypes.skip(5).every((t) => t.group == 'Adhkar'), isTrue);
+    expect(
+      notificationTypes.skip(10).every((t) => t.group == 'Adhkar'),
+      isTrue,
+    );
+    final masjid = typeDefFor(NotificationKind.asrMasjid);
+    expect(masjid.title, 'Before masjid');
+    expect(masjid.defaultOn, isFalse);
+    expect(masjid.channel, NotificationChannel.prayer);
   });
 }

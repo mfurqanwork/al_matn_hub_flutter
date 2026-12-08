@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../prayer_times/domain/masjid_settings.dart';
 import '../../prayer_times/domain/prayer_settings.dart';
 import '../data/notification_gateway.dart';
 import '../domain/notification_prefs_notifier.dart';
@@ -12,7 +13,8 @@ Future<String> startRoute(NotificationGateway gateway) async =>
 
 /// Keeps scheduled alerts current: syncs on the first frame, on every resume
 /// (which slides the 7-day window forward), and whenever a notification
-/// switch or the prayer-time inputs (city, method, Asr) change.
+/// switch, the prayer-time inputs (city, method, Asr) or the masjid
+/// settings change.
 class NotificationSyncListener extends ConsumerStatefulWidget {
   const NotificationSyncListener({super.key, required this.child});
 
@@ -62,6 +64,9 @@ class _NotificationSyncListenerState
         if (prev != null && next != null && prev != next) _sync();
       },
     );
+    ref.listen(masjidSettingsProvider.select((s) => s.value), (prev, next) {
+      if (prev != null && next != null && prev != next) _sync();
+    });
     return widget.child;
   }
 }

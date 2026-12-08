@@ -1,3 +1,5 @@
+import 'package:timezone/timezone.dart' as tz;
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/masjid_settings.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/alert_planner.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_prefs.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_types.dart';
@@ -117,5 +119,117 @@ void main() {
       enabled: {for (final k in NotificationKind.values) k: false},
     );
     expect(planAlerts(prefs: prefs, days: days, now: now), isEmpty);
+  });
+
+  group('masjid', () {
+    final withMasjid = allOn.copyWith(
+      enabled: {
+        for (final k in [
+          NotificationKind.fajrMasjid,
+          NotificationKind.dhuhrMasjid,
+          NotificationKind.asrMasjid,
+          NotificationKind.maghribMasjid,
+          NotificationKind.ishaMasjid,
+        ])
+          k: true,
+      },
+    );
+    MasjidSettings masjid({String name = '', bool enabled = true}) =>
+        MasjidSettings(
+          enabled: enabled,
+          name: name,
+          rules: {
+            ...MasjidSettings.defaultRules,
+            PrayerSlot.dhuhr: const MasjidOffset(15),
+          },
+          jumuah: const MasjidFixed(13, 15),
+        );
+    List<PlannedAlert> masjidAlerts(List<PlannedAlert> all) =>
+        all.where((a) => a.body.contains(' in 10 minutes')).toList();
+
+    test('masjid alert fires minutes before masjid time', () {
+      final alerts = planAlerts(
+        prefs: withMasjid,
+        days: days,
+        now: now,
+        masjid: masjid(name: 'Masjid Al-Noor'),
+      );
+      // 2026-12-08, a Tuesday: Dhuhr's masjid time is the adhan + 15.
+      final dhuhr8 = days[1].times[PrayerSlot.dhuhr]!.toUtc();
+      final a = alerts.firstWhere(
+        (a) => a.at == dhuhr8.add(const Duration(minutes: 5)),
+      );
+      expect(a.title, 'Dhuhr');
+      expect(a.body, 'Dhuhr at Masjid Al-Noor in 10 minutes');
+      expect(a.route, '/home');
+      expect(a.channel, NotificationChannel.prayer);
+      // Only Dhuhr has a time; the adhan alerts are still there.
+      expect(
+        masjidAlerts(
+          alerts,
+        ).every((a) => a.title == 'Dhuhr' || a.title == "Jumu'ah"),
+        isTrue,
+      );
+      expect(alerts.where((a) => a.body == "It's time for Dhuhr."), isNotEmpty);
+    });
+
+    test("friday masjid alert says Jumu'ah and uses jumuah time", () {
+      final alerts = planAlerts(
+        prefs: withMasjid,
+        days: days,
+        now: now,
+        masjid: masjid(),
+      );
+      // 2026-12-11 is a Friday: Jumu'ah at 13:15, the alert at 13:05.
+      final friday = days[4];
+      expect(friday.date.weekday, DateTime.friday);
+      final a = masjidAlerts(alerts).firstWhere((a) => a.title == "Jumu'ah");
+      final local = a.at.toLocal();
+      expect(
+        a.at,
+        tz.TZDateTime(
+          friday.times[PrayerSlot.dhuhr]!.location,
+          2026,
+          12,
+          11,
+          13,
+          5,
+        ).toUtc(),
+        reason: '$local',
+      );
+      expect(a.body, "Jumu'ah at the masjid in 10 minutes");
+    });
+
+    test('masjid off hides line and alerts but keeps times', () {
+      final off = masjid(enabled: false);
+      expect(
+        masjidAlerts(
+          planAlerts(prefs: withMasjid, days: days, now: now, masjid: off),
+        ),
+        isEmpty,
+      );
+      expect(off.rules[PrayerSlot.dhuhr], const MasjidOffset(15));
+      // Switches default to off.
+      expect(
+        masjidAlerts(
+          planAlerts(prefs: allOn, days: days, now: now, masjid: masjid()),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('minutes before follows the setting', () {
+      final alerts = planAlerts(
+        prefs: withMasjid,
+        days: days,
+        now: now,
+        masjid: masjid().copyWith(minutesBefore: 30),
+      );
+      final dhuhr8 = days[1].times[PrayerSlot.dhuhr]!.toUtc();
+      final a = alerts.firstWhere(
+        (a) => a.at == dhuhr8.subtract(const Duration(minutes: 15)),
+      );
+      expect(a.body, 'Dhuhr at the masjid in 30 minutes');
+    });
   });
 }

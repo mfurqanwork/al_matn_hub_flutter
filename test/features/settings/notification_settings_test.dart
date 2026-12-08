@@ -1,3 +1,5 @@
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/masjid_settings.dart';
 import 'package:al_matn_hub_flutter/features/notifications/data/notification_gateway.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_prefs_notifier.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_sync.dart';
@@ -15,11 +17,13 @@ Future<ProviderContainer> _pump(
   WidgetTester tester,
   FakeNotificationGateway gw, {
   bool withCity = true,
+  MasjidSettings masjid = const MasjidSettings(),
 }) async {
   final c = ProviderContainer(
     overrides: [
       notificationGatewayProvider.overrideWithValue(gw),
       notificationSyncProvider.overrideWithValue(() async {}),
+      masjidSettingsProvider.overrideWith(() => _FixedMasjid(masjid)),
     ],
   );
   addTearDown(c.dispose);
@@ -39,6 +43,14 @@ Future<ProviderContainer> _pump(
   );
   await tester.pumpAndSettle();
   return c;
+}
+
+class _FixedMasjid extends MasjidSettingsNotifier {
+  _FixedMasjid(this.settings);
+  final MasjidSettings settings;
+
+  @override
+  Future<MasjidSettings> build() async => settings;
 }
 
 Switch _switchOf(WidgetTester tester, String title) => tester.widget<Switch>(
@@ -144,5 +156,30 @@ void main() {
       find.text('Set your city to get prayer and adhkar alerts'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('before masjid switch shows only for prayers with a rule', (
+    tester,
+  ) async {
+    const dhuhrOnly = MasjidSettings(
+      enabled: true,
+      rules: {
+        PrayerSlot.fajr: MasjidOff(),
+        PrayerSlot.dhuhr: MasjidOffset(15),
+        PrayerSlot.asr: MasjidOff(),
+        PrayerSlot.maghrib: MasjidOff(),
+        PrayerSlot.isha: MasjidFixed(20, 0),
+      },
+    );
+    await _pump(tester, FakeNotificationGateway(), masjid: dhuhrOnly);
+    expect(find.text('Before masjid'), findsNWidgets(2));
+    expect(find.text('Minutes before masjid'), findsOneWidget);
+    expect(find.text('10 minutes'), findsOneWidget);
+  });
+
+  testWidgets('no masjid rows while masjid times are off', (tester) async {
+    await _pump(tester, FakeNotificationGateway());
+    expect(find.text('Before masjid'), findsNothing);
+    expect(find.text('Minutes before masjid'), findsNothing);
   });
 }
