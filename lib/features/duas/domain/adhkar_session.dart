@@ -1,3 +1,7 @@
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../prayer_times/domain/masjid_settings.dart';
+import '../../prayer_times/domain/masjid_time.dart';
 import '../../prayer_times/domain/prayer_schedule.dart';
 import 'dua_models.dart';
 
@@ -5,6 +9,7 @@ import 'dua_models.dart';
 PrayerSlot _startSlot(AdhkarKind kind) => switch (kind) {
   AdhkarKind.morning => PrayerSlot.fajr,
   AdhkarKind.evening => PrayerSlot.asr,
+  _ => kind.prayer!,
 };
 
 String _date(DateTime d) =>
@@ -13,7 +18,9 @@ String _date(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}';
 
 /// Which session [now] falls in, e.g. `morning:2026-12-07`: the city date of
-/// the latest Fajr (morning) or Asr (evening) at or before [now]. Before the
+/// the latest Fajr (morning), Asr (evening) or the set's prayer (after
+/// prayer) at or before [now]. After Isha it stays that Isha's date past
+/// midnight. Before the
 /// first one in [days] it is the day before. Without [days] (no city set), the
 /// calendar date of [now].
 String sessionKey(AdhkarKind kind, DateTime now, List<PrayerDay>? days) {
@@ -43,6 +50,41 @@ AdhkarKind currentAdhkar(DateTime now, List<PrayerDay>? days) {
     if (!fajr.isAfter(now) && asr.isAfter(now)) return AdhkarKind.morning;
   }
   return AdhkarKind.evening;
+}
+
+typedef AfterPrayerWindow = ({
+  AdhkarKind kind,
+  tz.TZDateTime start,
+  tz.TZDateTime end,
+});
+
+/// The after-prayer set due at [now]: that of the latest of the five prayers
+/// at or before [now]. It opens at the prayer's masjid time when there is
+/// one, else its adhan, and runs until the next prayer's adhan (Isha's until
+/// the next Fajr). Null with no [days], before it opens, or when [days] does
+/// not reach the next prayer.
+AfterPrayerWindow? afterPrayerWindow(
+  DateTime now,
+  List<PrayerDay>? days,
+  MasjidSettings masjid,
+) {
+  if (days == null) return null;
+  final timeline = [
+    for (final day in days)
+      for (final slot in MasjidSettings.prayers)
+        if (day.times[slot] case final adhan?)
+          (day: day, slot: slot, adhan: adhan),
+  ];
+  final i = timeline.lastIndexWhere((e) => !e.adhan.isAfter(now));
+  if (i < 0 || i + 1 >= timeline.length) return null;
+  final e = timeline[i];
+  final start = masjidTime(masjid, e.day, e.slot) ?? e.adhan;
+  if (now.isBefore(start)) return null;
+  return (
+    kind: AdhkarKind.afterPrayer(e.slot),
+    start: start,
+    end: timeline[i + 1].adhan,
+  );
 }
 
 /// What has been read in one adhkar session.

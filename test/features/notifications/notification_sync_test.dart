@@ -161,15 +161,18 @@ void main() {
       expect(prefs.isOn(NotificationKind.asr), isTrue);
     });
 
-    test('alertDaysProvider gives 8 city days, null without a city', () async {
+    test('alertDaysProvider gives yesterday and 8 city days, null without '
+        'a city', () async {
       final c = ProviderContainer();
       addTearDown(c.dispose);
       await c.read(prayerSettingsProvider.future);
       expect(c.read(alertDaysProvider), isNull);
       await c.read(prayerSettingsProvider.notifier).chooseCity(bahawalpur);
       final days = c.read(alertDaysProvider)!;
-      expect(days, hasLength(8));
-      expect(days.first.date, c.read(cityDateProvider));
+      expect(days, hasLength(9));
+      final today = c.read(cityDateProvider)!;
+      expect(days[1].date, today);
+      expect(days.first.date, DateTime(today.year, today.month, today.day - 1));
     });
 
     test('notificationSyncProvider schedules from saved prefs', () async {

@@ -10,7 +10,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'prayer_schedule_test.dart' show lahore;
 import 'prayer_times_screen_test.dart'
-    show FixedSettings, app, rebuiltOnTick, usePhone;
+    show FixedSettings, app, dhuhrMasjid, rebuiltOnTick, usePhone;
 
 class _AdjustedSettings extends PrayerSettingsNotifier {
   @override
@@ -199,5 +199,35 @@ void main() {
     await tester.pumpWidget(app(const MonthlyTimetableScreen(), null, dec6));
     await tester.pumpAndSettle();
     expect(find.text('Set your location for prayer times'), findsOneWidget);
+  });
+
+  testWidgets('monthly timetable shows masjid column', (tester) async {
+    usePhone(tester);
+    await tester.pumpWidget(
+      app(const MonthlyTimetableScreen(), lahore, dec6, masjid: dhuhrMasjid),
+    );
+    await tester.pumpAndSettle();
+    // Under the adhan in Dhuhr's column: Dhuhr's masjid time, and
+    // Jumu'ah's on Fridays.
+    expect(
+      find.descendant(of: dayRow(7), matching: find.text('1:30 PM')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dayRow(11), matching: find.text('1:15 PM')),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      app(
+        const MonthlyTimetableScreen(),
+        lahore,
+        dec6,
+        masjid: dhuhrMasjid.copyWith(enabled: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('1:30 PM'), findsNothing);
   });
 }

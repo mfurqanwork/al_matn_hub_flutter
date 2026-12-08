@@ -4,6 +4,23 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-08
+
+### Added
+
+- **After-prayer adhkar:** after each prayer, Home offers that prayer's adhkar until you've read them or the next prayer begins. Fajr and Maghrib have their own extras, and on Fridays Dhuhr's set is After Jumu'ah.
+- **My masjid** (Settings › My masjid): your masjid's name and congregation times, each prayer either minutes after the adhan or a fixed time, plus Jumu'ah. The times show under the adhan on Home's cards, the Prayer Times page and the monthly timetable, and **Before masjid** alerts can remind you a few minutes ahead.
+- **Transliteration** under every dua's Arabic, which search also matches. The new **Aa** button in the reader changes the text size and turns transliteration on or off.
+- Home's quick actions now include **Bookmarks**, **Hasanat**, **Prayer times** and **Settings**.
+
+### Changed
+
+- **Home** is more compact: one wide card for the adhkar due now, a two-column grid for hasanat and continue reading, and four-across quick actions. The settings button sits in a tinted circle.
+- The bottom bar has four tabs: Home, Quran, Hadith and Duas. Bookmarks open from Home.
+- Home's prayer cards follow the prayer day, from Fajr to the next Fajr, and Friday's Dhuhr card reads Jumu'ah.
+- The note shown while reading is an emerald pill with the hasanat star and the amount in gold.
+- Duas are cleaned up: instructions such as when and how many times to say a dua moved out of the Arabic into a note above it, counts fixed, and 66, 67 and 243 split into their parts.
+
 ## [1.5.0] - 2026-12-08
 
 ### Added

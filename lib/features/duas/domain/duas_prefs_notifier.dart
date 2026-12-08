@@ -6,9 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../notifications/domain/notification_sync.dart';
+import '../../prayer_times/domain/masjid_settings.dart';
 import '../../prayer_times/domain/prayer_providers.dart';
 import 'adhkar_session.dart';
 import 'dua_models.dart';
+import 'dua_providers.dart';
 
 Future<SharedPreferences?> _prefs() async {
   try {
@@ -32,6 +34,24 @@ final adhkarSessionKeyProvider = Provider.family<String, AdhkarKind>((
 final currentAdhkarProvider = Provider<AdhkarKind>((ref) {
   final days = ref.watch(alertDaysProvider);
   return ref.watch(nowProvider.select((now) => currentAdhkar(now, days)));
+});
+
+/// The after-prayer set Home offers now: the open window's (see
+/// [afterPrayerWindow]) until every dua in it is read. Null with no city,
+/// before the window opens, while loading, or once the set is read.
+final currentAfterPrayerProvider = Provider<AdhkarKind?>((ref) {
+  final days = ref.watch(alertDaysProvider);
+  final masjid = ref.watch(masjidSettingsProvider).value;
+  if (masjid == null) return null;
+  final kind = ref.watch(
+    nowProvider.select((now) => afterPrayerWindow(now, days, masjid)?.kind),
+  );
+  if (kind == null) return null;
+  final book = ref.watch(duaBookProvider).value;
+  final progress = ref.watch(adhkarProgressProvider(kind)).value;
+  if (book == null || progress == null) return null;
+  final ids = book.adhkar[kind] ?? const <String>[];
+  return ids.every(progress.readIds.contains) ? null : kind;
 });
 
 /// Which duas of today's session are read, and the counter in progress.
@@ -126,9 +146,15 @@ class DuaFavouritesNotifier extends AsyncNotifier<Set<String>> {
     return migrated;
   }
 
-  /// Duas split into separate counters (v1.5.0); a favourite moves to the
-  /// first part.
-  static const _splitInto = {'69': '69a', '106': '106a'};
+  /// Duas split into separate counters (v1.5.0, v1.6.0); a favourite moves
+  /// to the first part.
+  static const _splitInto = {
+    '66': '66a',
+    '67': '67a',
+    '69': '69a',
+    '106': '106a',
+    '243': '243a',
+  };
 
   Future<void> toggle(String id) async {
     final current = state.value ?? const <String>{};
@@ -175,4 +201,26 @@ class DuaFontScaleNotifier extends AsyncNotifier<double> {
 final duaFontScaleProvider =
     AsyncNotifierProvider<DuaFontScaleNotifier, double>(
       DuaFontScaleNotifier.new,
+    );
+
+/// Whether the reader shows the transliteration under the Arabic. On by
+/// default.
+class ShowTransliterationNotifier extends AsyncNotifier<bool> {
+  SharedPreferences? _store;
+
+  @override
+  Future<bool> build() async {
+    _store = await _prefs();
+    return _store?.getBool(AppConstants.prefDuaShowTransliteration) ?? true;
+  }
+
+  Future<void> set(bool value) async {
+    state = AsyncData(value);
+    await _store?.setBool(AppConstants.prefDuaShowTransliteration, value);
+  }
+}
+
+final showTransliterationProvider =
+    AsyncNotifierProvider<ShowTransliterationNotifier, bool>(
+      ShowTransliterationNotifier.new,
     );

@@ -3,14 +3,38 @@
 library;
 
 import '../../hasanat/domain/letter_count.dart';
+import '../../prayer_times/domain/prayer_schedule.dart';
 
 enum AdhkarKind {
   morning('Morning Adhkar'),
-  evening('Evening Adhkar');
+  evening('Evening Adhkar'),
+  afterFajr('After Fajr Adhkar', PrayerSlot.fajr),
+  afterDhuhr('After Dhuhr Adhkar', PrayerSlot.dhuhr),
+  afterAsr('After Asr Adhkar', PrayerSlot.asr),
+  afterMaghrib('After Maghrib Adhkar', PrayerSlot.maghrib),
+  afterIsha('After Isha Adhkar', PrayerSlot.isha);
 
-  const AdhkarKind(this.title);
+  const AdhkarKind(this.title, [this.prayer]);
+
+  /// The after-prayer set for [prayer], one of the five prayers.
+  static AdhkarKind afterPrayer(PrayerSlot prayer) =>
+      values.firstWhere((k) => k.prayer == prayer);
 
   final String title;
+
+  /// The prayer an after-prayer set follows; null for morning and evening.
+  final PrayerSlot? prayer;
+
+  bool get isAfterPrayer => prayer != null;
+
+  /// How routes and deeds name it: `morning`, `after-dhuhr`.
+  String get ref => prayer == null ? name : 'after-${prayer!.name}';
+
+  /// [title], or "After Jumu'ah Adhkar" for Dhuhr's set on a Friday.
+  String titleOn(DateTime date) =>
+      this == afterDhuhr && date.weekday == DateTime.friday
+      ? "After Jumu'ah Adhkar"
+      : title;
 }
 
 class Dua {
@@ -22,6 +46,9 @@ class Dua {
     required this.repeat,
     this.reference,
     this.eveningNote,
+    this.note,
+    this.transliteration,
+    this.isAction = false,
     int? letters,
     this.quranLetters = 0,
   }) : _letters = letters;
@@ -34,6 +61,9 @@ class Dua {
     repeat: (j['repeat'] as int?) ?? 1,
     reference: j['reference'] as String?,
     eveningNote: j['eveningNote'] as String?,
+    note: j['note'] as String?,
+    transliteration: j['transliteration'] as String?,
+    isAction: j['kind'] == 'action',
     letters: j['letters'] as int?,
     quranLetters: (j['quranLetters'] as int?) ?? 0,
   );
@@ -51,6 +81,17 @@ class Dua {
   /// The book's note on the evening wording, shown in Evening Adhkar.
   final String? eveningNote;
 
+  /// When or how to say it, in English: the book's instruction, moved out
+  /// of the Arabic. Shown above the Arabic.
+  final String? note;
+
+  /// The Arabic in plain Latin letters, shown under it. Actions have none.
+  final String? transliteration;
+
+  /// Something to do, not words to say: no counter, and no hasanat. In a
+  /// set it counts as read once passed.
+  final bool isAction;
+
   /// Arabic letters said in one repetition: the words recited, without the
   /// book's instructions. Falls back to every letter of [arabic].
   int get letters => _letters ?? countArabicLetters(arabic);
@@ -60,6 +101,22 @@ class Dua {
   final int quranLetters;
 
   bool get isEveningVariant => id.endsWith('e');
+
+  /// This dua said [times] times, as one after-prayer set asks.
+  Dua withRepeat(int times) => Dua(
+    id: id,
+    chapterId: chapterId,
+    arabic: arabic,
+    english: english,
+    repeat: times,
+    reference: reference,
+    eveningNote: eveningNote,
+    note: note,
+    transliteration: transliteration,
+    isAction: isAction,
+    letters: _letters,
+    quranLetters: quranLetters,
+  );
 }
 
 class DuaChapter {
@@ -159,10 +216,18 @@ class DuaBook {
     required this.chapters,
     required this.duas,
     required this.adhkar,
+    this.repeats = const {},
+    this.formerIds = const {},
   });
 
   factory DuaBook.fromJson(Map<String, dynamic> j) {
     final adhkar = (j['adhkar'] as Map).cast<String, dynamic>();
+    final after = [
+      for (final e in (adhkar['afterPrayer'] as List?) ?? const [])
+        (e as Map).cast<String, dynamic>(),
+    ];
+    bool isFor(Map<String, dynamic> e, PrayerSlot prayer) =>
+        (e['prayers'] as List?)?.contains(prayer.name) ?? true;
     return DuaBook(
       source: j['source'] as String,
       categories: [
@@ -181,7 +246,27 @@ class DuaBook {
       },
       adhkar: {
         for (final kind in AdhkarKind.values)
-          kind: (adhkar[kind.name] as List).cast<String>(),
+          kind: switch (kind.prayer) {
+            null => (adhkar[kind.name] as List).cast<String>(),
+            final prayer => [
+              for (final e in after)
+                if (isFor(e, prayer)) e['id'] as String,
+            ],
+          },
+      },
+      repeats: {
+        for (final kind in AdhkarKind.values)
+          if (kind.prayer case final prayer?)
+            kind: {
+              for (final e in after)
+                if ((e['repeat'] as Map?)?[prayer.name] case final int n)
+                  e['id'] as String: n,
+            },
+      },
+      formerIds: {
+        for (final MapEntry(:key, :value)
+            in ((j['formerIds'] as Map?) ?? const {}).entries)
+          key as String: (value as List).cast<String>(),
       },
     );
   }
@@ -192,6 +277,22 @@ class DuaBook {
   final Map<int, DuaChapter> chapters;
   final Map<String, Dua> duas;
   final Map<AdhkarKind, List<String>> adhkar;
+
+  /// Repeats an after-prayer set gives a dua in place of its own, e.g. #70
+  /// three times after Fajr.
+  final Map<AdhkarKind, Map<String, int>> repeats;
+
+  /// Ids that were split into parts ("66" → "66a", "66b"). Deeds recorded
+  /// before a split keep the old id.
+  final Map<String, List<String>> formerIds;
+
+  /// Quran letters of dua [id]; for an id that was split, its parts' sum.
+  int quranLettersFor(String id) =>
+      duas[id]?.quranLetters ??
+      (formerIds[id] ?? const <String>[]).fold(
+        0,
+        (sum, part) => sum + (duas[part]?.quranLetters ?? 0),
+      );
 
   /// The duas a reader shows for [source], in book order. Favourites are
   /// listed in book order too, skipping ids no longer in the book.
@@ -205,6 +306,14 @@ class DuaBook {
           if (favourites.contains(d)) d,
       ],
     };
-    return [for (final id in ids) ?duas[id]];
+    final own = switch (source) {
+      AdhkarSource(:final kind) => repeats[kind] ?? const <String, int>{},
+      _ => const <String, int>{},
+    };
+    return [
+      for (final id in ids)
+        if (duas[id] case final dua?)
+          own[id] == null ? dua : dua.withRepeat(own[id]!),
+    ];
   }
 }

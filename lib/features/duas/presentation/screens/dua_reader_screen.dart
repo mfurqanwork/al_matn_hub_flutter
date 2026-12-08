@@ -10,7 +10,9 @@ import '../../../hasanat/data/deed_recorder.dart';
 import '../../../hasanat/data/hasanat_providers.dart';
 import '../../../hasanat/domain/reading_gate.dart';
 import '../../../hasanat/presentation/dwell_tracker.dart';
+import '../../../prayer_times/domain/prayer_providers.dart';
 import '../widgets/dua_page.dart';
+import '../widgets/dua_text_sheet.dart';
 import '../widgets/tap_counter.dart';
 
 /// Reads a list of duas one page at a time, with a tap counter for repeats.
@@ -68,6 +70,11 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
       return;
     }
     final dua = duas[index];
+    if (dua.isAction) {
+      // Nothing to say, so nothing to time or record.
+      _gate = null;
+      return;
+    }
     final read = duaReadMinimum(dua.letters);
     // A dua said once waits on the dwell timer, which leaves out time away.
     _gate = dua.repeat == 1
@@ -86,7 +93,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     final duas = _duas;
     if (index == null || duas == null || index >= duas.length) return;
     final dua = duas[index];
-    if (met && dua.repeat == 1 && !_visitRecorded) {
+    if (met && !dua.isAction && dua.repeat == 1 && !_visitRecorded) {
       _visitRecorded = true;
       if (closing) {
         _recorder.recordDua(dua);
@@ -108,7 +115,8 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     final p = ref.read(adhkarProgressProvider(kind)).value;
     final duas = _duas;
     if (p == null || p.setRecorded || duas == null) return;
-    if (duas.every((d) => p.earnedIds.contains(d.id))) {
+    // Actions have nothing to earn; passing them is enough.
+    if (duas.every((d) => d.isAction || p.earnedIds.contains(d.id))) {
       await notifier.markSetRecorded();
       await _recorder.recordAdhkarSet(kind);
     }
@@ -145,7 +153,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
   }
 
   String _title(DuaBook? book) => switch (widget.source) {
-    AdhkarSource(:final kind) => kind.title,
+    AdhkarSource(:final kind) => kind.titleOn(ref.read(nowProvider)),
     ChapterSource(:final chapterId) =>
       book?.chapters[chapterId]?.title ?? 'Duas',
     FavouritesSource() => 'Favourites',
@@ -289,6 +297,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
         ? null
         : ref.watch(adhkarProgressProvider(kind));
     final fontScale = ref.watch(duaFontScaleProvider).value ?? 1.0;
+    final showLatin = ref.watch(showTransliterationProvider).value ?? true;
 
     final book = bookAsync.value;
     final favourites = favouritesAsync.value;
@@ -358,10 +367,11 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
                           dua: duas[i],
                           fontScale: fontScale,
                           showEveningNote: kind == AdhkarKind.evening,
+                          showTransliteration: showLatin,
                         )
                       : const _CompletePage(),
                 ),
-                if (current != null)
+                if (current != null && !current.isAction)
                   Positioned(
                     left: 0,
                     right: 0,
@@ -413,6 +423,11 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
         titleSpacing: 20,
         actions: [
           if (current != null) ...[
+            IconButton(
+              tooltip: 'Text',
+              icon: const Icon(Icons.text_fields_rounded, color: Colors.black),
+              onPressed: () => showDuaTextSheet(context),
+            ),
             IconButton(
               tooltip: starred ? 'Remove from favourites' : 'Add to favourites',
               icon: starred

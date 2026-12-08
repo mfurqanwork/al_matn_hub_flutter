@@ -85,17 +85,14 @@ void main() {
     expect(container.read(duaFontScaleProvider).value, closeTo(0.9, 1e-9));
   });
 
-  test(
-    'Duas tab is selected on /duas routes and Bookmarks moved to index 4',
-    () {
-      expect(tabIndexFor('/home'), 0);
-      expect(tabIndexFor('/quran/reader?page=3'), 1);
-      expect(tabIndexFor('/hadith/bukhari'), 2);
-      expect(tabIndexFor('/duas'), 3);
-      expect(tabIndexFor('/duas/adhkar/morning?dua=77'), 3);
-      expect(tabIndexFor('/bookmarks'), 4);
-      expect(tabIndexFor('/settings'), 0);
-      expect(tabRoutes, ['/home', '/quran', '/hadith', '/duas', '/bookmarks']);
-    },
-  );
+  test('Duas tab is selected on /duas routes and Bookmarks lights Home', () {
+    expect(tabIndexFor('/home'), 0);
+    expect(tabIndexFor('/quran/reader?page=3'), 1);
+    expect(tabIndexFor('/hadith/bukhari'), 2);
+    expect(tabIndexFor('/duas'), 3);
+    expect(tabIndexFor('/duas/adhkar/morning?dua=77'), 3);
+    expect(tabIndexFor('/bookmarks'), 0);
+    expect(tabIndexFor('/settings'), 0);
+    expect(tabRoutes, ['/home', '/quran', '/hadith', '/duas']);
+  });
 }

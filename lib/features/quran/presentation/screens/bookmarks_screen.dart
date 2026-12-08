@@ -36,6 +36,15 @@ class BookmarksScreen extends ConsumerWidget {
           centerTitle: false,
           automaticallyImplyLeading: false,
           titleSpacing: 20,
+          actions: [
+            IconButton(
+              tooltip: 'Close',
+              icon: const Icon(Icons.close, color: Colors.black, size: 24),
+              onPressed: () =>
+                  context.canPop() ? context.pop() : context.go('/home'),
+            ),
+            const SizedBox(width: 8),
+          ],
           bottom: const TabBar(
             indicatorColor: Color(0xFF007A33),
             labelColor: Color(0xFF007A33),

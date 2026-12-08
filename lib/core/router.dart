@@ -12,6 +12,7 @@ import '../features/hadith/presentation/screens/hadith_reader_screen.dart';
 import '../features/prayer_times/presentation/screens/monthly_timetable_screen.dart';
 import '../features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import '../features/prayer_times/presentation/screens/city_picker_screen.dart';
+import '../features/prayer_times/presentation/screens/my_masjid_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/duas/presentation/duas_routes.dart';
 import '../features/hasanat/presentation/hasanat_routes.dart';
@@ -92,6 +93,10 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: 'city',
               builder: (context, state) => const CityPickerScreen(),
+            ),
+            GoRoute(
+              path: 'masjid',
+              builder: (context, state) => const MyMasjidScreen(),
             ),
           ],
         ),

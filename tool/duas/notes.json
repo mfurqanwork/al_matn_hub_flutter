@@ -1,0 +1,553 @@
+{
+  "18": {
+    "arabic": "بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا",
+    "note": "Then greet your family."
+  },
+  "20": {
+    "arabic": "أَعُوذُ بِاللَّهِ العَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ [بِسْمِ اللَّهِ، وَالصَّلَاةُ] [وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ] اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.",
+    "note": "Enter with your right foot, then say:"
+  },
+  "21": {
+    "arabic": "بِسْمِ اللَّهِ وَالصّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِك، اللَّهُمَّ اعْصِمْنِي مِنَ الشَّيْطَانِ الرَّجِيمِ.",
+    "note": "Leave with your left foot, then say:"
+  },
+  "22": {
+    "arabic": "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ.",
+    "note": "Repeat each phrase after the muadhin, except “Hayya 'alas-salah” and “Hayya 'alal-falah”: after those, say:",
+    "english": "There is no might nor power except with Allah."
+  },
+  "23": {
+    "arabic": "وَأَنَا أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَنَّ مُحَمَّداً عَبْدُهُ وَرَسُولُهُ، رَضِيتُ بِاللَّهِ رَبَّاً، وَبِمُحَمَّدٍ رَسُولاً، وَبِالْإِسْلاَمِ دِينَاً",
+    "note": "After the muadhin's testimony of faith, say:",
+    "english": "And I too bear witness that none has the right to be worshipped except Allah, alone, without partner, and that Muhammad is His slave and Messenger. I am pleased with Allah as a Lord, Muhammad as a Messenger and Islam as a religion."
+  },
+  "24": {
+    "note": "After answering the muadhin, send prayers on the Prophet ﷺ.",
+    "kind": "action"
+  },
+  "25": {
+    "arabic": "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامَاً مَحمُوداً الَّذِي وَعَدْتَهُ، [إِنَّكَ لَا تُخْلِفُ الْمِيعَادَ].",
+    "english": "O Allah, Owner of this perfect call and of this prayer to be performed, bestow upon Muhammad al-wasilah and al-fadilah, and raise him to the praised station You have promised him. Verily, You never fail in Your promise."
+  },
+  "26": {
+    "note": "Make your own dua between the adhan and the iqamah: dua at that time is not turned away.",
+    "kind": "action"
+  },
+  "31": {
+    "arabic": [
+      "اللَّهُ أَكْبَرُ كَبِيرَاً، اللَّهُ أَكْبَرُ كَبِيراً، اللَّهُ أَكْبَرُ كَبِيراً، وَالْحَمْدُ لِلَّهِ كَثيراً، وَالْحَمْدُ لِلَّهِ كَثيراً، وَالْحَمْدُ لِلَّهِ كَثيراً، وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلاً",
+      "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ: مِنْ نَفْخِهِ، وَنَفْثِهِ، وَهَمْزِهِ."
+    ],
+    "note": "Say “wa subhanallahi bukratan wa asila” three times.",
+    "english": "Allah is Most Great (three times), much praise is for Allah (three times), and I declare the perfection of Allah in the early morning and in the late afternoon. I take refuge with Allah from the devil, from his pride, his poetry and his madness."
+  },
+  "33": {
+    "arabic": "سُبْحانَ رَبِّيَ الْعَظِيمِ",
+    "repeat": 3,
+    "english": "How perfect my Lord is, The Supreme."
+  },
+  "38": {
+    "english": "May Allah answer the one who praises Him.",
+    "note": "Say this while rising from bowing."
+  },
+  "40": {
+    "english": "The heavens and the Earth and all between them abound with Your praises, and all that You will abounds with Your praises. O Possessor of praise and majesty, the truest thing a slave has said (of You), and we are all Your slaves. O Allah, none can prevent what You have willed to bestow and none can bestow what You have willed to prevent, and no wealth or majesty can benefit anyone, as from You is all wealth and majesty.",
+    "note": "Optional, said only together with the previous dua."
+  },
+  "41": {
+    "arabic": "سُبْحَانَ رَبِّيَ الأَعْلَى",
+    "repeat": 3,
+    "english": "How perfect my Lord is, The Most High."
+  },
+  "70": {
+    "arabic": "بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ* اللَّهُ الصَّمَدُ* لَمْ يَلِدْ وَلَمْ يُولَدْ* وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾، بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ* مِن شَرِّ مَا خَلَقَ* وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ* وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ* وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾،بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ* مَلِكِ النَّاسِ* إِلَهِ النَّاسِ* مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ* الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ* مِنَ الْجِنَّةِ وَ النَّاسِ﴾",
+    "note": "Once after Dhuhr, Asr and Isha. Three times after Fajr and Maghrib.",
+    "english": "([Soorah al-Ikhlaas (112)]( 1 )   Say, He is Allah, [who is] One,( 2 )   Allah, the Eternal Refuge.( 3 )   He neither begets nor is born,( 4 )   Nor is there to Him any equivalent.)([Soorah al-Falaq (113)] ( 1 )   Say, I seek refuge in the Lord of daybreak( 2 )   From the evil of that which He created( 3 )   And from the evil of darkness when it settles( 4 )   And from the evil of the blowers in knots( 5 )   And from the evil of an envier when he envies. )([Soorah an-Naas (114)])( 1 )   Say, I seek refuge in the Lord of mankind,( 2 )   The Sovereign of mankind.( 3 )   The God of mankind,( 4 )   From the evil of the retreating whisperer -( 5 )   Who whispers [evil] into the breasts of mankind -( 6 )   From among the jinn and mankind."
+  },
+  "71": {
+    "arabic": "﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾",
+    "note": "After every prayer.",
+    "english": "Allah: none has the right to be worshipped except Him, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs whatever is in the heavens and whatever is on the earth. Who can intercede with Him except by His permission? He knows what is before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Kursi extends over the heavens and the earth, and guarding them does not tire Him. He is the Most High, the Supreme. (Al-Baqarah 2:255)"
+  },
+  "72": {
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "note": "After Fajr and Maghrib.",
+    "repeat": 10,
+    "english": "None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, He gives life and causes death, and He is over all things omnipotent."
+  },
+  "73": {
+    "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً",
+    "note": "After the salam of Fajr.",
+    "english": "O Allah, I ask You for knowledge which is beneficial, sustenance which is good, and deeds which are accepted."
+  },
+  "74": {
+    "arabic": [
+      "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ العَظِيمِ؛ فَإِنَّكَ تَقْدِرُ وَلاَ أَقْدِرُ، وَتَعْلَمُ وَلاَ أَعْلَمُ، وَأَنْتَ عَلاَّمُ الغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الأمْرَ",
+      "خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي",
+      "فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي",
+      "فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي بِهِ"
+    ],
+    "note": "When you have a decision to make, pray two voluntary rak'ahs, then say this, naming your matter where it says “this matter”.",
+    "english": "O Allah, I seek Your counsel by Your knowledge, and by Your power I seek strength, and I ask You from Your immense favour, for You are able while I am not, and You know while I do not, and You are the Knower of the unseen. O Allah, if You know this matter to be good for me in my religion, my life and my end, then decree it for me, make it easy for me, then bless me in it. And if You know this matter to be bad for me in my religion, my life and my end, then turn it away from me and turn me away from it, and decree for me the good wherever it may be, then make me pleased with it."
+  },
+  "76": {
+    "arabic": "بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ* اللَّهُ الصَّمَدُ* لَمْ يَلِدْ وَلَمْ يُولَدْ* وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ* مِن شَرِّ مَا خَلَقَ* وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ* وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ* وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ* مَلِكِ النَّاسِ* إِلَهِ النَّاسِ* مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ* الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ* مِنَ الْجِنَّةِ وَ النَّاسِ﴾",
+    "repeat": 3
+  },
+  "80": {
+    "arabic": "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ",
+    "repeat": 4,
+    "english": "O Allah, I have reached the morning and call on You, the bearers of Your throne, Your angels and all of Your creation to witness that You are Allah, none has the right to be worshipped except You, alone, without partner, and that Muhammad is Your slave and Messenger."
+  },
+  "81": {
+    "english": "O Allah, whatever blessing I or any of Your creation have risen upon is from You alone, without partner, so for You is all praise and unto You all thanks.",
+    "note": "Whoever says this in the morning has given thanks for his day, and whoever says it in the evening has given thanks for his night. In the evening, say “amsa” instead of “asbaha”."
+  },
+  "82": {
+    "arabic": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ",
+    "repeat": 3,
+    "english": "O Allah, grant my body health, O Allah, grant my hearing health, O Allah, grant my sight health. None has the right to be worshipped except You. O Allah, I take refuge with You from disbelief and poverty, and I take refuge with You from the punishment of the grave. None has the right to be worshipped except You."
+  },
+  "83": {
+    "arabic": "حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيهِ تَوَكَّلتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+    "repeat": 7,
+    "english": "Allah is sufficient for me. None has the right to be worshipped except Him. Upon Him I rely, and He is Lord of the exalted throne."
+  },
+  "86": {
+    "arabic": "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    "repeat": 3,
+    "english": "In the name of Allah, with whose name nothing on earth or in the heavens can cause harm, and He is the All-Hearing, the All-Knowing."
+  },
+  "87": {
+    "arabic": "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيّاً",
+    "repeat": 3,
+    "english": "I am pleased with Allah as a Lord, Islam as a religion and Muhammad ﷺ as a Prophet."
+  },
+  "91": {
+    "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "repeat": 100,
+    "english": "How perfect Allah is, and I praise Him."
+  },
+  "92": {
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "note": "Or once, if you can't manage ten.",
+    "repeat": 10,
+    "english": "None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things omnipotent."
+  },
+  "93": {
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "repeat": 100,
+    "english": "None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things omnipotent."
+  },
+  "94": {
+    "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+    "repeat": 3,
+    "english": "How perfect Allah is, and I praise Him, by the number of His creation, by His pleasure, by the weight of His throne and by the ink of His words."
+  },
+  "95": {
+    "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً"
+  },
+  "96": {
+    "arabic": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+    "note": "A hundred times through the day.",
+    "repeat": 100,
+    "english": "I seek Allah's forgiveness and I turn to Him in repentance."
+  },
+  "97": {
+    "arabic": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+    "repeat": 3,
+    "english": "I take refuge in Allah's perfect words from the evil of what He has created."
+  },
+  "98": {
+    "arabic": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبَيِّنَا مُحَمَّدٍ",
+    "repeat": 10,
+    "english": "O Allah, send prayers and peace upon our Prophet Muhammad."
+  },
+  "99": {
+    "arabic": "بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ* لَمْ يَلِدْ وَلَمْ يُولَدْ* وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ* مِن شَرِّ مَا خَلَقَ* وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ* وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ* وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ* مَلِكِ النَّاسِ* إِلَهِ النَّاسِ* مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ* الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ* مِنَ الْجِنَّةِ وَ النَّاسِ﴾",
+    "note": "Cup your hands, blow lightly into them and recite these. Then wipe over as much of your body as you can, starting with your head, face and front. Do this three times.",
+    "repeat": 3,
+    "english": "([Soorah al-Ikhlaas (112)]( 1 )   Say, He is Allah, [who is] One,( 2 )   Allah, the Eternal Refuge.( 3 )   He neither begets nor is born,( 4 )   Nor is there to Him any equivalent.)([Soorah al-Falaq (113)] ( 1 )   Say, I seek refuge in the Lord of daybreak( 2 )   From the evil of that which He created( 3 )   And from the evil of darkness when it settles( 4 )   And from the evil of the blowers in knots( 5 )   And from the evil of an envier when he envies. )([Soorah an-Naas (114)])( 1 )   Say, I seek refuge in the Lord of mankind,( 2 )   The Sovereign of mankind.( 3 )   The God of mankind,( 4 )   From the evil of the retreating whisperer -( 5 )   Who whispers [evil] into the breasts of mankind -( 6 )   From among the jinn and mankind."
+  },
+  "110": {
+    "note": "Recite Surat As-Sajdah (32) and Surat Al-Mulk (67) before you sleep.",
+    "kind": "action"
+  },
+  "111": {
+    "english": "O Allah, I submit my soul unto You, and I entrust my affair unto You, and I turn my face towards You, and I totally rely on You, in hope and fear of You. There is no refuge nor safe haven from You except with You. I believe in Your Book which You have revealed and in Your Prophet whom You have sent.",
+    "note": "If you die that night, you die upon the fitrah (the religion of Islam)."
+  },
+  "114": {
+    "note": "Spit lightly to your left three times, seek refuge in Allah from Shaytan and from the evil of what you saw three times, tell no one about it, and turn over onto your other side.",
+    "kind": "action"
+  },
+  "115": {
+    "note": "Get up and pray, if you wish.",
+    "kind": "action"
+  },
+  "119": {
+    "arabic": "سُبْحَانَ المَلِكِ القُدُّوسِ",
+    "note": "Raise your voice on the third time, draw it out, and add “Rabbil-mala'ikati war-ruh” (Lord of the angels and the Spirit).",
+    "repeat": 3,
+    "english": "How perfect the King, the Holy One is."
+  },
+  "129": {
+    "note": "Name the person where it says “fulan ibn fulan”."
+  },
+  "130": {
+    "arabic": "اللَّهُ أَكْبَرُ، اللَّهُ أَعَزُّ مِنْ خَلْقِهِ جَمِيعاً، اللَّهُ أَعَزُّ مِمَّا أَخَافُ وَأَحْذَرُ، أَعُوذُ بِاللَّهِ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ، الْمُمْسِكِ السَّمَوَاتِ السَّبْعِ أَنْ يَقَعْنَ عَلَى الْأَرْضِ إِلاَّ بِإِذْنِهِ، مِنْ شَرِّ عَبْدِكَ فُلاَنٍ، وَجُنُودِهِ وَأَتْبَاعِهِ وَأَشْيَاعِهِ، مِنْ الْجِنِّ وَالإِنْسِ، اللَّهُمَّ كُنْ لِي جَاراً مِنْ شَرِّهِمْ، جَلَّ ثَنَاؤُكَ وَعَزَّ جَارُكَ، وَتَبَارَكَ اسْمُكَ، وَلاَ إِلَهَ غَيْرُكَ",
+    "note": "Name the person where it says “fulan”.",
+    "repeat": 3,
+    "english": "Allah is the Most Great. Allah is mightier than all His creation. Allah is mightier than what I fear and dread. I seek refuge in Allah, besides whom none has the right to be worshipped, who holds the seven heavens from falling onto the earth except by His permission, from the evil of Your slave (name), his troops, his followers and his supporters among the jinn and mankind. O Allah, be my protector from their evil. Glorious is Your praise, mighty is Your protection, blessed is Your name, and none has the right to be worshipped except You."
+  },
+  "134": {
+    "arabic": "آمَنْتُ بِاللَّهِ وَرُسُلِهِ.",
+    "english": "I have believed in Allah and His Messengers."
+  },
+  "135": {
+    "arabic": "﴿هُوَ الْأوَّلُ وَالْآخِرُ وَالظّاهِرُ وَالْباطِنُ وَهُوَ بِكُلِّ شَيْءٍ عَلِيمٌ﴾",
+    "english": "He is the First and the Last, the Most High and the Most Near, and He knows all things. (Al-Hadid 57:3)"
+  },
+  "138": {
+    "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ",
+    "note": "Then spit lightly to your left three times.",
+    "english": "I take refuge in Allah from the accursed devil."
+  },
+  "140": {
+    "note": "After a sin, make wudu well, pray two rak'ahs, then ask Allah's forgiveness, and He forgives you.",
+    "kind": "action"
+  },
+  "142": {
+    "note": "Call the adhan: it drives the devil away.",
+    "kind": "action"
+  },
+  "143": {
+    "note": "Recite the Quran, especially Surat Al-Baqarah, and keep up the adhkar: devils flee a house where they are read.",
+    "kind": "action"
+  },
+  "145": {
+    "arabic": "بَارَكَ اللَّهُ لَكَ فِي الْمَوْهُوبِ لَكَ، وَشَكَرْتَ الْوَاهِبَ، وَبَلَغَ أَشُدَّهُ، وَرُزِقْتَ بِرَّهُ",
+    "note": "To congratulate a new parent. They reply: “Barakallahu laka wa baraka 'alayk, wa jazakallahu khayran, wa razaqakallahu mithlah, wa ajzala thawabak.”",
+    "english": "May Allah bless you in what He has given you, may you thank the Giver, may the child reach maturity, and may you be granted its kindness."
+  },
+  "146": {
+    "arabic": "أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لاَمَّةٍ.",
+    "note": "The Prophet ﷺ said this to seek protection for Al-Hasan and Al-Husayn.",
+    "english": "I commend you two to the protection of Allah's perfect words from every devil and every poisonous creature, and from every evil eye."
+  },
+  "148": {
+    "arabic": "أَسْأَلُ اللَّهَ الْعَظيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفيَكَ",
+    "repeat": 7,
+    "english": "I ask Allah the Supreme, Lord of the magnificent throne, to cure you.",
+    "note": "Seven times: the sick person will be cured, unless his time has come."
+  },
+  "149": {
+    "note": "Visit the sick: the visitor is in the harvest of Paradise, and seventy thousand angels pray for him.",
+    "kind": "action"
+  },
+  "151": {
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ إِنَّ لِلْمَوْتِ سَكَرَاتٍ.",
+    "note": "In his last illness, the Prophet ﷺ dipped his hands in water, wiped his face and said:",
+    "english": "None has the right to be worshipped except Allah. Death truly has its agonies."
+  },
+  "155": {
+    "arabic": [
+      "اللَّهُمَّ اغْفِرْ لِفُلاَنٍ",
+      "وَارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ، وَاخْلُفْهُ فِي عَقِبِهِ فِي الْغَابِرِينَ، وَاغْفِرْ لَنَا وَلَهُ يَا رَبَّ الْعَالَمِينَ، وَافْسَحْ لَهُ فِي قَبْرِهِ، وَنَوِّرْ لَهُ فِيهِ."
+    ],
+    "note": "Say the name of the deceased where it says “fulan”.",
+    "english": "O Allah, forgive [name] and raise his rank among the rightly guided, be a successor to those he has left behind, and forgive us and him, O Lord of the worlds. Make his grave spacious for him and give him light in it."
+  },
+  "158": {
+    "note": "Name the person where it says “fulan ibn fulan”."
+  },
+  "160": {
+    "arabic": [
+      "اللَّهُمَّ أَعِذْهُ مِنْ عَذَابِ القَبْرِ",
+      "اللَّهُمَّ اجْعَلْهُ فَرَطاً وَذُخْراً لِوَالِدَيْهِ، وَشَفِيعاً مُجَاباً، اللَّهُمَّ ثَقِّلْ بِهِ مَوَازِينَهُمَا، وَأَعْظِمْ بِهِ أُجورَهُمَا، وَأَلْحِقْهُ بِصَالِحِ الْمُؤْمِنِينَ، وَاجْعَلْهُ فِي كَفَالَةِ إِبْرَاهِيمَ، وَقِهِ بِرَحْمَتِكَ عَذَابَ الْجَحِيمِ، وَأَبْدِلْهُ دَاراً خَيْراً مِنْ دَارِهِ، وَأَهْلاً خَيْراً مِنْ أَهْلِهِ، اللَّهُمَّ اغْفِرْ لِأَسْلاَفِنَا، وَأَفْرَاطِنَا، وَمَنْ سَبَقَنَا بِالْإِيمَانِ"
+    ],
+    "note": "For a child who has died. Everything after the first line is good to add.",
+    "english": "O Allah, protect him from the punishment of the grave. O Allah, make him a forerunner and a treasure for his parents, and an intercessor whose intercession is accepted. O Allah, make their scales heavy through him and make their reward great. Join him with the righteous believers, place him in the care of Ibrahim, and protect him by Your mercy from the punishment of Hell. Give him a home better than his home and a family better than his family. O Allah, forgive those who went before us, our children who died young, and those who preceded us in faith."
+  },
+  "162": {
+    "arabic": [
+      "إِنَّ للَّهِ مَا أَخَذَ، وَلَهُ مَا أَعْطَى، وَكُلُّ شَيْءٍ عِنْدَهُ بِأَجَلٍ مُسَمَّى",
+      "فَلْتَصْبِرْ وَلْتَحْتَسِبْ",
+      "أَعْظَمَ اللَّهُ أَجْرَكَ، وَأَحْسَنَ عَزَاءَكَ، وَغَفَرَ لِمَيِّتِكَ"
+    ],
+    "note": "To console the bereaved. “Faltasbir waltahtasib” (be patient and hope for reward) changes with who you are speaking to. The last line is good to add.",
+    "english": "To Allah belongs what He took, and to Him belongs what He gave, and everything with Him has an appointed time. So be patient and hope for reward. May Allah make your reward great, make your consolation good, and forgive your deceased."
+  },
+  "178": {
+    "arabic": [
+      "بِسْمِ اللَّهِ",
+      "بسمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ"
+    ],
+    "note": "Before eating, say the first. If you forgot, say the second when you remember.",
+    "english": "In the name of Allah. In the name of Allah, at its beginning and its end."
+  },
+  "179": {
+    "arabic": [
+      "اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَأَطْعِمْنَا خَيْراً مِنْهُ",
+      "اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَزِدْنَا مِنْهُ"
+    ],
+    "note": "After eating, say the first. After drinking milk, say the second.",
+    "english": "O Allah, bless it for us and feed us with better than it. O Allah, bless it for us and give us more of it."
+  },
+  "185": {
+    "note": "Accept an invitation. If you are fasting, make dua for your hosts; if not, eat.",
+    "kind": "action"
+  },
+  "188": {
+    "arabic": [
+      "الْحَمْدُ لِلَّهِ",
+      "يَرْحَمُكَ اللَّهُ",
+      "يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ"
+    ],
+    "note": "When you sneeze, say “Alhamdulillah”. Whoever hears it says “Yarhamukallah”, and you reply with the last line.",
+    "english": "All praise is for Allah. May Allah have mercy on you. May Allah guide you and set your affairs right."
+  },
+  "191": {
+    "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا جَبَلْتَهَا عَلَيْهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا جَبَلْتَهَا عَلَيْهِ",
+    "note": "On marrying, or buying a servant. On buying a camel, hold the top of its hump and say the same.",
+    "english": "O Allah, I ask You for her good and the good You have made her with, and I take refuge with You from her evil and the evil You have made her with."
+  },
+  "195": {
+    "arabic": "رَبِّ اغْفِرْ لِي، وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الغَفُورُ.",
+    "note": "The Prophet ﷺ was heard saying this a hundred times in one sitting.",
+    "repeat": 100,
+    "english": "My Lord, forgive me and accept my repentance. You are the Oft-Returning, the Oft-Forgiving."
+  },
+  "197": {
+    "english": "And you.",
+    "note": "The Prophet ﷺ said this in reply to “May Allah forgive you”."
+  },
+  "198": {
+    "english": "May Allah reward you with goodness.",
+    "note": "When someone does you a favour, saying this is the best of praise."
+  },
+  "199": {
+    "note": "Memorise the first ten verses of Surat Al-Kahf, and seek refuge in Allah from the Dajjal's trial after the last tashahhud of every prayer.",
+    "kind": "action"
+  },
+  "204": {
+    "english": "And may Allah bless you.",
+    "note": "Reply this when someone says “May Allah bless you”: their dua is returned, and your reward stays with you."
+  },
+  "205": {
+    "english": "O Allah, there is no omen but there is reliance on You, there is no good except Your good, and none has the right to be worshipped except You.",
+    "note": "Say this when a bad omen crosses your mind, to reject it and rely on Allah."
+  },
+  "207": {
+    "arabic": "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ﴾ اللَّهُمَّ إِنّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا البِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَليفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ",
+    "note": "On the way back, say it again and add “Ayibuna, ta'ibuna, 'abiduna, li-rabbina hamidun” (We return, repenting, worshipping and praising our Lord).",
+    "english": "Allah is the greatest, Allah is the greatest, Allah is the greatest. How perfect He is, who has placed this at our service, for we could not have done it ourselves, and to our Lord we will surely return. O Allah, we ask You on this journey of ours for righteousness and piety, and for deeds that please You. O Allah, make this journey easy for us and shorten its distance for us. O Allah, You are the Companion on the journey and the One who looks after the family. O Allah, I take refuge with You from the hardships of travel, from a distressing sight, and from an ill return to wealth and family."
+  },
+  "214": {
+    "note": "Say “Allahu akbar” going up, and “Subhanallah” going down.",
+    "kind": "action"
+  },
+  "217": {
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنا حَامِدُونَ، صَدَقَ اللَّهُ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزابَ وَحْدَهُ.",
+    "note": "Returning from a journey, say “Allahu akbar” three times at every rise, then say:",
+    "english": "None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things omnipotent. We return, repenting, worshipping and praising our Lord. Allah fulfilled His promise, aided His slave, and alone defeated the confederates."
+  },
+  "218": {
+    "arabic": [
+      "الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ",
+      "الْحَمْدُ لِلَّهِ عَلَى كُلِّ حَالٍ."
+    ],
+    "note": "Say the first part for good news, and the second for news you dislike.",
+    "english": "Praise is to Allah, by whose blessing all good things are completed. Praise is to Allah in every circumstance."
+  },
+  "219": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "220": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "221": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "222": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "223": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "224": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "225": {
+    "note": "A saying to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "226": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "227": {
+    "arabic": "وَعَلَيْكُمْ.",
+    "note": "When the People of the Book greet you, reply:",
+    "english": "And upon you."
+  },
+  "228": {
+    "note": "When you hear a rooster crow, ask Allah for His bounty. When you hear a donkey bray, seek refuge in Allah from Shaytan.",
+    "kind": "action"
+  },
+  "229": {
+    "note": "When you hear dogs bark or donkeys bray at night, seek refuge in Allah: they see what you do not.",
+    "kind": "action"
+  },
+  "230": {
+    "arabic": "اللَّهُمَّ فَأَيُّمَا مُؤْمِنٍ سَبَبْتُهُ فَاجْعَلْ ذَلِكَ لَهُ قُرْبَةً إِلَيْكَ يَوْمَ الْقِيَامَةِ."
+  },
+  "231": {
+    "arabic": [
+      "أَحْسِبُ فُلاَناً وَاللَّهُ حَسِيبُهُ، وَلاَ أُزَكِّي عَلَى اللَّهِ أَحَداً، أَحْسِبُهُ",
+      "كَذَا وَكَذَا."
+    ],
+    "note": "When you must praise someone. Say their name for “fulan” and what you think of them for “kadha wa kadha”, if you know it to be so.",
+    "english": "I consider so-and-so to be such, and Allah is his reckoner, and I do not praise anyone above Allah. I consider him to be such and such."
+  },
+  "234": {
+    "note": "In tawaf, each time you reach the Black Stone, point to it and say “Allahu akbar”.",
+    "kind": "action"
+  },
+  "236": {
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ",
+    "note": "Approaching Safa, recite “Innas-safa wal-marwata min sha'a'irillah” and say “Abda'u bima bada'allahu bih”. On Safa, face the Ka'bah, say “Allahu akbar”, then say this three times, making your own dua after each. Do the same on Marwah.",
+    "repeat": 3,
+    "english": "None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things omnipotent. None has the right to be worshipped except Allah alone. He fulfilled His promise, aided His slave, and alone defeated the confederates."
+  },
+  "237": {
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+    "note": "The best dua is the dua of the Day of Arafah, and these are the best words the Prophets said.",
+    "english": "None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things omnipotent."
+  },
+  "238": {
+    "note": "At Al-Mash'ar Al-Haram, face the Qiblah and call on Allah, saying “Allahu akbar” and “La ilaha illallah”, until it is very light, then leave before sunrise.",
+    "kind": "action"
+  },
+  "239": {
+    "note": "Say “Allahu akbar” with each pebble at the three Jamarat. After the first and second, step forward, face the Qiblah and make dua with raised hands. At Jamrat Al-'Aqabah, don't stop to make dua.",
+    "kind": "action"
+  },
+  "242": {
+    "note": "On good news, prostrate in thanks to Allah.",
+    "kind": "action"
+  },
+  "244": {
+    "note": "When something pleases you, ask Allah to bless it, for the evil eye is real.",
+    "kind": "action"
+  },
+  "248": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "249": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "250": {
+    "arabic": "أَسْتَغْفِرُ اللَّهَ الْعَظيمَ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ القَيّوُمُ وَأَتُوبُ إِلَيهِ",
+    "note": "Whoever says this is forgiven, even if he fled from the battlefield.",
+    "english": "I seek the forgiveness of Allah the Supreme, besides whom none has the right to be worshipped, the Ever-Living, the Sustainer of all, and I turn to Him in repentance."
+  },
+  "251": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "252": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "253": {
+    "note": "A hadith to read: there are no set words to say.",
+    "kind": "action"
+  },
+  "254": {
+    "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "note": "A hundred times a day, and your sins are wiped away, even if they are like the foam of the sea.",
+    "repeat": 100,
+    "english": "How perfect Allah is, and I praise Him."
+  },
+  "255": {
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "note": "Ten times is like freeing four souls from the children of Isma'il.",
+    "repeat": 10,
+    "english": "None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things omnipotent."
+  },
+  "256": {
+    "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحانَ اللَّهِ الْعَظِيمِ.",
+    "note": "Two phrases, light on the tongue, heavy on the scale and loved by the Most Merciful.",
+    "english": "How perfect Allah is, and I praise Him. How perfect Allah is, the Supreme."
+  },
+  "257": {
+    "arabic": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ",
+    "note": "Dearer to the Prophet ﷺ than everything the sun rises over.",
+    "english": "How perfect Allah is, all praise is for Allah, none has the right to be worshipped except Allah, and Allah is the greatest."
+  },
+  "258": {
+    "arabic": "سُبْحَانَ اللَّهِ",
+    "unchecked": true,
+    "note": "A hundred times a day earns a thousand good deeds, or wipes away a thousand sins.",
+    "repeat": 100,
+    "english": "How perfect Allah is."
+  },
+  "259": {
+    "arabic": "سُبْحَانَ اللَّهِ الْعَظِيمِ وَبِحَمْدِهِ",
+    "note": "Whoever says this has a palm tree planted for him in Paradise.",
+    "english": "How perfect Allah is, the Supreme, and I praise Him."
+  },
+  "260": {
+    "arabic": "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ.",
+    "note": "A treasure from the treasures of Paradise.",
+    "english": "There is no might nor power except with Allah."
+  },
+  "261": {
+    "arabic": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ",
+    "note": "The words most loved by Allah. It does not matter which you start with.",
+    "english": "How perfect Allah is, all praise is for Allah, none has the right to be worshipped except Allah, and Allah is the greatest."
+  },
+  "262": {
+    "arabic": [
+      "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، اللَّهُ أَكْبَرُ كَبِيراً، وَالْحَمْدُ لِلَّهِ كَثِيراً، سُبْحَانَ اللَّهِ رَبِّ العَالَمِينَ، لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ الْعَزِيزِ الْحَكِيمِ",
+      "اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَارْزُقْنِي."
+    ],
+    "note": "The first words praise your Lord. The dua after them is for you.",
+    "english": "None has the right to be worshipped except Allah, alone, without partner. Allah is the greatest, much praise is for Allah, how perfect Allah is, Lord of the worlds. There is no might nor power except with Allah, the Almighty, the Wise. O Allah, forgive me, have mercy on me, guide me and provide for me."
+  },
+  "263": {
+    "arabic": "اللَّهُمَّ اغْفِرِ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَعَافِنِي وَارْزُقْنِي.",
+    "note": "The Prophet ﷺ taught these words to each new Muslim, after teaching them the prayer.",
+    "english": "O Allah, forgive me, have mercy on me, guide me, give me well-being and provide for me."
+  },
+  "264": {
+    "arabic": [
+      "الْحَمْدُ لِلَّهِ",
+      "لاَ إِلَهَ إِلاَّ اللَّهُ"
+    ],
+    "note": "The best supplication is the first, and the best remembrance is the second.",
+    "english": "All praise is for Allah. None has the right to be worshipped except Allah."
+  },
+  "265": {
+    "arabic": "سبحان الله والحمد لله ، ولا إله إلا الله ،والله أكبر ،و لا حول ولا قوة إلا بالله",
+    "note": "The good deeds that endure.",
+    "english": "How perfect Allah is, all praise is for Allah, none has the right to be worshipped except Allah, Allah is the Greatest, and there is no power and no might except by Allah."
+  },
+  "266": {
+    "note": "Count your tasbih on the fingers of your right hand.",
+    "kind": "action"
+  },
+  "267": {
+    "note": "At nightfall, bring children in, then close the doors, tie the waterskins and cover the vessels, mentioning Allah's name over each.",
+    "kind": "action"
+  }
+}

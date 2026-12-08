@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:al_matn_hub_flutter/features/duas/domain/arabic_normalize.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/domain/letter_count.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -136,6 +139,8 @@ DuaBookResult build({
   Map<String, dynamic> splits = const {},
   Map<String, dynamic> recited = const {},
   Map<String, dynamic> englishFixes = const {},
+  Map<String, dynamic> notes = const {},
+  Map<String, dynamic> transliterations = const {},
   List<QuranVerse> verses = const [],
 }) => convertDuaBook(
   enIndex: enIndex,
@@ -147,6 +152,8 @@ DuaBookResult build({
   splits: splits,
   recited: recited,
   englishFixes: englishFixes,
+  notes: notes,
+  transliterations: transliterations,
   verses: verses,
 );
 
@@ -397,6 +404,290 @@ void main() {
     });
   });
 
+  group('notes', () {
+    test('note cuts instructions from the arabic', () {
+      final r = build(
+        notes: {
+          '93': {
+            'arabic': 'لاَ إِلَهَ إِلاَّ اللَّهُ',
+            'note': 'In the morning.',
+            'repeat': 100,
+            'english': 'None has the right to be worshipped except Allah.',
+          },
+        },
+      );
+      expect(dua(r, '93')['arabic'], 'لاَ إِلَهَ إِلاَّ اللَّهُ');
+      expect(dua(r, '93')['note'], 'In the morning.');
+      expect(dua(r, '93')['repeat'], 100);
+      expect(r.missingRecited, isNot(contains('93')));
+      expect(r.notesReview, contains('## 93'));
+    });
+
+    test('note arabic may be several pieces of the source', () {
+      final r = build(
+        notes: {
+          '2': {
+            'arabic': ['لا إلهَ', 'اللّهُ'],
+          },
+        },
+      );
+      expect(dua(r, '2')['arabic'], 'لا إلهَ اللّهُ');
+    });
+
+    test('note arabic not in source throws', () {
+      expect(
+        () => build(
+          notes: {
+            '2': {'arabic': 'سبحان الله'},
+          },
+        ),
+        throwsA(
+          isA<StateError>().having((e) => e.message, 'message', contains('2')),
+        ),
+      );
+    });
+
+    test('unchecked note arabic is taken as given', () {
+      final r = build(
+        notes: {
+          '2': {'arabic': 'سُبْحَانَ اللَّهِ', 'unchecked': true},
+        },
+      );
+      expect(dua(r, '2')['arabic'], 'سُبْحَانَ اللَّهِ');
+      expect(r.notesReview, contains('unchecked'));
+    });
+
+    test('a note for a dua that no longer exists throws', () {
+      expect(
+        () => build(
+          notes: {
+            '999': {'note': 'x'},
+          },
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('action entry has kind action and no counter', () {
+      final r = build(
+        notes: {
+          '2': {'kind': 'action', 'note': 'Something to do.'},
+        },
+      );
+      expect(dua(r, '2')['kind'], 'action');
+      expect(dua(r, '2')['repeat'], 1);
+      expect(dua(r, '2')['letters'], 0);
+      expect(dua(r, '1').containsKey('kind'), isFalse);
+    });
+
+    test('formerIds lists every split', () {
+      final r = build(
+        splits: {
+          '2': [
+            {'id': '2a', 'arabic': 'لا إلهَ', 'english': '', 'repeat': 3},
+            {
+              'id': '2b',
+              'arabic': 'اللّهُ',
+              'english': '',
+              'repeat': 1,
+              'note': 'Then say:',
+            },
+          ],
+        },
+      );
+      expect(r.json['formerIds'], {
+        '2': ['2a', '2b'],
+      });
+      expect(dua(r, '2b')['note'], 'Then say:');
+    });
+
+    test('a split of a dua in an adhkar list throws', () {
+      expect(
+        () => build(
+          splits: {
+            '77': [
+              {
+                'id': '77a',
+                'arabic': 'أَصْبَحْنَا',
+                'english': '',
+                'repeat': 1,
+              },
+            ],
+          },
+        ),
+        throwsStateError,
+      );
+    });
+  });
+
+  group('transliteration', () {
+    test('simplify strips scholarly marks', () {
+      expect(
+        simplifyTransliteration("Alḥamdu lillāhil-ladhī 'aḥyānā \nba`da"),
+        "Alhamdu lillahil-ladhi 'ahyana ba'da",
+      );
+      expect(simplifyTransliteration('ş ţ ž ĥ á đ î â û'), 's t z h a d i a u');
+      expect(
+        simplifyTransliteration('ṣ ḍ ṭ ẓ Ā Ī Ū ʿ ʾ ‘ ’'),
+        "s d t z A I U ' ' ' '",
+      );
+    });
+
+    test('reference rows give the first block without instruction lines', () {
+      expect(
+        transliterationFromReference(
+          "Subḥānallāh,\nwalḥamdu lillāh,\n(each said thirty-three times)\n"
+          'Lā ilāha illallāh.\n\nGlory is to Allah.\n\nReference:\nMuslim',
+        ),
+        'Subhanallah, walhamdu lillah, La ilaha illallah.',
+      );
+      expect(transliterationFromReference('--\n\nAllah said...'), isNull);
+    });
+
+    test('the build adds it from the reference row', () {
+      final r = build();
+      expect(dua(r, '1')['transliteration'], 'Alhamdu...');
+      expect(r.missingTransliteration, containsAll(['2', '93', '97']));
+    });
+
+    test('an entry replaces it and hand-written ones are listed', () {
+      final r = build(
+        transliterations: {
+          '1': 'Alhamdu lillah.',
+          '2': {'text': "La ilaha illallah.", 'hand': true},
+        },
+      );
+      expect(dua(r, '1')['transliteration'], 'Alhamdu lillah.');
+      expect(dua(r, '2')['transliteration'], 'La ilaha illallah.');
+      expect(r.missingTransliteration, isNot(contains('2')));
+      expect(r.transliterationReview, contains('## 2 (written by hand)'));
+      expect(r.transliterationReview, contains('## 1'));
+    });
+
+    test('split parts use their own transliteration', () {
+      final r = build(
+        splits: {
+          '1': [
+            {'id': '1a', 'arabic': 'الحَمْـدُ', 'english': '', 'repeat': 1},
+          ],
+        },
+        transliterations: {'1a': 'Alhamdu'},
+      );
+      expect(dua(r, '1a')['transliteration'], 'Alhamdu');
+    });
+
+    test('a split part without its own is missing, not the whole', () {
+      final r = build(
+        splits: {
+          '1': [
+            {'id': '1a', 'arabic': 'الحَمْـدُ', 'english': '', 'repeat': 1},
+          ],
+        },
+      );
+      expect(dua(r, '1a').containsKey('transliteration'), isFalse);
+      expect(r.missingTransliteration, contains('1a'));
+    });
+
+    test('action entries have none', () {
+      final r = build(
+        notes: {
+          '1': {'kind': 'action', 'note': 'Do it.'},
+        },
+      );
+      expect(dua(r, '1').containsKey('transliteration'), isFalse);
+      expect(r.missingTransliteration, isNot(contains('1')));
+    });
+
+    test('an entry for a dua that no longer exists throws', () {
+      expect(() => build(transliterations: {'999': 'x'}), throwsStateError);
+    });
+  });
+
+  group('shipped book', () {
+    final asset =
+        jsonDecode(File('assets/duas/hisnul_muslim.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final duas = {
+      for (final d in (asset['duas'] as List).cast<Map<String, dynamic>>())
+        d['id'] as String: d,
+    };
+
+    test('shipped book has no instruction words left', () {
+      const words = [
+        'يبدا',
+        'ويقول',
+        'يقرا',
+        'يصلي',
+        'يدعو',
+        'ينفث',
+        'يمسح',
+        'يضع',
+        'يكبر',
+        'ثلاث مرات',
+        'سبع مرات',
+        'عشر مرات',
+        'مايه مره',
+        'مائه مره',
+        'مره واحده',
+        'ثلاثا',
+        'عقب كل صلاه',
+        'بعد السلام',
+        'قال النبي',
+        'فليقل',
+        'من قال',
+        'فتعوذوا',
+        'افضل الدعاء',
+        'الباقيات الصالحات',
+        'وقال صلي الله',
+      ];
+      final left = [
+        for (final d in duas.values)
+          if (d['kind'] != 'action')
+            for (final w in words)
+              if (normalizeArabic(d['arabic'] as String).contains(w))
+                '${d['id']}: $w',
+      ];
+      expect(left, isEmpty);
+    });
+
+    test('every non-action dua has a transliteration', () {
+      final missing = [
+        for (final d in duas.values)
+          if (d['kind'] != 'action' &&
+              ((d['transliteration'] as String?) ?? '').trim().isEmpty)
+            d['id'],
+      ];
+      expect(missing, isEmpty);
+      expect(duas['69a']!['transliteration'], 'Subhanallah.');
+      expect(
+        duas['66b']!['transliteration'],
+        startsWith('Allahumma antas-salam'),
+      );
+      final marked = [
+        for (final d in duas.values)
+          if (RegExp(
+            r"[^A-Za-z' ,.;:!?\-\[\]()]",
+          ).hasMatch((d['transliteration'] as String?) ?? ''))
+            d['id'],
+      ];
+      expect(marked, isEmpty);
+    });
+
+    test('shipped repeats match their notes', () {
+      expect(duas['114']!['kind'], 'action');
+      expect(duas['148']!['repeat'], 7);
+      expect(duas['83']!['repeat'], 7);
+      expect(duas['66a']!['repeat'], 3);
+      expect(duas['66b']!['repeat'], 1);
+      expect(duas.containsKey('66'), isFalse);
+      expect((asset['formerIds'] as Map)['66'], ['66a', '66b']);
+      expect(
+        normalizeArabic(duas['74']!['arabic'] as String),
+        startsWith('اللهم اني استخيرك'),
+      );
+    });
+  });
+
   test('versesFromQcfSource reads sura, aya, plain text and letters', () {
     const source = '''
   {
@@ -425,5 +716,101 @@ void main() {
       verses.first.letters,
       countArabicLetters('ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ'),
     );
+  });
+
+  group('after prayer', () {
+    Map<String, dynamic> withAfter(Map<String, dynamic> rules) => {
+      ...config,
+      'afterPrayer': {'chapterId': 27, 'rules': rules},
+    };
+
+    test('after-prayer list carries per-prayer rules', () {
+      final r = build(
+        cfg: withAfter({
+          '93': {
+            'prayers': ['fajr'],
+          },
+          '97': {
+            'repeat': {'fajr': 3, 'maghrib': 3},
+          },
+        }),
+      );
+      final adhkar = r.json['adhkar'] as Map<String, dynamic>;
+      final chapter = (r.json['chapters'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((c) => c['id'] == 27);
+      final list = (adhkar['afterPrayer'] as List).cast<Map<String, dynamic>>();
+      expect(list.map((e) => e['id']), chapter['duaIds']);
+      expect(list.firstWhere((e) => e['id'] == '93'), {
+        'id': '93',
+        'prayers': ['fajr'],
+      });
+      expect(list.firstWhere((e) => e['id'] == '97'), {
+        'id': '97',
+        'repeat': {'fajr': 3, 'maghrib': 3},
+      });
+      expect(list.firstWhere((e) => e['id'] == '77'), {'id': '77'});
+    });
+
+    test('a rule for a dua not in the chapter throws', () {
+      expect(
+        () => build(
+          cfg: withAfter({
+            '1': {
+              'prayers': ['fajr'],
+            },
+          }),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('an unknown prayer name throws', () {
+      expect(
+        () => build(
+          cfg: withAfter({
+            '93': {
+              'prayers': ['sunrise'],
+            },
+          }),
+        ),
+        throwsStateError,
+      );
+      expect(
+        () => build(
+          cfg: withAfter({
+            '93': {
+              'repeat': {'jumuah': 2},
+            },
+          }),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('no after-prayer config leaves the list out', () {
+      expect(
+        (build().json['adhkar'] as Map).containsKey('afterPrayer'),
+        isFalse,
+      );
+    });
+
+    test('shipped after-prayer list is chapter 25 with its rules', () {
+      final book =
+          jsonDecode(File('assets/duas/hisnul_muslim.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final list = ((book['adhkar'] as Map)['afterPrayer'] as List)
+          .cast<Map<String, dynamic>>();
+      final chapter = (book['chapters'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((c) => c['id'] == 25);
+      expect(list.map((e) => e['id']), chapter['duaIds']);
+      Map<String, dynamic> rule(String id) =>
+          list.firstWhere((e) => e['id'] == id);
+      expect(rule('70')['repeat'], {'fajr': 3, 'maghrib': 3});
+      expect(rule('72')['prayers'], ['fajr', 'maghrib']);
+      expect(rule('73')['prayers'], ['fajr']);
+      expect(rule('66a'), {'id': '66a'});
+    });
   });
 }

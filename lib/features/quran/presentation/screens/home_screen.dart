@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../providers/quran_reader_notifier.dart';
 import '../../../../core/utils/quran_helpers.dart';
 import '../../../hadith/domain/providers/hadith_providers.dart';
-import '../../../../core/widgets/continue_reading_banner.dart';
+import '../../../../core/widgets/compact_banner_tile.dart';
+import '../../../duas/domain/duas_prefs_notifier.dart';
 import '../../../duas/presentation/widgets/adhkar_home_card.dart';
+import '../../../duas/presentation/widgets/after_prayer_home_card.dart';
 import '../../../hasanat/presentation/widgets/hasanat_home_card.dart';
 import '../../../prayer_times/presentation/widgets/prayer_carousel.dart';
 import '../../../prayer_times/presentation/widgets/today_title.dart';
@@ -24,6 +26,83 @@ class HomeScreen extends ConsumerWidget {
 
     final hadithState = ref.watch(hadithReaderNotifierProvider).value;
     final lastHadith = hadithState?.lastRead;
+    final afterPrayer = ref.watch(currentAfterPrayerProvider);
+
+    final tiles = <Widget>[
+      if (afterPrayer != null) const AdhkarHomeCard(compact: true),
+      const HasanatHomeCard(compact: true),
+      CompactBannerTile(
+        title: 'Continue Quran',
+        subtitle: '$lastReadLabel · Page $lastReadPage',
+        icon: Image.asset('assets/icons/ic_quran.png', width: 18, height: 18),
+        onTap: () => context.go('/quran/reader?page=$lastReadPage'),
+      ),
+      if (lastHadith != null)
+        CompactBannerTile(
+          title: 'Continue Hadith',
+          subtitle:
+              '${_getBookTitle(lastHadith['bookKey'])} · Ch ${lastHadith['chapterNumber']}',
+          icon: SvgPicture.asset(
+            'assets/icons/hadith.svg',
+            width: 18,
+            height: 18,
+          ),
+          onTap: () => context.go(
+            '/hadith/${lastHadith['bookKey']}/${lastHadith['chapterNumber']}',
+          ),
+        ),
+    ];
+
+    Widget symbol(IconData icon, Color color) =>
+        Icon(icon, color: color, size: 24);
+    Widget asset(String path) => path.endsWith('.svg')
+        ? SvgPicture.asset(path, width: 24, height: 24)
+        : Image.asset(path, width: 24, height: 24);
+    final primary = theme.colorScheme.primary;
+    final actions = <Widget>[
+      _ActionCard(
+        title: 'Quran',
+        icon: asset('assets/icons/ic_quran.png'),
+        color: const Color(0xFFB8860B),
+        onTap: () => context.go('/quran'),
+      ),
+      _ActionCard(
+        title: 'Hadith',
+        icon: asset('assets/icons/hadith.svg'),
+        color: const Color(0xFF8B4513),
+        onTap: () => context.go('/hadith'),
+      ),
+      _ActionCard(
+        title: 'Duas',
+        icon: asset('assets/icons/duas.svg'),
+        color: theme.colorScheme.secondary,
+        onTap: () => context.go('/duas'),
+      ),
+      _ActionCard(
+        title: 'Bookmarks',
+        icon: symbol(Icons.bookmark_rounded, primary),
+        color: primary,
+        onTap: () => context.push('/bookmarks'),
+      ),
+      _ActionCard(
+        title: 'Hasanat',
+        icon: asset('assets/icons/hasanat.svg'),
+        color: const Color(0xFFB8860B),
+        onTap: () => context.push('/hasanat'),
+      ),
+      _ActionCard(
+        title: 'Prayer times',
+        icon: symbol(Icons.mosque_rounded, primary),
+        color: primary,
+        onTap: () => context.push('/prayer-times'),
+      ),
+      _ActionCard(
+        title: 'Settings',
+        icon: asset('assets/icons/ic_settings.png'),
+        color: Colors.blueGrey,
+        onTap: () => context.push('/settings'),
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -34,6 +113,11 @@ class HomeScreen extends ConsumerWidget {
         title: const TodayTitle(),
         actions: [
           IconButton(
+            tooltip: 'Settings',
+            style: IconButton.styleFrom(
+              fixedSize: const Size.square(40),
+              backgroundColor: primary.withValues(alpha: 0.1),
+            ),
             icon: Image.asset(
               'assets/icons/ic_settings.png',
               width: 24,
@@ -41,7 +125,7 @@ class HomeScreen extends ConsumerWidget {
             ),
             onPressed: () => context.push('/settings'),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
         ],
       ),
       body: SingleChildScrollView(
@@ -49,42 +133,16 @@ class HomeScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Continue Reading Section ─────────────────────────────────────
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const UpdateBanner(),
-                const PrayerCarousel(),
-                const SizedBox(height: 12),
-                const AdhkarHomeCard(),
-                const SizedBox(height: 12),
-                const HasanatHomeCard(),
-                const SizedBox(height: 12),
-                ContinueReadingBanner(
-                  title: 'Continue Quran',
-                  subtitle: '$lastReadLabel · Page $lastReadPage',
-                  icon: 'assets/icons/ic_quran.png',
-                  onTap: () => context.go('/quran/reader?page=$lastReadPage'),
-                ),
-                if (lastHadith != null) ...[
-                  const SizedBox(height: 12),
-                  ContinueReadingBanner(
-                    title: 'Continue Hadith',
-                    subtitle:
-                        '${_getBookTitle(lastHadith['bookKey'])} · Ch ${lastHadith['chapterNumber']} · ${lastHadith['reference'].split(':').last}',
-                    leading: SvgPicture.asset(
-                      'assets/icons/hadith.svg',
-                      width: 24,
-                      height: 24,
-                    ),
-                    onTap: () => context.go(
-                      '/hadith/${lastHadith['bookKey']}/${lastHadith['chapterNumber']}',
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 32),
+            const UpdateBanner(),
+            const PrayerCarousel(),
+            const SizedBox(height: 12),
+            if (afterPrayer != null)
+              AfterPrayerHomeCard(kind: afterPrayer)
+            else
+              const AdhkarHomeCard(),
+            const SizedBox(height: 12),
+            _Grid(columns: 2, spacing: 12, children: tiles),
+            const SizedBox(height: 28),
             Text(
               'Quick Actions',
               style: theme.textTheme.titleLarge?.copyWith(
@@ -92,44 +150,51 @@ class HomeScreen extends ConsumerWidget {
                 color: const Color(0xFF1A1A1A),
               ),
             ),
-            const SizedBox(height: 16),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              // Taller as the text grows, so title and subtitle still fit.
-              childAspectRatio:
-                  1.1 / MediaQuery.textScalerOf(context).scale(1).clamp(1, 3),
-              children: [
-                _ActionCard(
-                  title: 'Quran',
-                  subtitle: 'Read Quran',
-                  icon: 'assets/icons/ic_quran.png',
-                  color: const Color(0xFFB8860B),
-                  onTap: () => context.go('/quran'),
-                ),
-                _ActionCard(
-                  title: 'Hadith Books',
-                  subtitle: 'Read 6 major books',
-                  icon: 'assets/icons/hadith.svg',
-                  color: const Color(0xFF8B4513),
-                  onTap: () => context.go('/hadith'),
-                ),
-                _ActionCard(
-                  title: 'Supplications',
-                  subtitle: 'Hisnul Muslim',
-                  icon: 'assets/icons/duas.svg',
-                  color: theme.colorScheme.secondary,
-                  onTap: () => context.go('/duas'),
-                ),
-              ],
-            ),
+            const SizedBox(height: 12),
+            _Grid(columns: 4, spacing: 10, children: actions),
           ],
         ),
       ),
     );
+  }
+}
+
+/// Rows of [columns] equal-width cells, each row as tall as its tallest
+/// cell, so larger text grows the rows instead of overflowing a fixed
+/// aspect ratio.
+class _Grid extends StatelessWidget {
+  const _Grid({
+    required this.columns,
+    required this.spacing,
+    required this.children,
+  });
+
+  final int columns;
+  final double spacing;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i += columns) {
+      final cells = <Widget>[];
+      for (var j = i; j < i + columns; j++) {
+        if (j > i) cells.add(SizedBox(width: spacing));
+        cells.add(
+          Expanded(child: j < children.length ? children[j] : const SizedBox()),
+        );
+      }
+      if (i > 0) rows.add(SizedBox(height: spacing));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: cells,
+          ),
+        ),
+      );
+    }
+    return Column(children: rows);
   }
 }
 
@@ -154,14 +219,12 @@ String _getBookTitle(String key) {
 
 class _ActionCard extends StatelessWidget {
   final String title;
-  final String subtitle;
-  final String icon;
+  final Widget icon;
   final Color color;
   final VoidCallback onTap;
 
   const _ActionCard({
     required this.title,
-    required this.subtitle,
     required this.icon,
     required this.color,
     required this.onTap,
@@ -170,52 +233,44 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
+      key: ValueKey('quick-$title'),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(16),
       child: Ink(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.08),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
+              color: color.withValues(alpha: 0.08),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
             ),
           ],
-          border: Border.all(color: color.withOpacity(0.1), width: 1.5),
+          border: Border.all(color: color.withValues(alpha: 0.1), width: 1.5),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.05),
+                  color: color.withValues(alpha: 0.05),
                   shape: BoxShape.circle,
                 ),
-                child: icon.endsWith('.svg')
-                    ? SvgPicture.asset(icon, width: 32, height: 32)
-                    : Image.asset(icon, width: 32, height: 32),
+                child: icon,
               ),
-              const Spacer(),
+              const SizedBox(height: 6),
               Text(
                 title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
                 style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
                   color: Color(0xFF1A1A1A),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),

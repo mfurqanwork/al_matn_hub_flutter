@@ -1,17 +1,25 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:al_matn_hub_flutter/core/constants/app_constants.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/adhkar_session.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_models.dart';
+import 'package:al_matn_hub_flutter/features/duas/domain/dua_providers.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/duas_prefs_notifier.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_sync.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/masjid_settings.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_location.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:timezone/timezone.dart' as tz;
+
 import '../notifications/prayer_fixture.dart';
+import 'dua_fixture.dart';
 
 void main() {
   final days = fixtureDays();
@@ -193,4 +201,214 @@ void main() {
       expect(await container().read(duaFontScaleProvider.future), 1.0);
     });
   });
+
+  group('after prayer', () {
+    const none = MasjidSettings();
+    final day7 = days[0].times;
+    final dhuhr7 = day7[PrayerSlot.dhuhr]!;
+
+    test('after-prayer lists per prayer', () {
+      final book = DuaBook.fromJson(
+        jsonDecode(File('assets/duas/hisnul_muslim.json').readAsStringSync())
+            as Map<String, dynamic>,
+      );
+      List<Dua> set(AdhkarKind k) => book.duasFor(AdhkarSource(k));
+      expect(
+        [
+          AdhkarKind.afterFajr,
+          AdhkarKind.afterMaghrib,
+          AdhkarKind.afterDhuhr,
+          AdhkarKind.afterAsr,
+          AdhkarKind.afterIsha,
+        ].map((k) => set(k).length),
+        [13, 12, 11, 11, 11],
+      );
+      int seventy(AdhkarKind k) =>
+          set(k).firstWhere((d) => d.id == '70').repeat;
+      expect(seventy(AdhkarKind.afterFajr), 3);
+      expect(seventy(AdhkarKind.afterMaghrib), 3);
+      expect(seventy(AdhkarKind.afterIsha), 1);
+      expect(book.duas['70']!.repeat, 1);
+      expect(set(AdhkarKind.afterFajr).last.id, '73');
+      expect(set(AdhkarKind.afterMaghrib).last.id, '72');
+    });
+
+    test('kinds know their prayer and ref', () {
+      expect(AdhkarKind.afterIsha.prayer, PrayerSlot.isha);
+      expect(AdhkarKind.morning.prayer, isNull);
+      expect(AdhkarKind.afterAsr.isAfterPrayer, isTrue);
+      expect(AdhkarKind.evening.isAfterPrayer, isFalse);
+      expect(AdhkarKind.afterDhuhr.ref, 'after-dhuhr');
+      expect(AdhkarKind.morning.ref, 'morning');
+      expect(
+        AdhkarKind.afterPrayer(PrayerSlot.maghrib),
+        AdhkarKind.afterMaghrib,
+      );
+    });
+
+    test('window ends at next adhan', () {
+      final w = afterPrayerWindow(dhuhr7.add(minute), days, none)!;
+      expect(w.kind, AdhkarKind.afterDhuhr);
+      expect(w.start, dhuhr7);
+      expect(w.end, day7[PrayerSlot.asr]);
+      // Sunrise neither starts nor ends a window.
+      final w2 = afterPrayerWindow(
+        day7[PrayerSlot.sunrise]!.add(minute),
+        days,
+        none,
+      )!;
+      expect(w2.kind, AdhkarKind.afterFajr);
+      expect(w2.end, dhuhr7);
+    });
+
+    test('window starts at masjid time when set', () {
+      final masjid = MasjidSettings(
+        enabled: true,
+        rules: {
+          ...MasjidSettings.defaultRules,
+          PrayerSlot.dhuhr: const MasjidOffset(20),
+        },
+      );
+      expect(
+        afterPrayerWindow(
+          dhuhr7.add(const Duration(minutes: 10)),
+          days,
+          masjid,
+        ),
+        isNull,
+      );
+      final w = afterPrayerWindow(
+        dhuhr7.add(const Duration(minutes: 25)),
+        days,
+        masjid,
+      )!;
+      expect(w.kind, AdhkarKind.afterDhuhr);
+      expect(w.start, dhuhr7.add(const Duration(minutes: 20)));
+      // Turned off, the adhan times it again.
+      expect(
+        afterPrayerWindow(
+          dhuhr7.add(const Duration(minutes: 10)),
+          days,
+          masjid.copyWith(enabled: false),
+        )!.start,
+        dhuhr7,
+      );
+    });
+
+    test('isha session runs past midnight until fajr', () {
+      final late = tz.TZDateTime(dhuhr7.location, 2026, 12, 8, 1);
+      final w = afterPrayerWindow(late, days, none)!;
+      expect(w.kind, AdhkarKind.afterIsha);
+      expect(w.start, day7[PrayerSlot.isha]);
+      expect(w.end, fajr8);
+      expect(
+        sessionKey(AdhkarKind.afterIsha, late, days),
+        'afterIsha:2026-12-07',
+      );
+      expect(
+        sessionKey(AdhkarKind.afterDhuhr, dhuhr7.add(minute), days),
+        'afterDhuhr:2026-12-07',
+      );
+    });
+
+    test('no days gives no window', () {
+      expect(afterPrayerWindow(fixtureNow(), null, none), isNull);
+      expect(afterPrayerWindow(fixtureNow(), const [], none), isNull);
+    });
+
+    test('titleOn says After Jumu\'ah on friday', () {
+      // 2026-12-11 is a Friday.
+      expect(
+        AdhkarKind.afterDhuhr.titleOn(DateTime(2026, 12, 11)),
+        "After Jumu'ah Adhkar",
+      );
+      expect(
+        AdhkarKind.afterDhuhr.titleOn(DateTime(2026, 12, 7)),
+        'After Dhuhr Adhkar',
+      );
+      expect(
+        AdhkarKind.afterAsr.titleOn(DateTime(2026, 12, 11)),
+        'After Asr Adhkar',
+      );
+      expect(
+        AdhkarKind.morning.titleOn(DateTime(2026, 12, 11)),
+        'Morning Adhkar',
+      );
+    });
+
+    test('finished set closes the window', () async {
+      SharedPreferences.setMockInitialValues({});
+      final c = ProviderContainer(
+        overrides: [
+          nowProvider.overrideWithValue(dhuhr7.add(minute)),
+          alertDaysProvider.overrideWithValue(days),
+          duaBookProvider.overrideWith((ref) async => smallBook()),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(currentAfterPrayerProvider, (_, _) {});
+      const kind = AdhkarKind.afterDhuhr;
+      await c.read(duaBookProvider.future);
+      await c.read(masjidSettingsProvider.future);
+      await c.read(adhkarProgressProvider(kind).future);
+      expect(c.read(currentAfterPrayerProvider), kind);
+
+      final n = c.read(adhkarProgressProvider(kind).notifier);
+      await n.markRead('79a');
+      expect(c.read(currentAfterPrayerProvider), kind);
+      await n.markRead('300');
+      expect(c.read(currentAfterPrayerProvider), isNull);
+    });
+    test('after isha stays due at 1 am with the real day list', () async {
+      SharedPreferences.setMockInitialValues({});
+      final oneAm = tz.TZDateTime(
+        tz.getLocation('Asia/Karachi'),
+        2026,
+        12,
+        8,
+        1,
+      );
+      final c = ProviderContainer(
+        overrides: [
+          nowProvider.overrideWithValue(oneAm),
+          prayerSettingsProvider.overrideWith(() => _CitySettings(bahawalpur)),
+          duaBookProvider.overrideWith((ref) async => smallBook()),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(currentAfterPrayerProvider, (_, _) {});
+      await c.read(prayerSettingsProvider.future);
+      await c.read(duaBookProvider.future);
+      await c.read(masjidSettingsProvider.future);
+      await c.read(adhkarProgressProvider(AdhkarKind.afterIsha).future);
+      expect(c.read(currentAfterPrayerProvider), AdhkarKind.afterIsha);
+    });
+
+    test(
+      'alert days start the day before, for late alerts from last night',
+      () {
+        final halfPastMidnight = tz.TZDateTime(
+          tz.getLocation('Asia/Karachi'),
+          2026,
+          12,
+          8,
+          0,
+          30,
+        );
+        final days = alertDaysAt(
+          const PrayerSettings(location: bahawalpur),
+          halfPastMidnight,
+        )!;
+        expect(days.first.date, DateTime(2026, 12, 7));
+      },
+    );
+  });
+}
+
+class _CitySettings extends PrayerSettingsNotifier {
+  _CitySettings(this.location);
+  final PrayerLocation location;
+
+  @override
+  Future<PrayerSettings> build() async => PrayerSettings(location: location);
 }

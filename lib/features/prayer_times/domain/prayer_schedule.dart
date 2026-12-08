@@ -125,45 +125,29 @@ class UpcomingTime {
   final tz.TZDateTime previous;
 }
 
-/// A time that has already begun.
-typedef PastTime = ({PrayerSlot slot, tz.TZDateTime time});
+/// One time of a prayer day, with the schedule it comes from.
+typedef PrayerDayTime = ({PrayerSlot slot, tz.TZDateTime time, PrayerDay day});
 
-/// Every time across [days], every slot included, in time order.
-List<PastTime> _timeline(List<PrayerDay> days) => [
-  for (final day in days)
-    for (final e in day.times.entries) (slot: e.key, time: e.value),
-]..sort((a, b) => a.time.compareTo(b.time));
-
-/// The next [count] times after [now] across [days], every slot included, in
-/// time order. Pass yesterday, today and tomorrow: last night's Qiyam (and,
-/// far north, Isha) falls after midnight.
-List<UpcomingTime> upcomingTimes(
-  List<PrayerDay> days,
-  DateTime now, {
-  int count = 6,
-}) {
-  final all = _timeline(days);
-  final firstAhead = all.indexWhere((e) => e.time.isAfter(now));
-  if (firstAhead < 0) return const [];
-  return [
-    for (var i = firstAhead; i < all.length && i < firstAhead + count; i++)
-      UpcomingTime(
-        slot: all[i].slot,
-        time: all[i].time,
-        previous: i > 0 ? all[i - 1].time : all[i].time,
-      ),
-  ];
-}
-
-/// The last [count] times that began at or before [now] across [days],
-/// oldest first: the last one is the time in progress.
-List<PastTime> recentTimes(
-  List<PrayerDay> days,
-  DateTime now, {
-  int count = 5,
-}) {
-  final past = _timeline(days).where((e) => !e.time.isAfter(now)).toList();
-  return past.sublist(past.length - count.clamp(0, past.length));
+/// The prayer day [now] is in: from the latest Fajr at or before [now], its
+/// Sunrise, Dhuhr, Asr, Maghrib, Isha and Qiyam, then the next Fajr (8 in
+/// time order). After midnight it is still the night's day until Fajr. The
+/// next Fajr is left out when [days] ends first; empty before the first Fajr
+/// in [days].
+List<PrayerDayTime> prayerDayTimes(List<PrayerDay> days, DateTime now) {
+  final i = days.lastIndexWhere(
+    (d) => !(d.times[PrayerSlot.fajr]?.isAfter(now) ?? true),
+  );
+  if (i < 0) return const [];
+  final day = days[i];
+  final times = <PrayerDayTime>[
+    for (final e in day.times.entries) (slot: e.key, time: e.value, day: day),
+  ]..sort((a, b) => a.time.compareTo(b.time));
+  if (i + 1 < days.length) {
+    final next = days[i + 1];
+    final fajr = next.times[PrayerSlot.fajr];
+    if (fajr != null) times.add((slot: PrayerSlot.fajr, time: fajr, day: next));
+  }
+  return times;
 }
 
 PrayerDay _dayOffset(

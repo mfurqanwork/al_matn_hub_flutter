@@ -23,6 +23,13 @@ enum NotificationKind {
   isha,
   morningAdhkar,
   eveningAdhkar,
+
+  /// Before the masjid's time for each prayer (Jumu'ah's on a Friday).
+  fajrMasjid,
+  dhuhrMasjid,
+  asrMasjid,
+  maghribMasjid,
+  ishaMasjid,
 }
 
 /// How one [NotificationKind] is listed in Settings. Icons are chosen by the
@@ -49,8 +56,11 @@ class NotificationTypeDef {
 
 const _prayerGroup = 'Prayer alerts';
 const _adhkarGroup = 'Adhkar';
+const _beforeMasjid = 'Before masjid';
+const _beforeMasjidSubtitle = 'Before the masjid time';
 
-/// Every type, in the order of the Settings rows.
+/// Every type, in the order of the Settings rows: each prayer followed by
+/// its masjid alert (shown only while it has a masjid time), then adhkar.
 const List<NotificationTypeDef> notificationTypes = [
   NotificationTypeDef(
     kind: NotificationKind.fajr,
@@ -60,11 +70,27 @@ const List<NotificationTypeDef> notificationTypes = [
     channel: NotificationChannel.prayer,
   ),
   NotificationTypeDef(
+    kind: NotificationKind.fajrMasjid,
+    group: _prayerGroup,
+    title: _beforeMasjid,
+    subtitle: _beforeMasjidSubtitle,
+    channel: NotificationChannel.prayer,
+    defaultOn: false,
+  ),
+  NotificationTypeDef(
     kind: NotificationKind.dhuhr,
     group: _prayerGroup,
     title: 'Dhuhr',
     subtitle: 'At prayer time',
     channel: NotificationChannel.prayer,
+  ),
+  NotificationTypeDef(
+    kind: NotificationKind.dhuhrMasjid,
+    group: _prayerGroup,
+    title: _beforeMasjid,
+    subtitle: _beforeMasjidSubtitle,
+    channel: NotificationChannel.prayer,
+    defaultOn: false,
   ),
   NotificationTypeDef(
     kind: NotificationKind.asr,
@@ -74,6 +100,14 @@ const List<NotificationTypeDef> notificationTypes = [
     channel: NotificationChannel.prayer,
   ),
   NotificationTypeDef(
+    kind: NotificationKind.asrMasjid,
+    group: _prayerGroup,
+    title: _beforeMasjid,
+    subtitle: _beforeMasjidSubtitle,
+    channel: NotificationChannel.prayer,
+    defaultOn: false,
+  ),
+  NotificationTypeDef(
     kind: NotificationKind.maghrib,
     group: _prayerGroup,
     title: 'Maghrib',
@@ -81,11 +115,27 @@ const List<NotificationTypeDef> notificationTypes = [
     channel: NotificationChannel.prayer,
   ),
   NotificationTypeDef(
+    kind: NotificationKind.maghribMasjid,
+    group: _prayerGroup,
+    title: _beforeMasjid,
+    subtitle: _beforeMasjidSubtitle,
+    channel: NotificationChannel.prayer,
+    defaultOn: false,
+  ),
+  NotificationTypeDef(
     kind: NotificationKind.isha,
     group: _prayerGroup,
     title: 'Isha',
     subtitle: 'At prayer time',
     channel: NotificationChannel.prayer,
+  ),
+  NotificationTypeDef(
+    kind: NotificationKind.ishaMasjid,
+    group: _prayerGroup,
+    title: _beforeMasjid,
+    subtitle: _beforeMasjidSubtitle,
+    channel: NotificationChannel.prayer,
+    defaultOn: false,
   ),
   NotificationTypeDef(
     kind: NotificationKind.morningAdhkar,

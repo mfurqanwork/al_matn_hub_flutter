@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'prayer_schedule_test.dart' show lahore;
-import 'prayer_times_screen_test.dart' show FixedSettings, app, usePhone;
+import 'prayer_times_screen_test.dart'
+    show FixedSettings, app, dhuhrMasjid, usePhone;
 
 Widget home(Widget child) => Scaffold(
   body: Padding(padding: const EdgeInsets.all(20), child: child),
@@ -38,7 +39,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final carousel = tester.getSize(find.byType(PageView)).width;
-    final card = tester.getSize(find.byKey(const ValueKey('prayer-card-4')));
+    final card = tester.getSize(find.byKey(const ValueKey('prayer-card-2')));
     expect(card.width, lessThan(carousel / 2));
     expect(card.height, lessThan(120));
   });
@@ -55,7 +56,7 @@ void main() {
     final countdown = tester.getBottomRight(find.text('-00:55:00'));
     final time = tester.getBottomRight(
       find.descendant(
-        of: find.byKey(const ValueKey('prayer-card-5')),
+        of: find.byKey(const ValueKey('prayer-card-2')),
         matching: find.textContaining(RegExp(r'^\d{1,2}:\d\d [AP]M$')),
       ),
     );
@@ -131,7 +132,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      tester.getTopLeft(find.byKey(const ValueKey('prayer-card-4'))).dx,
+      tester.getTopLeft(find.byKey(const ValueKey('prayer-card-2'))).dx,
       tester.getTopLeft(find.byType(PageView)).dx,
     );
     expect(find.text('Fajr'), findsNothing);
@@ -190,6 +191,39 @@ void main() {
     expect(find.text('Next'), findsNothing);
   });
 
+  testWidgets('the cards follow the clock to a new prayer and a new day', (
+    tester,
+  ) async {
+    usePhone(tester);
+    final c = ProviderContainer(
+      overrides: [
+        nowProvider.overrideWith((ref) => ref.watch(_clock)),
+        prayerSettingsProvider.overrideWith(() => FixedSettings(lahore)),
+      ],
+    );
+    addTearDown(c.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: MaterialApp(home: home(const PrayerCarousel())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Next').hitTestable(), findsOneWidget);
+
+    // 17:30 in Lahore: Maghrib is in progress.
+    c.read(_clock.notifier).state = DateTime.utc(2026, 12, 6, 12, 30);
+    await tester.pumpAndSettle();
+    expect(find.text('Now').hitTestable(), findsOneWidget);
+    expect(find.text('Maghrib').hitTestable(), findsOneWidget);
+
+    // Past the next Fajr: the new prayer day opens at its Fajr.
+    c.read(_clock.notifier).state = DateTime.utc(2026, 12, 7, 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Now').hitTestable(), findsOneWidget);
+    expect(find.text('Fajr').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('without a location invites the user to set one', (tester) async {
     usePhone(tester);
     await tester.pumpWidget(
@@ -198,5 +232,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Prayer Times'), findsOneWidget);
     expect(find.text('Tap to set your location'), findsOneWidget);
+  });
+
+  testWidgets('carousel shows masjid line when enabled', (tester) async {
+    usePhone(tester);
+    // 12:30 in Lahore on Sunday 6 December: Dhuhr in progress.
+    await tester.pumpWidget(
+      app(
+        home(const PrayerCarousel()),
+        lahore,
+        DateTime.utc(2026, 12, 6, 7, 30),
+        masjid: dhuhrMasjid,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final line = find.descendant(
+      of: find.byKey(const ValueKey('prayer-card-2')),
+      matching: find.text('1:30 PM'),
+    );
+    expect(line, findsOneWidget);
+    expect(find.byIcon(Icons.mosque_outlined), findsOneWidget);
+  });
+
+  testWidgets('masjid off hides line and alerts but keeps times', (
+    tester,
+  ) async {
+    usePhone(tester);
+    await tester.pumpWidget(
+      app(
+        home(const PrayerCarousel()),
+        lahore,
+        DateTime.utc(2026, 12, 6, 7, 30),
+        masjid: dhuhrMasjid.copyWith(enabled: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('1:30 PM'), findsNothing);
+    expect(find.byIcon(Icons.mosque_outlined), findsNothing);
+  });
+
+  testWidgets("friday card reads Jumu'ah", (tester) async {
+    usePhone(tester);
+    // 12:30 in Lahore on Friday 11 December.
+    await tester.pumpWidget(
+      app(
+        home(const PrayerCarousel()),
+        lahore,
+        DateTime.utc(2026, 12, 11, 7, 30),
+        masjid: dhuhrMasjid,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text("Jumu'ah"), findsOneWidget);
+    expect(find.text('Dhuhr'), findsNothing);
+    expect(find.text('1:15 PM'), findsOneWidget);
   });
 }

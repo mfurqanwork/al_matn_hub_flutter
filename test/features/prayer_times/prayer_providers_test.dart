@@ -100,8 +100,7 @@ void main() {
     expect(c.read(nextPrayerProvider), isNull);
     expect(c.read(todayPrayersProvider), isNull);
     expect(c.read(prayerWeekProvider), isNull);
-    expect(c.read(upcomingTimesProvider), isNull);
-    expect(c.read(recentTimesProvider), isNull);
+    expect(c.read(prayerDayTimesProvider), isNull);
     expect(c.read(cityDateProvider), isNull);
   });
 
@@ -140,19 +139,13 @@ void main() {
     expect(identical(c.read(prayerMonthProvider(key)), first), isTrue);
   });
 
-  test('upcoming times start with the next time after now', () async {
+  test('the prayer day runs from fajr to the next fajr', () async {
     final c = await container(lahore);
-    // 06:00 UTC = 11:00 in Lahore: Dhuhr next.
-    final up = c.read(upcomingTimesProvider)!;
-    expect(up.length, 6);
-    expect(up.first.slot, PrayerSlot.dhuhr);
-  });
-
-  test('recent times end with the time in progress', () async {
-    final c = await container(lahore);
-    // 11:00 in Lahore: Sunrise has begun, Dhuhr has not.
-    final recent = c.read(recentTimesProvider)!;
-    expect(recent.length, 5);
-    expect(recent.last.slot, PrayerSlot.sunrise);
+    // 11:00 in Lahore on 6 December.
+    final times = c.read(prayerDayTimesProvider)!;
+    expect(times.length, 8);
+    expect(times.first.slot, PrayerSlot.fajr);
+    expect(times.first.day.date, DateTime(2026, 12, 6));
+    expect(times.last.day.date, DateTime(2026, 12, 7));
   });
 }

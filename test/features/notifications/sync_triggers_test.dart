@@ -1,3 +1,5 @@
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/masjid_settings.dart';
 import 'package:al_matn_hub_flutter/features/notifications/data/notification_gateway.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_prefs_notifier.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_sync.dart';
@@ -88,4 +90,17 @@ void main() {
       expect(await startRoute(const NoopNotificationGateway()), '/home');
     },
   );
+
+  testWidgets('masjid settings change re-plans alerts', (tester) async {
+    final (c, counter) = await _pump(tester);
+    await c.read(masjidSettingsProvider.future);
+    await c.read(masjidSettingsProvider.notifier).setEnabled(true);
+    await tester.pumpAndSettle();
+    expect(counter.runs, 2);
+    await c
+        .read(masjidSettingsProvider.notifier)
+        .setRule(PrayerSlot.asr, const MasjidOffset(10));
+    await tester.pumpAndSettle();
+    expect(counter.runs, 3);
+  });
 }

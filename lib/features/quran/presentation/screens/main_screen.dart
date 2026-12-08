@@ -9,7 +9,7 @@ import '../../../prayer_times/domain/location_sync.dart';
 import '../../../updates/domain/update_controller.dart';
 
 /// The bottom tabs' root routes, in tab order.
-const tabRoutes = ['/home', '/quran', '/hadith', '/duas', '/bookmarks'];
+const tabRoutes = ['/home', '/quran', '/hadith', '/duas'];
 
 /// The tab selected at [location]; pages outside the tabs light up Home.
 int tabIndexFor(String location) {
@@ -87,8 +87,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       body: NotificationSyncListener(
         child: HasanatNoteListener(child: widget.child),
       ),
-      // Five labels share a 360 dp bar: past 1.15x, "Bookmarks" no longer
-      // fits under its icon.
+      // Labels stay legible under their icons up to 1.15x.
       bottomNavigationBar: MediaQuery.withClampedTextScaling(
         maxScaleFactor: 1.15,
         child: BottomNavigationBar(
@@ -116,10 +115,6 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             BottomNavigationBarItem(
               icon: tabIcon(3, svg('assets/icons/duas.svg')),
               label: 'Duas',
-            ),
-            BottomNavigationBarItem(
-              icon: tabIcon(4, image('assets/icons/ic_bookmark.png')),
-              label: 'Bookmarks',
             ),
           ],
         ),

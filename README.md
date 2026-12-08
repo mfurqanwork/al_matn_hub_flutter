@@ -64,14 +64,17 @@ chapter, Arabic with English and each hadith's reference number. Bookmark hadith
 - **The city's own time:** times are shown in the city's time zone, with a note when it differs from your phone's.
 - **The right calculation:** the method and Asr method recommended for the city's country (Karachi and Hanafi in
   Pakistan, Umm al-Qura in Saudi Arabia, ISNA in North America…), or any of 22 methods you choose.
+- **My masjid:** add your masjid's congregation times — minutes after the adhan or a fixed time for each prayer, and
+  Jumu'ah — and they show under the adhan everywhere, with optional alerts a few minutes before.
 - Calculated on the phone with [adhan](https://github.com/batoulapps/adhan-js)'s astronomy; works offline.
 
 ### Duas
 
 Hisnul Muslim (*Fortress of the Muslim*, by Sa'id ibn Ali ibn Wahf al-Qahtani) as a grid of categories: the Arabic,
 how many times to say it, the English and the reference for each dua. Search in English or Arabic, star favourites, and
-change the text size. **Morning and Evening Adhkar** have a tap counter and remember how far you got until the next
-Fajr or Asr; Home shows today's progress.
+change the text size. Each dua has an English **transliteration** under the Arabic (search finds it too), and notes on
+when and how often to say it. **Morning and Evening Adhkar** have a tap counter and remember how far you got until the
+next Fajr or Asr; after each prayer, Home offers that prayer's **after-prayer adhkar**.
 
 ### Hasanat
 
@@ -80,9 +83,9 @@ reference — and shows where today's came from, the week, and every rule's sour
 
 ### Notifications
 
-A reminder at each prayer time, and for the morning and evening adhkar, each turned on or off in
-**Settings › Notifications**. They're set on the phone for the week ahead and refreshed whenever you open the app, so
-they work offline; **Exact timing** makes them arrive on the minute.
+A reminder at each prayer time, a few minutes before your masjid's congregation, and for the morning and evening
+adhkar, each turned on or off in **Settings › Notifications**. They're set on the phone for the week ahead and
+refreshed whenever you open the app, so they work offline; **Exact timing** makes them arrive on the minute.
 
 ### Updates without a store
 
@@ -120,6 +123,7 @@ lib/
     hadith/        collections, chapters, reader
     prayer_times/  calculation, cities, location, Prayer Times page
     duas/          Hisnul Muslim: categories, reader, adhkar progress, search
+    hasanat/       deed recording, rules and the Hasanat page
     notifications/ alert planning, scheduling and the Settings section
     settings/      Settings screen
     updates/       GitHub release check and in-app install

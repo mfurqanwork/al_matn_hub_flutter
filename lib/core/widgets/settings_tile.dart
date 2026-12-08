@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 /// A white rounded settings row: icon, title, and either a [trailing]
 /// control (e.g. a switch) or a [value] with a chevron when [onTap] is set,
-/// and a [progress] bar (0 to 1) under the value while something runs.
+/// a [progress] bar (0 to 1) under the value while something runs, and a
+/// [warning] under the value in the error colour.
 class SettingsTile extends StatelessWidget {
   const SettingsTile({
     super.key,
@@ -12,6 +13,7 @@ class SettingsTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.progress,
+    this.warning,
   });
 
   final IconData icon;
@@ -20,6 +22,7 @@ class SettingsTile extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final double? progress;
+  final String? warning;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +64,13 @@ class SettingsTile extends StatelessWidget {
                         fontSize: 13,
                         color: colors.onSurfaceVariant,
                       ),
+                    ),
+                  ],
+                  if (warning != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      warning!,
+                      style: TextStyle(fontSize: 12, color: colors.error),
                     ),
                   ],
                   if (progress != null) ...[

@@ -29,5 +29,7 @@ abstract final class AppConstants {
   static const String prefAdhkarProgressPrefix = 'adhkar_progress_';
   static const String prefDuaFavourites = 'dua_favourites';
   static const String prefDuaFontScale = 'dua_font_scale';
+  static const String prefDuaShowTransliteration = 'dua_show_transliteration';
+  static const String prefMasjidSettings = 'masjid_settings';
   static const String prefShowHasanatNote = 'hasanat_show_while_reading';
 }

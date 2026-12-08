@@ -7,6 +7,8 @@ import 'package:al_matn_hub_flutter/features/hasanat/domain/letter_count.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'dua_fixture.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -70,8 +72,20 @@ void main() {
       expect(book.duas['77']!.quranLetters, 0);
     });
 
-    test('255 english is the ten-times hadith', () {
-      expect(book.duas['255']!.english, contains('ten times'));
+    test('255 says the words, and its note the ten-times reward', () {
+      final dua = book.duas['255']!;
+      expect(dua.english, startsWith('None has the right to be worshipped'));
+      expect(dua.english, isNot(contains('Whoever says')));
+      expect(dua.note, contains('Ten times'));
+    });
+
+    test('duas without a cut keep no instruction in the english', () {
+      for (final id in ['38', '40', '81', '111', '155', '197', '205']) {
+        final english = book.duas[id]!.english;
+        expect(english, isNot(contains(')(')), reason: id);
+        expect(english, isNot(contains('supplication')), reason: id);
+        expect(english, isNot(contains('-here')), reason: id);
+      }
     });
   });
 
@@ -82,5 +96,29 @@ void main() {
     final c = ProviderContainer();
     addTearDown(c.dispose);
     expect(await c.read(duaFavouritesProvider.future), {'69a', '106a', '77'});
+  });
+
+  test('favourite 66 moves to 66a', () async {
+    SharedPreferences.setMockInitialValues({
+      'dua_favourites': ['66', '67', '243'],
+    });
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    expect(await c.read(duaFavouritesProvider.future), {'66a', '67a', '243a'});
+  });
+
+  test('quranLettersFor sums a former id over its parts', () {
+    final book = smallBook();
+    expect(book.formerIds['79'], ['79a', '79b']);
+    expect(book.quranLettersFor('79'), 15);
+    expect(book.quranLettersFor('79a'), 10);
+    expect(book.quranLettersFor('nope'), 0);
+  });
+
+  test('notes and action entries load', () {
+    final book = smallBook();
+    expect(book.duas['79b']!.note, 'After the salam, say:');
+    expect(book.duas['300']!.isAction, isTrue);
+    expect(book.duas['79b']!.isAction, isFalse);
   });
 }

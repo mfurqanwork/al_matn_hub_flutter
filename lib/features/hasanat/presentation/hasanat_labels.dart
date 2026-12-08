@@ -8,9 +8,14 @@ String deedTitle(Deed d) => switch (d.kind) {
   DeedKind.quranPage => 'Quran, page ${d.ref.substring(1)}',
   DeedKind.dua => 'Dua ${d.ref.substring(1)}',
   DeedKind.hadith => _hadithName(d.ref),
-  DeedKind.adhkarSet =>
-    '${d.ref[0].toUpperCase()}${d.ref.substring(1)} adhkar complete',
+  DeedKind.adhkarSet => '${_setName(d.ref)} adhkar complete',
 };
+
+/// `morning` → `Morning`, `after-dhuhr` → `After Dhuhr`.
+String _setName(String ref) => ref
+    .split('-')
+    .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
+    .join(' ');
 
 /// `bukhari:Sahih al-Bukhari 1` → `Sahih al-Bukhari 1`; a ref with no
 /// reference (`bukhari:3/4`) keeps the book.

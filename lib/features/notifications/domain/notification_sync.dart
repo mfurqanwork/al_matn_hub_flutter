@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../prayer_times/domain/masjid_settings.dart';
 import '../../prayer_times/domain/prayer_providers.dart';
 import '../../prayer_times/domain/prayer_schedule.dart';
 import '../../prayer_times/domain/prayer_settings.dart';
@@ -21,6 +22,7 @@ Future<void> syncNotifications({
   required NotificationPrefs prefs,
   required List<PrayerDay>? days,
   required DateTime now,
+  MasjidSettings masjid = const MasjidSettings(),
 }) async {
   if (!prefs.allowed || !await gateway.permissionGranted()) {
     await gateway.cancelAll();
@@ -32,6 +34,7 @@ Future<void> syncNotifications({
     prefs: prefs,
     days: days,
     now: now.add(const Duration(seconds: 5)),
+    masjid: masjid,
   );
   final exact = prefs.exactTiming && await gateway.canScheduleExact();
   final plannedIds = {for (final a in planned) a.id};
@@ -50,36 +53,32 @@ Future<void> syncNotifications({
   }
 }
 
-/// Enough city days to cover the 7×24 h window from [now]; null until a city
-/// is set.
+/// Yesterday through the 7×24 h window from [now]: before Fajr, last
+/// night's Isha and its late alerts still belong to yesterday's prayer day.
+/// Null until a city is set.
 List<PrayerDay>? alertDaysAt(PrayerSettings? settings, DateTime now) {
   final location = settings?.location;
   if (settings == null || location == null) return null;
   final local = tz.TZDateTime.from(now, tz.getLocation(location.timezone));
-  return computePrayerDays(
-    location: location,
-    method: settings.method,
-    asr: settings.asr,
-    from: DateTime(local.year, local.month, local.day),
-    count: 8,
-  );
+  return _daysFrom(settings, DateTime(local.year, local.month, local.day));
 }
 
-/// Enough city days to cover the 7×24 h window from any time today; null
-/// until a city is set.
+/// [alertDaysAt] for the city's date today, rebuilt when that date changes.
 final alertDaysProvider = Provider<List<PrayerDay>?>((ref) {
   final settings = ref.watch(prayerSettingsProvider).value;
-  final location = settings?.location;
   final date = ref.watch(cityDateProvider);
-  if (settings == null || location == null || date == null) return null;
-  return computePrayerDays(
-    location: location,
-    method: settings.method,
-    asr: settings.asr,
-    from: date,
-    count: 8,
-  );
+  if (settings?.location == null || date == null) return null;
+  return _daysFrom(settings!, date);
 });
+
+List<PrayerDay> _daysFrom(PrayerSettings settings, DateTime today) =>
+    computePrayerDays(
+      location: settings.location!,
+      method: settings.method,
+      asr: settings.asr,
+      from: DateTime(today.year, today.month, today.day - 1),
+      count: 9,
+    );
 
 /// The wall clock a sync plans from. Not [nowProvider]: that is the last
 /// tick, which can be days old when the app resumes from the background.
@@ -95,12 +94,14 @@ final notificationSyncProvider = Provider<Future<void> Function()>((ref) {
     final run = last.then((_) async {
       final settings = await ref.read(prayerSettingsProvider.future);
       final prefs = await ref.read(notificationPrefsProvider.future);
+      final masjid = await ref.read(masjidSettingsProvider.future);
       final now = ref.read(notificationClockProvider)();
       await syncNotifications(
         gateway: ref.read(notificationGatewayProvider),
         prefs: prefs,
         days: alertDaysAt(settings, now),
         now: now,
+        masjid: masjid,
       );
     });
     last = run.catchError((_) {});

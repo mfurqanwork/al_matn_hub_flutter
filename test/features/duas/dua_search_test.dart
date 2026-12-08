@@ -19,6 +19,11 @@ void main() {
     expect(searchDuas(book, 'traveling').map((d) => d.id), ['200']);
   });
 
+  test('search matches transliteration ignoring marks', () {
+    expect(searchDuas(book, 'subhanallah').map((d) => d.id), ['200']);
+    expect(searchDuas(book, "asbahal mulku").map((d) => d.id), ['77']);
+  });
+
   test('query shorter than 2 chars returns empty', () {
     expect(searchDuas(book, ' a '), isEmpty);
     expect(searchDuas(book, ''), isEmpty);

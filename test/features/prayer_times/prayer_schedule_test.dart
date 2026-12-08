@@ -306,68 +306,64 @@ void main() {
     ]);
   });
 
-  group('upcomingTimes', () {
+  group('prayerDayTimes', () {
     late final karachi = tz.getLocation('Asia/Karachi');
+    const order = [
+      PrayerSlot.fajr,
+      PrayerSlot.sunrise,
+      PrayerSlot.dhuhr,
+      PrayerSlot.asr,
+      PrayerSlot.maghrib,
+      PrayerSlot.isha,
+      PrayerSlot.qiyam,
+      PrayerSlot.fajr,
+    ];
 
-    test('after Isha: Qiyam, then the next day in order', () {
+    test('prayer day at 11 pm runs fajr to next fajr', () {
       final days = daysFor(lahore, DateTime(2026, 12, 5), 3);
       final now = tz.TZDateTime(karachi, 2026, 12, 6, 23);
-      final up = upcomingTimes(days, now);
-      expect(up.map((u) => u.slot).toList(), [
-        PrayerSlot.qiyam,
-        PrayerSlot.fajr,
-        PrayerSlot.sunrise,
-        PrayerSlot.dhuhr,
-        PrayerSlot.asr,
-        PrayerSlot.maghrib,
-      ]);
-      expect(up[0].previous, days[1].times[PrayerSlot.isha]);
-      expect(up[1].previous, up[0].time);
-      expect(up[1].time, days[2].times[PrayerSlot.fajr]);
+      final times = prayerDayTimes(days, now);
+      expect(times.map((t) => t.slot).toList(), order);
+      expect(times.first.time, days[1].times[PrayerSlot.fajr]);
+      expect(times.first.day.date, DateTime(2026, 12, 6));
+      expect(times.last.time, days[2].times[PrayerSlot.fajr]);
+      expect(times.last.day.date, DateTime(2026, 12, 7));
+      for (var i = 1; i < times.length; i++) {
+        expect(times[i].time.isAfter(times[i - 1].time), isTrue);
+      }
     });
 
-    test("after midnight, last night's Qiyam is still ahead", () {
+    test("prayer day at 1 am is yesterday's", () {
       final days = daysFor(lahore, DateTime(2026, 12, 6), 3);
-      final now = tz.TZDateTime(karachi, 2026, 12, 7, 0, 30);
-      final up = upcomingTimes(days, now);
-      expect(up.first.slot, PrayerSlot.qiyam);
-      expect(up.first.time, days[0].times[PrayerSlot.qiyam]);
-      expect(up.first.previous, days[0].times[PrayerSlot.isha]);
+      final now = tz.TZDateTime(karachi, 2026, 12, 7, 1);
+      final times = prayerDayTimes(days, now);
+      expect(times.map((t) => t.slot).toList(), order);
+      expect(times.first.time, days[0].times[PrayerSlot.fajr]);
+      expect(times[6].time, days[0].times[PrayerSlot.qiyam]);
+      expect(times.last.time, days[1].times[PrayerSlot.fajr]);
     });
 
-    test('count limits the list', () {
-      final days = daysFor(lahore, DateTime(2026, 12, 5), 3);
-      final now = tz.TZDateTime(karachi, 2026, 12, 6, 11);
-      expect(upcomingTimes(days, now, count: 3).length, 3);
-      expect(upcomingTimes(days, now).first.slot, PrayerSlot.dhuhr);
-    });
-  });
-
-  group('recentTimes', () {
-    late final karachi = tz.getLocation('Asia/Karachi');
-
-    test('the times before now, oldest first, ending with the current one', () {
-      final days = daysFor(lahore, DateTime(2026, 12, 5), 3);
-      final now = tz.TZDateTime(karachi, 2026, 12, 6, 12, 30);
-      final recent = recentTimes(days, now);
-      expect(recent.map((r) => r.slot).toList(), [
-        PrayerSlot.isha,
-        PrayerSlot.qiyam,
-        PrayerSlot.fajr,
-        PrayerSlot.sunrise,
-        PrayerSlot.dhuhr,
-      ]);
-      expect(recent.first.time, days[0].times[PrayerSlot.isha]);
-      expect(recent.last.time, days[1].times[PrayerSlot.dhuhr]);
+    test('prayer day moves on at fajr', () {
+      final days = daysFor(lahore, DateTime(2026, 12, 6), 3);
+      final fajr7 = days[1].times[PrayerSlot.fajr]!;
+      final before = prayerDayTimes(
+        days,
+        fajr7.subtract(const Duration(minutes: 1)),
+      );
+      expect(before.first.time, days[0].times[PrayerSlot.fajr]);
+      final after = prayerDayTimes(days, fajr7);
+      expect(after.first.time, fajr7);
+      expect(after.last.time, days[2].times[PrayerSlot.fajr]);
     });
 
-    test('count limits the list', () {
-      final days = daysFor(lahore, DateTime(2026, 12, 5), 3);
-      final now = tz.TZDateTime(karachi, 2026, 12, 6, 12, 30);
-      expect(recentTimes(days, now, count: 2).map((r) => r.slot).toList(), [
-        PrayerSlot.sunrise,
-        PrayerSlot.dhuhr,
-      ]);
+    test('without the next fajr the day ends at qiyam; before any, empty', () {
+      final days = daysFor(lahore, DateTime(2026, 12, 6), 1);
+      final now = tz.TZDateTime(karachi, 2026, 12, 6, 12);
+      expect(prayerDayTimes(days, now).length, 7);
+      expect(
+        prayerDayTimes(days, tz.TZDateTime(karachi, 2026, 12, 6, 3)),
+        isEmpty,
+      );
     });
   });
 }

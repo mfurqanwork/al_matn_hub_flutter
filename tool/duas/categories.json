@@ -382,5 +382,27 @@
         132
       ]
     }
-  ]
+  ],
+  "afterPrayer": {
+    "chapterId": 25,
+    "rules": {
+      "70": {
+        "repeat": {
+          "fajr": 3,
+          "maghrib": 3
+        }
+      },
+      "72": {
+        "prayers": [
+          "fajr",
+          "maghrib"
+        ]
+      },
+      "73": {
+        "prayers": [
+          "fajr"
+        ]
+      }
+    }
+  }
 }
