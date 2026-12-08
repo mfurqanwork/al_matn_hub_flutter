@@ -93,3 +93,12 @@ final allTimeHasanatProvider = Provider<int>(
   (ref) =>
       ref.watch(deedTotalsProvider).values.fold(0, (sum, t) => sum + t.hasanat),
 );
+
+/// Today's deeds, oldest first.
+final todayDeedsProvider = Provider<List<Deed>>((ref) {
+  final today = dayKey(ref.watch(deedClockProvider)());
+  return [
+    for (final d in ref.watch(deedsProvider).value ?? const <Deed>[])
+      if (d.day == today) d,
+  ];
+});
