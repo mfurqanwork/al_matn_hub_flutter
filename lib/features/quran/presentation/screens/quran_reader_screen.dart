@@ -5,6 +5,10 @@ import 'package:qcf_quran_plus/qcf_quran_plus.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../../../../core/utils/quran_helpers.dart';
+import '../../../hasanat/data/deed_recorder.dart';
+import '../../../hasanat/data/hasanat_providers.dart';
+import '../../../hasanat/domain/reading_gate.dart';
+import '../../../hasanat/presentation/dwell_tracker.dart';
 import '../providers/quran_reader_notifier.dart';
 
 // ── Medinah Mushaf Color Palette ─────────────────────────────────────────────
@@ -24,14 +28,51 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   bool _didSyncInitialPage = false;
   late final PageController _externalController;
 
+  // A page counts once it has been on screen for its reading time.
+  late final DwellTracker _dwell;
+  late final DeedRecorder _recorder;
+  List<int>? _pageLetters;
+
   @override
   void initState() {
     super.initState();
     _externalController = PageController(initialPage: widget.initialPage - 1);
+    _dwell = DwellTracker(ref.read(deedClockProvider));
+    _recorder = ref.read(deedRecorderProvider.notifier);
+    _showPage(widget.initialPage);
+    ref.read(pageLettersProvider.future).then((letters) {
+      _pageLetters = letters;
+      // Re-time the page on screen with its own letters.
+      final key = _dwell.current;
+      if (mounted && key != null) {
+        _dwell.show(key, _minimumFor(int.parse(key.substring(1))));
+      }
+    }, onError: (_) {});
+  }
+
+  Duration _minimumFor(int page) {
+    final letters = _pageLetters;
+    // Until the table loads, time pages as the longest page.
+    return quranPageMinimum(letters == null ? 693 : letters[page - 1]);
+  }
+
+  void _showPage(int page) => _dwell.show('p$page', _minimumFor(page));
+
+  void _leavePage() {
+    final key = _dwell.leave();
+    if (key != null) _recorder.recordQuranPage(int.parse(key.substring(1)));
+  }
+
+  void _pageChanged(int page) {
+    if (_dwell.current == 'p$page') return;
+    _leavePage();
+    _showPage(page);
   }
 
   @override
   void dispose() {
+    _leavePage();
+    _dwell.dispose();
     _externalController.dispose();
     super.dispose();
   }
@@ -146,6 +187,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                 topBar: _MushafPageHeader(),
                 bottomBar: _MushafFooter(),
                 onPageChanged: (p) {
+                  _pageChanged(p);
                   ref.read(quranReaderNotifierProvider.notifier).updatePage(p);
                 },
                 onLongPress: (surahNumber, verseNumber, details) {
