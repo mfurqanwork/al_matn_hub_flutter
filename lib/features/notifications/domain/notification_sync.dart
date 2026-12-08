@@ -53,36 +53,32 @@ Future<void> syncNotifications({
   }
 }
 
-/// Enough city days to cover the 7×24 h window from [now]; null until a city
-/// is set.
+/// Yesterday through the 7×24 h window from [now]: before Fajr, last
+/// night's Isha and its late alerts still belong to yesterday's prayer day.
+/// Null until a city is set.
 List<PrayerDay>? alertDaysAt(PrayerSettings? settings, DateTime now) {
   final location = settings?.location;
   if (settings == null || location == null) return null;
   final local = tz.TZDateTime.from(now, tz.getLocation(location.timezone));
-  return computePrayerDays(
-    location: location,
-    method: settings.method,
-    asr: settings.asr,
-    from: DateTime(local.year, local.month, local.day),
-    count: 8,
-  );
+  return _daysFrom(settings, DateTime(local.year, local.month, local.day));
 }
 
-/// Enough city days to cover the 7×24 h window from any time today; null
-/// until a city is set.
+/// [alertDaysAt] for the city's date today, rebuilt when that date changes.
 final alertDaysProvider = Provider<List<PrayerDay>?>((ref) {
   final settings = ref.watch(prayerSettingsProvider).value;
-  final location = settings?.location;
   final date = ref.watch(cityDateProvider);
-  if (settings == null || location == null || date == null) return null;
-  return computePrayerDays(
-    location: location,
-    method: settings.method,
-    asr: settings.asr,
-    from: date,
-    count: 8,
-  );
+  if (settings?.location == null || date == null) return null;
+  return _daysFrom(settings!, date);
 });
+
+List<PrayerDay> _daysFrom(PrayerSettings settings, DateTime today) =>
+    computePrayerDays(
+      location: settings.location!,
+      method: settings.method,
+      asr: settings.asr,
+      from: DateTime(today.year, today.month, today.day - 1),
+      count: 9,
+    );
 
 /// The wall clock a sync plans from. Not [nowProvider]: that is the last
 /// tick, which can be days old when the app resumes from the background.

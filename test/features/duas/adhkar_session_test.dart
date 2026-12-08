@@ -8,8 +8,10 @@ import 'package:al_matn_hub_flutter/features/duas/domain/dua_providers.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/duas_prefs_notifier.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_sync.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/masjid_settings.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_location.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -357,5 +359,56 @@ void main() {
       await n.markRead('300');
       expect(c.read(currentAfterPrayerProvider), isNull);
     });
+    test('after isha stays due at 1 am with the real day list', () async {
+      SharedPreferences.setMockInitialValues({});
+      final oneAm = tz.TZDateTime(
+        tz.getLocation('Asia/Karachi'),
+        2026,
+        12,
+        8,
+        1,
+      );
+      final c = ProviderContainer(
+        overrides: [
+          nowProvider.overrideWithValue(oneAm),
+          prayerSettingsProvider.overrideWith(() => _CitySettings(bahawalpur)),
+          duaBookProvider.overrideWith((ref) async => smallBook()),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(currentAfterPrayerProvider, (_, _) {});
+      await c.read(prayerSettingsProvider.future);
+      await c.read(duaBookProvider.future);
+      await c.read(masjidSettingsProvider.future);
+      await c.read(adhkarProgressProvider(AdhkarKind.afterIsha).future);
+      expect(c.read(currentAfterPrayerProvider), AdhkarKind.afterIsha);
+    });
+
+    test(
+      'alert days start the day before, for late alerts from last night',
+      () {
+        final halfPastMidnight = tz.TZDateTime(
+          tz.getLocation('Asia/Karachi'),
+          2026,
+          12,
+          8,
+          0,
+          30,
+        );
+        final days = alertDaysAt(
+          const PrayerSettings(location: bahawalpur),
+          halfPastMidnight,
+        )!;
+        expect(days.first.date, DateTime(2026, 12, 7));
+      },
+    );
   });
+}
+
+class _CitySettings extends PrayerSettingsNotifier {
+  _CitySettings(this.location);
+  final PrayerLocation location;
+
+  @override
+  Future<PrayerSettings> build() async => PrayerSettings(location: location);
 }
