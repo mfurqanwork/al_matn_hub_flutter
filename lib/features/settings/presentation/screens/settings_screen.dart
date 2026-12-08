@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/settings_tile.dart';
+import '../../../hasanat/data/habit_providers.dart';
+import '../../../hasanat/presentation/screens/habit_goals_screen.dart';
 import '../../../hasanat/presentation/widgets/hasanat_note_switch_tile.dart';
 import '../../../prayer_times/domain/hijri_date.dart';
 import '../../../prayer_times/domain/location_sync.dart';
@@ -159,6 +161,16 @@ class SettingsScreen extends ConsumerWidget {
                 const _SectionHeader('Notifications'),
                 const NotificationSettingsSection(),
                 const _SectionHeader('Hasanat'),
+                SettingsTile(
+                  icon: Icons.flag_rounded,
+                  title: 'Daily goal',
+                  value: switch (ref.watch(habitGoalsProvider).value) {
+                    final goals? => habitGoalsSummary(goals),
+                    null => null,
+                  },
+                  onTap: () => context.push('/settings/habits'),
+                ),
+                const SizedBox(height: 8),
                 const HasanatNoteSwitchTile(),
                 const _SectionHeader('App'),
                 const UpdateTile(),
