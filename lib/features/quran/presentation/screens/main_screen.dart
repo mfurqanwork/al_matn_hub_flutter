@@ -97,7 +97,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           onTap: (index) => _onItemTapped(index, context),
           selectedItemColor: context.palette.emerald,
           unselectedItemColor: Colors.grey,
-          backgroundColor: Colors.white70,
+          backgroundColor: context.palette.card.withValues(alpha: 0.7),
           selectedFontSize: 12,
           unselectedFontSize: 11,
           items: [

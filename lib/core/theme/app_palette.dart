@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+/// The deep emerald behind white text: tap counters, today's timetable row,
+/// the Now badge. The same in both themes, since the dark theme's primary is
+/// too pale to carry white.
+const emeraldFill = Color(0xFF176348);
+
 /// The app's named colours, light and dark. Read with `context.palette`.
 /// Colours that are the same in both modes (white on the emerald banners,
 /// the banners themselves) stay where they are.

@@ -5,6 +5,7 @@ import 'package:al_matn_hub_flutter/core/theme/app_palette.dart';
 import 'package:al_matn_hub_flutter/core/theme/app_theme.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_providers.dart';
 import 'package:al_matn_hub_flutter/features/duas/presentation/screens/duas_home_screen.dart';
+import 'package:al_matn_hub_flutter/features/duas/presentation/widgets/tap_counter.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/data/deed_store.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/data/hasanat_providers.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/domain/hasanat_rules.dart';
@@ -13,9 +14,11 @@ import 'package:al_matn_hub_flutter/features/notifications/domain/notification_s
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/location_sync.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings.dart';
+import 'package:al_matn_hub_flutter/features/prayer_times/presentation/screens/monthly_timetable_screen.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:al_matn_hub_flutter/features/quran/presentation/screens/bookmarks_screen.dart';
 import 'package:al_matn_hub_flutter/features/quran/presentation/screens/home_screen.dart';
+import 'package:al_matn_hub_flutter/features/quran/presentation/screens/main_screen.dart';
 import 'package:al_matn_hub_flutter/features/quran/presentation/screens/quran_reader_screen.dart';
 import 'package:al_matn_hub_flutter/features/settings/presentation/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -90,6 +93,37 @@ List<String> _darkText(WidgetTester tester) => [
         when c.a > 0.5 && c.computeLuminance() < 0.03)
       r.text.toPlainText(),
 ];
+
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance(), lb = b.computeLuminance();
+  return (la > lb ? la + 0.05 : lb + 0.05) / (la > lb ? lb + 0.05 : la + 0.05);
+}
+
+/// White text whose nearest filled box gives it under 4.5:1 contrast.
+List<String> _whiteOnPale(WidgetTester tester) {
+  final hits = <String>[];
+  for (final e in find.byType(RichText).evaluate()) {
+    final r = e.renderObject! as RenderParagraph;
+    final c = r.text.style?.color;
+    if (c == null || c.computeLuminance() < 0.9) continue;
+    Color? fill;
+    e.visitAncestorElements((a) {
+      final w = a.widget;
+      if (w is Material && w.type != MaterialType.transparency) fill = w.color;
+      if (w is Container && w.decoration is BoxDecoration) {
+        fill = (w.decoration! as BoxDecoration).color;
+      }
+      if (w is DecoratedBox && w.decoration is BoxDecoration) {
+        fill = (w.decoration as BoxDecoration).color;
+      }
+      return fill == null;
+    });
+    if (fill case final f? when _contrast(c, f) < 4.5) {
+      hits.add(r.text.toPlainText());
+    }
+  }
+  return hits;
+}
 
 void main() {
   setUpAll(() {
@@ -171,5 +205,29 @@ void main() {
             .color!;
     expect(badge('Now'), const Color(0xFF176348));
     expect(badge('Next'), const Color(0xFF785D28));
+  });
+  testWidgets('dark mode tap counter keeps its count readable', (tester) async {
+    await _pumpDark(
+      tester,
+      Scaffold(
+        body: Center(child: TapCounter(total: 3, left: 2, onTap: () {})),
+      ),
+    );
+    expect(_whiteOnPale(tester), isEmpty);
+  });
+
+  testWidgets('dark mode timetable today row stays readable', (tester) async {
+    await _pumpDark(tester, const MonthlyTimetableScreen());
+    tester.takeException();
+    expect(_whiteOnPale(tester), isEmpty);
+  });
+
+  testWidgets('dark mode tab bar is dark', (tester) async {
+    await _pumpDark(tester, const MainScreen(child: SizedBox()));
+    final bar = tester.widget<BottomNavigationBar>(
+      find.byType(BottomNavigationBar),
+    );
+    final bg = bar.backgroundColor ?? AppPalette.dark.card;
+    expect(bg.computeLuminance(), lessThan(0.2));
   });
 }

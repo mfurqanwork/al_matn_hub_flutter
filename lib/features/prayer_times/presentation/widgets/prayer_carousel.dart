@@ -193,7 +193,7 @@ String _countdown(Duration d) {
 
 /// The badges sit on the green card art, which is the same in both
 /// themes, so they keep the light theme's emerald and gold.
-const _nowBadge = Color(0xFF176348);
+const _nowBadge = emeraldFill;
 const _nextBadge = Color(0xFF785D28);
 
 /// The badge, the name and the time, with [corner] at the top right and

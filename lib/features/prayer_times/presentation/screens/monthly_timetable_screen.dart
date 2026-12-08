@@ -426,7 +426,6 @@ class _DayRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
     Widget cell(String s, {required Color colour, bool bold = false}) => _fit(
       Text(
         s,
@@ -484,7 +483,7 @@ class _DayRow extends StatelessWidget {
     return Container(
       key: rowKey,
       decoration: BoxDecoration(
-        color: isToday ? primary : null,
+        color: isToday ? emeraldFill : null,
         border: Border(bottom: BorderSide(color: context.palette.divider)),
       ),
       child: KeyedSubtree(

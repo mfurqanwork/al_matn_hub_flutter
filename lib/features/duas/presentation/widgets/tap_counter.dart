@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_palette.dart';
+
 /// The 72 dp round counter under a dua: the repeats left, with a ring that
 /// fills as they are said.
 class TapCounter extends StatelessWidget {
@@ -16,14 +18,13 @@ class TapCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
     final done = total == 0 ? 1.0 : (total - left) / total;
     return Semantics(
       button: true,
       label: '$left of $total left. Tap to count.',
       excludeSemantics: true,
       child: Material(
-        color: primary,
+        color: emeraldFill,
         shape: const CircleBorder(),
         elevation: 2,
         child: InkWell(
