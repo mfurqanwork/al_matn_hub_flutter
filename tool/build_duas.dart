@@ -8,9 +8,10 @@
 // the book's evening variants are configured in tool/duas/*.json, as are the
 // split tasbih counters, the words recited for repeated duas and English
 // fixes, and the notes that move instructions out of the Arabic
-// (tool/duas/notes.json). Quranic verses come from qcf_quran_plus. Writes
-// tool/duas_evening_review.md, tool/duas_quranic_review.md and
-// tool/duas_notes_review.md for a person to check.
+// (tool/duas/notes.json). Transliteration comes from the Hugging Face rows,
+// with cuts and hand-written lines in tool/duas/transliteration.json.
+// Quranic verses come from qcf_quran_plus. Writes tool/duas_*_review.md
+// for a person to check.
 import 'dart:convert';
 import 'dart:io';
 
@@ -84,6 +85,7 @@ void _build() {
     recited: read('tool/duas/recited.json'),
     englishFixes: read('tool/duas/english_fixes.json'),
     notes: read('tool/duas/notes.json'),
+    transliterations: read('tool/duas/transliteration.json'),
     verses: versesFromQcfSource(qcfDataFile().readAsStringSync()),
   );
   if (result.missingRecited.isNotEmpty) {
@@ -93,12 +95,23 @@ void _build() {
     );
   }
 
+  if (result.missingTransliteration.isNotEmpty) {
+    throw StateError(
+      'Duas with no transliteration (add them to '
+      'tool/duas/transliteration.json): '
+      '${result.missingTransliteration.join(', ')}',
+    );
+  }
+
   final asset = File('assets/duas/hisnul_muslim.json');
   asset.parent.createSync(recursive: true);
   asset.writeAsStringSync(jsonEncode(result.json));
   File('tool/duas_evening_review.md').writeAsStringSync(result.eveningReview);
   File('tool/duas_quranic_review.md').writeAsStringSync(result.quranicReview);
   File('tool/duas_notes_review.md').writeAsStringSync(result.notesReview);
+  File(
+    'tool/duas_transliteration_review.md',
+  ).writeAsStringSync(result.transliterationReview);
 
   final duas = (result.json['duas'] as List).length;
   stdout

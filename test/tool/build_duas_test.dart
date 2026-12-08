@@ -140,6 +140,7 @@ DuaBookResult build({
   Map<String, dynamic> recited = const {},
   Map<String, dynamic> englishFixes = const {},
   Map<String, dynamic> notes = const {},
+  Map<String, dynamic> transliterations = const {},
   List<QuranVerse> verses = const [],
 }) => convertDuaBook(
   enIndex: enIndex,
@@ -152,6 +153,7 @@ DuaBookResult build({
   recited: recited,
   englishFixes: englishFixes,
   notes: notes,
+  transliterations: transliterations,
   verses: verses,
 );
 
@@ -518,6 +520,89 @@ void main() {
     });
   });
 
+  group('transliteration', () {
+    test('simplify strips scholarly marks', () {
+      expect(
+        simplifyTransliteration("Alḥamdu lillāhil-ladhī 'aḥyānā \nba`da"),
+        "Alhamdu lillahil-ladhi 'ahyana ba'da",
+      );
+      expect(simplifyTransliteration('ş ţ ž ĥ á đ î â û'), 's t z h a d i a u');
+      expect(
+        simplifyTransliteration('ṣ ḍ ṭ ẓ Ā Ī Ū ʿ ʾ ‘ ’'),
+        "s d t z A I U ' ' ' '",
+      );
+    });
+
+    test('reference rows give the first block without instruction lines', () {
+      expect(
+        transliterationFromReference(
+          "Subḥānallāh,\nwalḥamdu lillāh,\n(each said thirty-three times)\n"
+          'Lā ilāha illallāh.\n\nGlory is to Allah.\n\nReference:\nMuslim',
+        ),
+        'Subhanallah, walhamdu lillah, La ilaha illallah.',
+      );
+      expect(transliterationFromReference('--\n\nAllah said...'), isNull);
+    });
+
+    test('the build adds it from the reference row', () {
+      final r = build();
+      expect(dua(r, '1')['transliteration'], 'Alhamdu...');
+      expect(r.missingTransliteration, containsAll(['2', '93', '97']));
+    });
+
+    test('an entry replaces it and hand-written ones are listed', () {
+      final r = build(
+        transliterations: {
+          '1': 'Alhamdu lillah.',
+          '2': {'text': "La ilaha illallah.", 'hand': true},
+        },
+      );
+      expect(dua(r, '1')['transliteration'], 'Alhamdu lillah.');
+      expect(dua(r, '2')['transliteration'], 'La ilaha illallah.');
+      expect(r.missingTransliteration, isNot(contains('2')));
+      expect(r.transliterationReview, contains('## 2 (written by hand)'));
+      expect(r.transliterationReview, contains('## 1'));
+    });
+
+    test('split parts use their own transliteration', () {
+      final r = build(
+        splits: {
+          '1': [
+            {'id': '1a', 'arabic': 'الحَمْـدُ', 'english': '', 'repeat': 1},
+          ],
+        },
+        transliterations: {'1a': 'Alhamdu'},
+      );
+      expect(dua(r, '1a')['transliteration'], 'Alhamdu');
+    });
+
+    test('a split part without its own is missing, not the whole', () {
+      final r = build(
+        splits: {
+          '1': [
+            {'id': '1a', 'arabic': 'الحَمْـدُ', 'english': '', 'repeat': 1},
+          ],
+        },
+      );
+      expect(dua(r, '1a').containsKey('transliteration'), isFalse);
+      expect(r.missingTransliteration, contains('1a'));
+    });
+
+    test('action entries have none', () {
+      final r = build(
+        notes: {
+          '1': {'kind': 'action', 'note': 'Do it.'},
+        },
+      );
+      expect(dua(r, '1').containsKey('transliteration'), isFalse);
+      expect(r.missingTransliteration, isNot(contains('1')));
+    });
+
+    test('an entry for a dua that no longer exists throws', () {
+      expect(() => build(transliterations: {'999': 'x'}), throwsStateError);
+    });
+  });
+
   group('shipped book', () {
     final asset =
         jsonDecode(File('assets/duas/hisnul_muslim.json').readAsStringSync())
@@ -548,6 +633,11 @@ void main() {
         'عقب كل صلاه',
         'بعد السلام',
         'قال النبي',
+        'فليقل',
+        'من قال',
+        'فتعوذوا',
+        'افضل الدعاء',
+        'الباقيات الصالحات',
         'وقال صلي الله',
       ];
       final left = [
@@ -558,6 +648,29 @@ void main() {
                 '${d['id']}: $w',
       ];
       expect(left, isEmpty);
+    });
+
+    test('every non-action dua has a transliteration', () {
+      final missing = [
+        for (final d in duas.values)
+          if (d['kind'] != 'action' &&
+              ((d['transliteration'] as String?) ?? '').trim().isEmpty)
+            d['id'],
+      ];
+      expect(missing, isEmpty);
+      expect(duas['69a']!['transliteration'], 'Subhanallah.');
+      expect(
+        duas['66b']!['transliteration'],
+        startsWith('Allahumma antas-salam'),
+      );
+      final marked = [
+        for (final d in duas.values)
+          if (RegExp(
+            r"[^A-Za-z' ,.;:!?\-\[\]()]",
+          ).hasMatch((d['transliteration'] as String?) ?? ''))
+            d['id'],
+      ];
+      expect(marked, isEmpty);
     });
 
     test('shipped repeats match their notes', () {
