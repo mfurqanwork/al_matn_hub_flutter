@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/compact_banner_tile.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
+import '../../data/habit_providers.dart';
 import '../../data/hasanat_providers.dart';
 import '../../domain/hasanat_format.dart';
 
@@ -19,9 +20,11 @@ class HasanatHomeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayTotalsProvider);
     if (compact) {
+      final streak = ref.watch(habitStatusProvider)?.streak ?? 0;
       return CompactBannerTile(
         title: "Today's hasanat",
         value: groupThousands(today.hasanat),
+        subtitle: streak > 0 ? '✦ $streak-day streak' : null,
         icon: SvgPicture.asset(
           'assets/icons/hasanat.svg',
           width: 18,

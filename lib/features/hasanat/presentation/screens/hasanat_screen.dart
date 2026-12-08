@@ -8,6 +8,7 @@ import '../../domain/day_totals.dart';
 import '../../domain/hasanat_format.dart';
 import '../../domain/hasanat_rules.dart';
 import '../hasanat_labels.dart';
+import '../widgets/habits_card.dart';
 import '../widgets/hasanat_app_bar.dart';
 import '../widgets/source_icon.dart';
 
@@ -216,6 +217,7 @@ class _TodayTab extends ConsumerWidget {
       key: const ValueKey('hasanat-today-list'),
       padding: const EdgeInsets.all(16),
       children: [
+        const HabitsCard(),
         for (final s in DeedSource.values)
           _card(
             child: ListTile(
