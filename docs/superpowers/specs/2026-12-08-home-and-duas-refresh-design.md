@@ -14,7 +14,8 @@ Make Home the one place that says what's due now, with less scrolling, and make 
 2. **Home layout B (chosen from mockups):**
    - The card for what's due now spans the full width at the top.
    - The other cards sit in a 2-column grid of compact tiles.
-   - Quick actions become a 3×2 row of small tiles: Quran, Hadith, Duas, Bookmarks, Hasanat, Prayer times.
+   - Quick actions become a 4-column grid of small tiles: Quran, Hadith, Duas, Bookmarks, then Hasanat, Prayer times, Settings.
+   - The settings button at the top right gets a tinted round background, so it reads as a button.
 3. **After-prayer adhkar:**
    - A Home card appears from each prayer's time until the set for that prayer is finished or the next prayer comes in (the user's choice).
    - The card opens the after-prayer duas in the version for that prayer.
@@ -121,16 +122,21 @@ Top to bottom:
    - Today's hasanat;
    - Continue Quran;
    - Continue Hadith, when there is one.
-4. **Quick actions:** 6 small tiles in 3 columns:
+4. **Quick actions:** 7 small tiles in 4 columns (4 + 3):
    - Quran (`/quran`), Hadith (`/hadith`) and Duas (`/duas`) use `go`, as the tab banners do;
-   - Bookmarks (`/bookmarks`), Hasanat (`/hasanat`) and Prayer times (`/prayer-times`) use `push`.
+   - Bookmarks (`/bookmarks`), Hasanat (`/hasanat`), Prayer times (`/prayer-times`) and Settings (`/settings`) use `push`.
+   - Labels wrap to two lines rather than clip. The tests check 1.3×.
+
+**Settings button:** the app bar's settings icon (`ic_settings.png`) sits in a round tinted background: the theme's primary at about 10% opacity, 40 dp, with the icon at 24. It keeps the "Settings" tooltip.
 
 **The compact tile:**
 - It keeps `ContinueReadingBanner`'s look: the `home_bg.svg` emerald background, radius 20 and the green shadow.
 - Inside are a 30 dp white-20% circle with the 18–24 dp icon, a bold 13–14 title and a white70 subtitle. Today's hasanat shows its number in gold (#F3D488).
 - It is a new shared widget beside `ContinueReadingBanner` in `lib/core/widgets/`, used by every grid tile.
 - **The wide card** is `ContinueReadingBanner` as it is today, the same as the current Home banners.
-- **Quick-action tiles** follow the chosen mockup: white cards, rounded 14, a light shadow, the app's own icon on top (the Quran, Hadith, Duas and Hasanat icons; a bookmark and a mosque/clock icon for the other two) and a bold 11–12 label. They are the existing `_ActionCard` made smaller for 3 columns, not the emerald tile.
+- **Quick-action tiles** follow the chosen mockup: white cards, rounded 14, a light shadow, the app's own icon on top and a bold 11–12 label.
+  - The Quran, Hadith, Duas and Hasanat tiles use the app's own icons, and Settings uses `ic_settings.png`. Bookmarks and Prayer times use a bookmark and a mosque/clock icon.
+  - They are the existing `_ActionCard` made smaller for 4 columns, not the emerald tile.
 - Text grows at large text sizes without overflowing. The tests check 1.3×.
 
 ### 3. After-prayer adhkar
@@ -216,7 +222,10 @@ Top to bottom:
 
 ### 7. Masjid times
 
-- **Settings › My masjid** is a new page, opened from a "My masjid" row in Settings' Prayer times section.
+- **Settings › My masjid** is a new page, opened from a "My masjid" row in Settings' Prayer times section. It is for one masjid, the one you go to.
+  - A **"Show masjid times"** switch at the top, off by default.
+    - When it's off, masjid times show nowhere: no Home line, no Masjid column, no masjid alerts, and the after-prayer card is timed by the adhan.
+    - Everything below it stays saved, so turning it back on restores it all.
   - An optional **masjid name**.
   - Six rows: Fajr, Dhuhr, Asr, Maghrib, Isha and **Jumu'ah**. Each row is one of:
     - **Off** (the default);
@@ -231,11 +240,12 @@ Top to bottom:
   - Sunrise and Qiyam have none.
   - It is a pure function in `prayer_times/domain`, tested across a DST change.
 - **Where it shows:**
+  - Only while "Show masjid times" is on.
   - **Prayer times page and monthly timetable:** a "Masjid" column beside the adhan times, shown only when at least one row is set. A blank cell means no time is set for that prayer.
   - **Home's prayer cards:** a compact line under the time, with a small masjid icon and the masjid time, e.g. "🕌 1:30 PM". It appears only when that prayer has a masjid time.
   - **Prayer times quick action** on Home, as planned.
 - **Notifications** (Settings › Notifications › Prayer alerts):
-  - Each prayer's single switch becomes two switches, **At adhan** and **Before masjid**. "Before masjid" is shown only when that prayer has a masjid time, and is off by default. Existing "at adhan" choices carry over.
+  - Each prayer's single switch becomes two switches, **At adhan** and **Before masjid**. "Before masjid" is shown only while masjid times are on and that prayer has a masjid time. It is off by default. Existing "at adhan" choices carry over.
   - One **"Minutes before masjid"** setting for all prayers: 5, 10, 15, 20 or 30, default 10.
   - The masjid alert reads "Dhuhr at Masjid Al-Noor in 10 minutes", or "Dhuhr at the masjid in 10 minutes" when there's no name. On Fridays it says "Jumu'ah" and uses the Jumu'ah time.
   - It goes on the prayer-alerts channel, opens `/home`, and uses a new notification kind per prayer (or one kind with a per-prayer switch). Its Settings switch comes with it, as `notification_types.dart` says.
@@ -270,7 +280,8 @@ The research output doesn't exist yet. Writing `notes.json` and `transliteration
 - The three Quls stay one counter of rounds (#70, #76, #99), rather than three split counters.
 - Old dua ids in hasanat history resolve through `formerIds`; stored deeds aren't rewritten.
 - The transliteration switch and text size go in a new "Aa" sheet in the reader.
-- Masjid times: one shared "minutes before" setting (default 10), not one per prayer. "Before masjid" is off by default. A fixed time before the adhan warns but still shows.
+- Quick actions: 7 tiles in 4 columns (4 + 3) once Settings is added, rather than 3 columns with a lone seventh tile.
+- Masjid times: a master "Show masjid times" switch, off by default, keeps the saved times when off. One shared "minutes before" setting (default 10), not one per prayer. "Before masjid" is off by default. A fixed time before the adhan warns but still shows.
 - The masjid alert doubles the daily alerts and shortens the scheduled window to about 4 days. Accepted, with the existing refresh and keep-going notice.
 - On Fridays, Jumu'ah replaces Dhuhr's masjid time, card title and alert. With no Jumu'ah time set, Friday uses Dhuhr's own masjid setting.
 - Dua content gets a second, independent review pass against the source before the PR. Then it ships once CI passes, like 1.5.0.
