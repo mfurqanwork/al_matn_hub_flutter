@@ -16,6 +16,7 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 - Morning adhkar that are said differently in the evening now have their own evening text (أمسينا, هذه الليلة and so on), with matching English and transliteration.
 - Every dua now carries full harakat, including the phrases and parts that had bare letters.
+- **Settings › Notifications** groups prayer alerts by prayer: each prayer has its own heading with the adhan switch and then the masjid switch.
 ## [1.6.0] - 2026-12-08
 
 ### Added

@@ -64,7 +64,8 @@ class NotificationSettingsSection extends ConsumerWidget {
       final prayer = _masjidPrayer[type.kind];
       if (prayer != null && !(masjidOn && _hasTime(masjid, prayer))) continue;
       if (type.group != group) {
-        if (group == 'Prayer alerts' && masjidOn) {
+        // After the last prayer's group, the one minutes-before row.
+        if (group == _lastPrayerGroup && masjidOn) {
           rows
             ..add(const SizedBox(height: 8))
             ..add(_minutesBefore(context, masjid, ref));
@@ -76,6 +77,7 @@ class NotificationSettingsSection extends ConsumerWidget {
       }
       rows.add(
         _SwitchTile(
+          key: ValueKey('notif-${type.kind.name}'),
           icon: _iconFor(type.kind),
           title: type.title,
           value: prayer == null
@@ -125,6 +127,8 @@ class NotificationSettingsSection extends ConsumerWidget {
         await gateway.requestExactPermission();
     await notifier.setExactTiming(allowed);
   }
+
+  static final _lastPrayerGroup = typeDefFor(NotificationKind.isha).group;
 
   static const _masjidPrayer = {
     NotificationKind.fajrMasjid: PrayerSlot.fajr,
@@ -234,6 +238,7 @@ class NotificationSettingsSection extends ConsumerWidget {
 /// inert when [onChanged] is null.
 class _SwitchTile extends StatelessWidget {
   const _SwitchTile({
+    super.key,
     required this.icon,
     required this.title,
     required this.on,
@@ -265,7 +270,7 @@ class _SwitchTile extends StatelessWidget {
   }
 }
 
-/// 'Prayer alerts' / 'Adhkar': smaller than a section header.
+/// A prayer's name, 'Adhkar' or 'Reminders': smaller than a section header.
 class _SubHeader extends StatelessWidget {
   const _SubHeader(this.text);
 

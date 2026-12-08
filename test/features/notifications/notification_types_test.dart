@@ -70,16 +70,22 @@ void main() {
       NotificationKind.eveningAdhkar,
       NotificationKind.habitReminder,
     ]);
-    expect(
-      notificationTypes.take(10).every((t) => t.group == 'Prayer alerts'),
-      isTrue,
-    );
+    expect(notificationTypes.take(10).map((t) => t.group).toSet(), {
+      'Fajr',
+      'Dhuhr',
+      'Asr',
+      'Maghrib',
+      'Isha',
+    });
+    expect(typeDefFor(NotificationKind.maghrib).group, 'Maghrib');
+    expect(typeDefFor(NotificationKind.maghrib).title, 'Adhan');
     expect(
       notificationTypes.skip(10).take(2).every((t) => t.group == 'Adhkar'),
       isTrue,
     );
     final masjid = typeDefFor(NotificationKind.asrMasjid);
-    expect(masjid.title, 'Before masjid');
+    expect(masjid.title, 'Masjid');
+    expect(masjid.group, 'Asr');
     expect(masjid.defaultOn, isFalse);
     expect(masjid.channel, NotificationChannel.prayer);
     final habit = typeDefFor(NotificationKind.habitReminder);
