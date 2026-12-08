@@ -9,6 +9,7 @@ import 'package:al_matn_hub_flutter/features/hasanat/domain/hasanat_format.dart'
 import 'package:al_matn_hub_flutter/features/hasanat/domain/hasanat_rules.dart';
 import 'package:al_matn_hub_flutter/features/hasanat/presentation/hasanat_note_listener.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -85,6 +86,59 @@ void main() {
     expect(store.all().map((d) => d.ref), ['bukhari:1', 'morning']);
   });
 
+  Future<WidgetRef> pumpListener(
+    WidgetTester tester,
+    MemoryDeedStore store,
+  ) async {
+    late WidgetRef widgetRef;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides(store),
+        child: MaterialApp(
+          home: Scaffold(
+            body: HasanatNoteListener(
+              child: Consumer(
+                builder: (context, ref, _) {
+                  widgetRef = ref;
+                  return const SizedBox();
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return widgetRef;
+  }
+
+  testWidgets('note is an emerald pill with the hasanat icon', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340); // 360 dp wide
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final widgetRef = await pumpListener(tester, MemoryDeedStore());
+    final recorder = widgetRef.read(deedRecorderProvider.notifier);
+    await tester.runAsync(() => recorder.recordQuranPage(1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final note = find.byType(SnackBar);
+    expect(
+      find.descendant(of: note, matching: find.byType(SvgPicture)),
+      findsOneWidget,
+    );
+    expect(find.text('+1,390'), findsOneWidget);
+    expect(find.text('hasanat'), findsOneWidget);
+    final pill = find.byKey(const ValueKey('hasanat-pill'));
+    final box = tester.widget<DecoratedBox>(pill).decoration as BoxDecoration;
+    expect(box.gradient, isA<LinearGradient>());
+    expect(box.border?.top.color, const Color(0xFFD4AF37));
+    final width = tester.getSize(pill).width;
+    expect(width, lessThanOrEqualTo(260));
+    expect(width, lessThan(360 * 0.6));
+    expect(tester.getCenter(pill).dx, closeTo(180, 1));
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+  });
+
   testWidgets(
     'note shows +1,390 hasanat after a page and hides when the switch is off',
     (tester) async {
@@ -110,12 +164,12 @@ void main() {
       final recorder = widgetRef.read(deedRecorderProvider.notifier);
       await tester.runAsync(() => recorder.recordQuranPage(1));
       await tester.pump();
-      expect(find.text('+1,390 hasanat'), findsOneWidget);
+      expect(find.text('+1,390'), findsOneWidget);
       // The note's 1.5 s starts once its entrance animation ends.
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
-      expect(find.text('+1,390 hasanat'), findsNothing);
+      expect(find.text('+1,390'), findsNothing);
 
       await widgetRef.read(showHasanatNoteProvider.notifier).set(false);
       await tester.runAsync(() => recorder.recordQuranPage(1));
