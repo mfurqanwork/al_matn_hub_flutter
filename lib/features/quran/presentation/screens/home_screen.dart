@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/quran_reader_notifier.dart';
 import '../../../../core/utils/quran_helpers.dart';
 import '../../../hadith/domain/providers/hadith_providers.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
 import '../../../duas/presentation/widgets/adhkar_home_card.dart';
+import '../../../hasanat/presentation/widgets/hasanat_home_card.dart';
 import '../../../prayer_times/presentation/widgets/prayer_carousel.dart';
 import '../../../prayer_times/presentation/widgets/today_title.dart';
 import '../../../updates/presentation/update_banner.dart';
@@ -56,6 +58,8 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 const AdhkarHomeCard(),
                 const SizedBox(height: 12),
+                const HasanatHomeCard(),
+                const SizedBox(height: 12),
                 ContinueReadingBanner(
                   title: 'Continue Quran',
                   subtitle: '$lastReadLabel · Page $lastReadPage',
@@ -68,7 +72,11 @@ class HomeScreen extends ConsumerWidget {
                     title: 'Continue Hadith',
                     subtitle:
                         '${_getBookTitle(lastHadith['bookKey'])} · Ch ${lastHadith['chapterNumber']} · ${lastHadith['reference'].split(':').last}',
-                    icon: 'assets/icons/ic_quran.png',
+                    leading: SvgPicture.asset(
+                      'assets/icons/hadith.svg',
+                      width: 24,
+                      height: 24,
+                    ),
                     onTap: () => context.go(
                       '/hadith/${lastHadith['bookKey']}/${lastHadith['chapterNumber']}',
                     ),
@@ -105,14 +113,14 @@ class HomeScreen extends ConsumerWidget {
                 _ActionCard(
                   title: 'Hadith Books',
                   subtitle: 'Read 6 major books',
-                  icon: 'assets/icons/ic_quran.png',
+                  icon: 'assets/icons/hadith.svg',
                   color: const Color(0xFF8B4513),
                   onTap: () => context.go('/hadith'),
                 ),
                 _ActionCard(
                   title: 'Supplications',
                   subtitle: 'Hisnul Muslim',
-                  icon: 'assets/icons/ic_quran.png',
+                  icon: 'assets/icons/duas.svg',
                   color: theme.colorScheme.secondary,
                   onTap: () => context.go('/duas'),
                 ),
@@ -189,7 +197,9 @@ class _ActionCard extends StatelessWidget {
                   color: color.withOpacity(0.05),
                   shape: BoxShape.circle,
                 ),
-                child: Image.asset(icon, width: 32, height: 32),
+                child: icon.endsWith('.svg')
+                    ? SvgPicture.asset(icon, width: 32, height: 32)
+                    : Image.asset(icon, width: 32, height: 32),
               ),
               const Spacer(),
               Text(

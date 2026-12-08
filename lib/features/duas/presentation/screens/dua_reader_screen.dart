@@ -6,6 +6,10 @@ import '../../domain/adhkar_session.dart';
 import '../../domain/dua_models.dart';
 import '../../domain/dua_providers.dart';
 import '../../domain/duas_prefs_notifier.dart';
+import '../../../hasanat/data/deed_recorder.dart';
+import '../../../hasanat/data/hasanat_providers.dart';
+import '../../../hasanat/domain/reading_gate.dart';
+import '../../../hasanat/presentation/dwell_tracker.dart';
 import '../widgets/dua_page.dart';
 import '../widgets/tap_counter.dart';
 
@@ -38,6 +42,78 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
   /// dua.
   bool _turning = false;
 
+  // Hasanat: each showing of a page is a visit. A dua counts once per visit,
+  // when its counter finishes, or (said once) when left after its time.
+  late final DateTime Function() _clock;
+  late final DwellTracker _dwell;
+  late final DeedRecorder _recorder;
+  TapGate? _gate;
+  int? _visitPage;
+  bool _visitRecorded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _clock = ref.read(deedClockProvider);
+    _dwell = DwellTracker(_clock);
+    _recorder = ref.read(deedRecorderProvider.notifier);
+  }
+
+  void _beginVisit(int index) {
+    _visitPage = index;
+    _visitRecorded = false;
+    final duas = _duas!;
+    if (index >= duas.length) {
+      _gate = null;
+      return;
+    }
+    final dua = duas[index];
+    final read = duaReadMinimum(dua.letters);
+    // A dua said once waits on the dwell timer, which leaves out time away.
+    _gate = dua.repeat == 1
+        ? null
+        : (TapGate(tapMinimum(dua.letters))..start(_clock()));
+    _dwell.show('d${dua.id}', read);
+  }
+
+  /// Ends the visit to the page on screen; a dua said once that stayed for
+  /// its reading time counts. [closing]: the reader is going away, so only
+  /// the deed is recorded.
+  void _endVisit({bool closing = false}) {
+    final index = _visitPage;
+    _visitPage = null;
+    final met = _dwell.leave() != null;
+    final duas = _duas;
+    if (index == null || duas == null || index >= duas.length) return;
+    final dua = duas[index];
+    if (met && dua.repeat == 1 && !_visitRecorded) {
+      _visitRecorded = true;
+      if (closing) {
+        _recorder.recordDua(dua);
+      } else {
+        _earn(dua);
+      }
+    }
+  }
+
+  /// Records [dua]; in adhkar, also marks it earned and, once every dua of
+  /// the session is earned, records the set.
+  Future<void> _earn(Dua dua) async {
+    await _recorder.recordDua(dua);
+    final kind = _adhkar;
+    if (kind == null || !mounted) return;
+    final notifier = ref.read(adhkarProgressProvider(kind).notifier);
+    await notifier.markEarned(dua.id);
+    if (!mounted) return;
+    final p = ref.read(adhkarProgressProvider(kind)).value;
+    final duas = _duas;
+    if (p == null || p.setRecorded || duas == null) return;
+    if (duas.every((d) => p.earnedIds.contains(d.id))) {
+      await notifier.markSetRecorded();
+      await _recorder.recordAdhkarSet(kind);
+    }
+  }
+
   /// Adhkar end on a "complete" page, so swiping past the last dua reads it.
   int get _pageCount => _duas!.length + (_adhkar == null ? 0 : 1);
 
@@ -51,6 +127,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.source != widget.source ||
         oldWidget.initialDuaId != widget.initialDuaId) {
+      _endVisit();
       _controller?.dispose();
       _controller = null;
       _duas = null;
@@ -61,6 +138,8 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
 
   @override
   void dispose() {
+    _endVisit(closing: true);
+    _dwell.dispose();
     _controller?.dispose();
     super.dispose();
   }
@@ -80,6 +159,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     _duas = duas;
     _page = start;
     _controller = PageController(initialPage: start);
+    _beginVisit(start);
   }
 
   int _leftFor(Dua dua, AdhkarProgress? progress) {
@@ -97,6 +177,12 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     if (_turning) return;
     final duas = _duas!;
     final dua = duas[index];
+    if (_visitPage != index) _beginVisit(index);
+    // Faster than the words can be said: the tap doesn't count.
+    final inTime = dua.repeat == 1
+        ? _dwell.met
+        : (_gate?.accept(_clock()) ?? true);
+    if (!inTime) return;
     var left = _leftFor(dua, progress);
     if (left <= 0) left = dua.repeat;
     left -= 1;
@@ -111,19 +197,23 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
       return;
     }
     HapticFeedback.lightImpact();
-    await notifier?.markRead(dua.id);
-    if (!mounted) return;
-    if (index < _pageCount - 1) {
-      _turning = true;
-      try {
+    _turning = true;
+    try {
+      await notifier?.markRead(dua.id);
+      if (!_visitRecorded) {
+        _visitRecorded = true;
+        await _earn(dua);
+      }
+      if (!mounted) return;
+      if (index < _pageCount - 1) {
         await _controller!.animateToPage(
           index + 1,
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOut,
         );
-      } finally {
-        _turning = false;
       }
+    } finally {
+      _turning = false;
     }
   }
 
@@ -133,6 +223,10 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
       ref
           .read(adhkarProgressProvider(kind).notifier)
           .markRead(_duas![_page].id);
+    }
+    if (index != _visitPage) {
+      _endVisit();
+      _beginVisit(index);
     }
     setState(() => _page = index);
   }
@@ -171,6 +265,10 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 // Set first so a jump isn't taken as a swipe past.
+                if (i != _visitPage) {
+                  _endVisit();
+                  _beginVisit(i);
+                }
                 setState(() => _page = i);
                 _controller!.jumpToPage(i);
               },

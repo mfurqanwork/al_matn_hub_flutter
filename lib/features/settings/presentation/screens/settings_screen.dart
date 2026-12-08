@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/settings_tile.dart';
+import '../../../hasanat/presentation/widgets/hasanat_note_switch_tile.dart';
 import '../../../prayer_times/domain/hijri_date.dart';
 import '../../../prayer_times/domain/location_sync.dart';
 import '../../../prayer_times/domain/prayer_method.dart';
@@ -147,6 +148,8 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const _SectionHeader('Notifications'),
                 const NotificationSettingsSection(),
+                const _SectionHeader('Hasanat'),
+                const HasanatNoteSwitchTile(),
                 const _SectionHeader('App'),
                 const UpdateTile(),
                 const _SectionHeader('About'),

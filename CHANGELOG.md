@@ -4,6 +4,18 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-08
+
+### Added
+
+- **Hasanat:** the app counts the hasanat of the Quran pages you read, the duas and adhkar you say and the hadith you read, using rewards stated in authentic hadith (each with its reference) and, where none is stated, the general rule that a good deed is written as ten. A page, dua or hadith counts only after the time it takes to read it.
+- A **Hasanat** page with today's total and Noor, where today's hasanat came from, the last seven days, and every rule with its source. Home shows today's hasanat, and **Settings › Hasanat** turns off the short note shown while reading.
+- New icons for Duas, Hadith, Hasanat and Noor.
+
+### Changed
+
+- The after-prayer and before-sleep tasbih now count each phrase separately, and counter taps faster than the phrase can be said don't count.
+
 ## [1.4.0] - 2026-12-07
 
 ### Changed

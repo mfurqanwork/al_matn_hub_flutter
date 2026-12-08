@@ -14,6 +14,7 @@ import '../features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import '../features/prayer_times/presentation/screens/city_picker_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/duas/presentation/duas_routes.dart';
+import '../features/hasanat/presentation/hasanat_routes.dart';
 import 'constants/app_constants.dart';
 
 // Top-level router instance used by MaterialApp.router
@@ -69,6 +70,7 @@ final GoRouter appRouter = GoRouter(
           ],
         ),
         duasRoute,
+        hasanatRoute,
         GoRoute(
           path: '/bookmarks',
           builder: (context, state) => const BookmarksScreen(),

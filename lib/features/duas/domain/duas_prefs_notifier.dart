@@ -67,26 +67,32 @@ class AdhkarProgressNotifier extends AsyncNotifier<AdhkarProgress> {
     if (p == null) return;
     final done = p.currentId == id;
     await _save(
-      AdhkarProgress(
-        key: p.key,
+      p.copyWith(
         readIds: {...p.readIds, id},
-        currentId: done ? null : p.currentId,
-        repeatsLeft: done ? null : p.repeatsLeft,
+        currentId: done ? () => null : null,
+        repeatsLeft: done ? () => null : null,
       ),
     );
+  }
+
+  /// [id] was recorded as a deed this session.
+  Future<void> markEarned(String id) async {
+    final p = state.value;
+    if (p == null) return;
+    await _save(p.copyWith(earnedIds: {...p.earnedIds, id}));
+  }
+
+  /// The whole set was recorded as a deed this session.
+  Future<void> markSetRecorded() async {
+    final p = state.value;
+    if (p == null) return;
+    await _save(p.copyWith(setRecorded: true));
   }
 
   Future<void> setCounter(String id, int left) async {
     final p = state.value;
     if (p == null) return;
-    await _save(
-      AdhkarProgress(
-        key: p.key,
-        readIds: p.readIds,
-        currentId: id,
-        repeatsLeft: left,
-      ),
-    );
+    await _save(p.copyWith(currentId: () => id, repeatsLeft: () => left));
   }
 
   Future<void> _save(AdhkarProgress p) async {
@@ -109,8 +115,20 @@ class DuaFavouritesNotifier extends AsyncNotifier<Set<String>> {
   @override
   Future<Set<String>> build() async {
     _store = await _prefs();
-    return {...?_store?.getStringList(AppConstants.prefDuaFavourites)};
+    final saved = _store?.getStringList(AppConstants.prefDuaFavourites);
+    if (saved == null) return {};
+    final migrated = {for (final id in saved) _splitInto[id] ?? id};
+    if (saved.any(_splitInto.containsKey)) {
+      await _store?.setStringList(AppConstants.prefDuaFavourites, [
+        ...migrated,
+      ]);
+    }
+    return migrated;
   }
+
+  /// Duas split into separate counters (v1.5.0); a favourite moves to the
+  /// first part.
+  static const _splitInto = {'69': '69a', '106': '106a'};
 
   Future<void> toggle(String id) async {
     final current = state.value ?? const <String>{};

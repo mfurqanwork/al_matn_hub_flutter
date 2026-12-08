@@ -1,4 +1,5 @@
 import 'package:al_matn_hub_flutter/features/duas/domain/arabic_normalize.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/domain/letter_count.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/duas/convert.dart';
@@ -129,15 +130,25 @@ final overrides = {
   '97': {'only': 'evening', 'sourceNote': 'إذا أمسى'},
 };
 
-DuaBookResult build({Map<String, dynamic>? cfg, Map<String, dynamic>? ovr}) =>
-    convertDuaBook(
-      enIndex: enIndex,
-      en: en,
-      ar: ar,
-      references: references,
-      config: cfg ?? config,
-      eveningOverrides: ovr ?? overrides,
-    );
+DuaBookResult build({
+  Map<String, dynamic>? cfg,
+  Map<String, dynamic>? ovr,
+  Map<String, dynamic> splits = const {},
+  Map<String, dynamic> recited = const {},
+  Map<String, dynamic> englishFixes = const {},
+  List<QuranVerse> verses = const [],
+}) => convertDuaBook(
+  enIndex: enIndex,
+  en: en,
+  ar: ar,
+  references: references,
+  config: cfg ?? config,
+  eveningOverrides: ovr ?? overrides,
+  splits: splits,
+  recited: recited,
+  englishFixes: englishFixes,
+  verses: verses,
+);
 
 Map<String, dynamic> dua(DuaBookResult r, String id) => (r.json['duas'] as List)
     .cast<Map<String, dynamic>>()
@@ -264,5 +275,155 @@ void main() {
   test('decodeLenient survives a BOM and raw control characters', () {
     final decoded = decodeLenient('﻿{"a": "x\ty"}');
     expect(decoded['a'], 'x y');
+  });
+
+  group('hasanat fields', () {
+    test('splits a dua into ordered counters in its chapter', () {
+      final r = build(
+        splits: {
+          '2': [
+            {
+              'id': '2a',
+              'arabic': 'لا إلهَ',
+              'english': '(None)',
+              'repeat': 33,
+            },
+            {'id': '2b', 'arabic': 'اللّهُ', 'english': '(Allah)', 'repeat': 1},
+          ],
+        },
+      );
+      final chapter = (r.json['chapters'] as List).cast<Map>().firstWhere(
+        (c) => c['id'] == 1,
+      );
+      expect(chapter['duaIds'], ['1', '2a', '2b']);
+      expect(dua(r, '2a')['repeat'], 33);
+      expect(dua(r, '2b')['chapterId'], 1);
+      expect(
+        (r.json['duas'] as List).cast<Map>().where((d) => d['id'] == '2'),
+        isEmpty,
+      );
+    });
+
+    test('a split part must come from the dua text', () {
+      expect(
+        () => build(
+          splits: {
+            '2': [
+              {'id': '2a', 'arabic': 'سبحان', 'english': '', 'repeat': 1},
+            ],
+          },
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('recited text sets letters and must be in the dua', () {
+      final r = build(
+        recited: {'97': 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ'},
+      );
+      expect(
+        dua(r, '97')['letters'],
+        countArabicLetters('أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ'),
+      );
+      expect(r.missingRecited, ['93']);
+      expect(() => build(recited: {'97': 'سبحان'}), throwsStateError);
+    });
+
+    test('an unchecked recited entry is taken as given', () {
+      final r = build(
+        recited: {
+          '93': {'text': 'سُبْحَانَ اللَّهِ', 'unchecked': true},
+          '97': 'أَعُوذُ',
+        },
+      );
+      expect(dua(r, '93')['letters'], 9);
+      expect(r.missingRecited, isEmpty);
+    });
+
+    test('bracketed count instructions are not counted', () {
+      final r = build();
+      expect(
+        dua(r, '93')['letters'],
+        countArabicLetters('لاَ إِلَهَ إِلاَّ اللَّهُ'),
+      );
+    });
+
+    test('quran brackets use whole-verse letters, else the quoted text', () {
+      final quoted = {
+        1: chapter('supplications for when you wake up', [
+          {
+            'ID': 1,
+            'ARABIC_TEXT':
+                'يقرأ ﴿قُلْ هُوَ اللَّهُ أَحَدٌ* اللَّهُ الصَّمَدُ﴾ ثم ﴿الم﴾',
+            'TRANSLATED_TEXT': 'Recites.',
+          },
+          {
+            'ID': 2,
+            'ARABIC_TEXT': 'لا إلهَ إلاّ اللّهُ',
+            'TRANSLATED_TEXT': 'x',
+          },
+        ]),
+        27: en[27]!,
+      };
+      final r = convertDuaBook(
+        enIndex: enIndex,
+        en: quoted,
+        ar: {
+          for (final e in quoted.entries)
+            e.key: {
+              't': [
+                for (final d in (e.value.values.first as List))
+                  {'ID': d['ID'], 'ARABIC_TEXT': d['ARABIC_TEXT']},
+              ],
+            },
+        },
+        references: references,
+        config: config,
+        eveningOverrides: overrides,
+        verses: const [
+          QuranVerse(sora: 112, aya: 1, plain: 'قل هو الله أحد', letters: 11),
+          QuranVerse(sora: 112, aya: 2, plain: 'الله الصمد', letters: 9),
+        ],
+      );
+      // 11 + 9 from the two verses, 3 for Alif-Lam-Mim as quoted.
+      expect(dua(r, '1')['quranLetters'], 23);
+      expect(dua(r, '2').containsKey('quranLetters'), isFalse);
+      expect(r.quranicReview, contains('112:1'));
+    });
+
+    test('english fix replaces the english', () {
+      final r = build(englishFixes: {'2': 'Fixed.'});
+      expect(dua(r, '2')['english'], 'Fixed.');
+    });
+  });
+
+  test('versesFromQcfSource reads sura, aya, plain text and letters', () {
+    const source = '''
+  {
+    "id": 2,
+    "sora": 1,
+    "page": 1,
+    "aya_no": 2,
+    "aya_text": "ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ ٢\n",
+    "aya_text_emlaey": "الحمد لله رب العالمين",
+  },
+  {
+    "id": 3,
+    "sora": 1,
+    "page": 1,
+    "aya_no": 3,
+    "aya_text": "ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ ٣",
+    "aya_text_emlaey": "الرحمن الرحيم",
+  },
+''';
+    final verses = versesFromQcfSource(source);
+    expect(verses.map((v) => (v.sora, v.aya, v.plain)), [
+      (1, 2, 'الحمد لله رب العالمين'),
+      (1, 3, 'الرحمن الرحيم'),
+    ]);
+    expect(
+      verses.first.letters,
+      countArabicLetters('ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ'),
+    );
   });
 }

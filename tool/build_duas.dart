@@ -5,11 +5,15 @@
 //
 // Sources: hisnmuslim.com's API (chapters, Arabic, English, repeat counts)
 // and the Hugging Face set M-AI-C/hisnulmuslim (references). Categories and
-// the book's evening variants are configured in tool/duas/*.json. Writes
-// tool/duas_evening_review.md for a person to check the evening wording.
+// the book's evening variants are configured in tool/duas/*.json, as are the
+// split tasbih counters, the words recited for repeated duas and English
+// fixes. Quranic verses come from qcf_quran_plus. Writes
+// tool/duas_evening_review.md and tool/duas_quranic_review.md for a person
+// to check.
 import 'dart:convert';
 import 'dart:io';
 
+import 'build_quran_letters.dart' show qcfDataFile;
 import 'duas/convert.dart';
 
 const _api = 'http://www.hisnmuslim.com/api';
@@ -75,12 +79,23 @@ void _build() {
     references: references,
     config: read('tool/duas/categories.json'),
     eveningOverrides: read('tool/duas/evening_overrides.json'),
+    splits: read('tool/duas/splits.json'),
+    recited: read('tool/duas/recited.json'),
+    englishFixes: read('tool/duas/english_fixes.json'),
+    verses: versesFromQcfSource(qcfDataFile().readAsStringSync()),
   );
+  if (result.missingRecited.isNotEmpty) {
+    throw StateError(
+      'Repeated duas with no entry in tool/duas/recited.json: '
+      '${result.missingRecited.join(', ')}',
+    );
+  }
 
   final asset = File('assets/duas/hisnul_muslim.json');
   asset.parent.createSync(recursive: true);
   asset.writeAsStringSync(jsonEncode(result.json));
   File('tool/duas_evening_review.md').writeAsStringSync(result.eveningReview);
+  File('tool/duas_quranic_review.md').writeAsStringSync(result.quranicReview);
 
   final duas = (result.json['duas'] as List).length;
   stdout

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../domain/providers/hadith_providers.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
 import '../../../../core/widgets/settings_tile.dart';
@@ -103,7 +104,11 @@ class HadithPickerScreen extends ConsumerWidget {
                       title: 'Continue Reading',
                       subtitle:
                           '$bookName · Ch ${lastRead['chapterNumber']} · ${lastRead['reference'].split(':').last}',
-                      icon: 'assets/icons/ic_quran.png',
+                      leading: SvgPicture.asset(
+                        'assets/icons/hadith.svg',
+                        width: 24,
+                        height: 24,
+                      ),
                       onTap: () => context.push(
                         '/hadith/${lastRead['bookKey']}/${lastRead['chapterNumber']}',
                       ),
