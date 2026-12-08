@@ -83,10 +83,11 @@ void main() {
 
   test('a second miss in the week ends the streak and broke is true', () {
     final s = status([...met('2026-12-04'), page('2026-12-08')]);
-    // Monday 7 frozen; Tuesday 8 partial: the streak ends there.
+    // Saturday 5 used last week's freeze and Sunday 6 broke the streak, so
+    // Monday 7 has nothing to protect: missed, and Tuesday 8 partial.
     expect(s.streak, 0);
     expect(s.broke, isTrue);
-    expect(s.week[0], DayMark.frozen);
+    expect(s.week[0], DayMark.missed);
     expect(s.week[1], DayMark.partial);
   });
 
@@ -117,6 +118,15 @@ void main() {
       DayMark.future,
       DayMark.future,
     ]);
+  });
+
+  test("a new user's first short day doesn't spend the freeze", () {
+    // Monday 7 is the first day with a deed, and only a page: there is no
+    // streak yet to protect, so it shows partial and the freeze stays ready.
+    final s = status([page('2026-12-07'), ...met('2026-12-08')]);
+    expect(s.week[0], DayMark.partial);
+    expect(s.freezeReady, isTrue);
+    expect(s.streak, 1);
   });
 
   test('a frozen day does not add to the count', () {
@@ -168,9 +178,10 @@ void main() {
     ];
     expect(status(deeds).streak, 2);
     final strict = status(deeds, goals: const HabitGoals(hadith: 1));
-    // Monday lacks a hadith: frozen. Tuesday is met.
+    // Monday lacks a hadith and starts the record, so it is partial, not
+    // frozen. Tuesday is met.
     expect(strict.streak, 1);
-    expect(strict.week[0], DayMark.frozen);
+    expect(strict.week[0], DayMark.partial);
     expect(strict.streak, greaterThanOrEqualTo(0));
   });
 

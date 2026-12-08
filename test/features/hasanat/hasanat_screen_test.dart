@@ -175,7 +175,8 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await pumpApp(tester, deedStore: broken);
       expect(find.text('Start again today'), findsOneWidget);
-      expect(find.text('Freeze used'), findsOneWidget); // Monday 7 frozen
+      // The streak broke last week, so this week's freeze is unspent.
+      expect(find.text('Freeze ready'), findsOneWidget);
     },
   );
 

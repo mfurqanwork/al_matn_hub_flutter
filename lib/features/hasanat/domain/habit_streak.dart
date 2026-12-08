@@ -91,8 +91,12 @@ HabitStatus habitStatus({
         marks[key] = DayMark.met;
         continue;
       }
+      // A freeze only protects a streak: the day before must have been met
+      // or frozen itself, so a first short day or a run of misses spends none.
+      final before = marks[dayKey(_next(d, -1))];
       final week = dayKey(_monday(d));
-      if (frozenWeeks.add(week)) {
+      if ((before == DayMark.met || before == DayMark.frozen) &&
+          frozenWeeks.add(week)) {
         marks[key] = DayMark.frozen;
       } else {
         marks[key] = deeds.isEmpty ? DayMark.missed : DayMark.partial;
