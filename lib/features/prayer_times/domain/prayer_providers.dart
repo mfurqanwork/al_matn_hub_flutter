@@ -87,18 +87,11 @@ final prayerMonthProvider =
       );
     });
 
-/// The next six times for Home's carousel, Sunrise and Qiyam included.
-final upcomingTimesProvider = Provider<List<UpcomingTime>?>((ref) {
+/// Home's carousel: the prayer day now is in, Fajr to the next Fajr.
+final prayerDayTimesProvider = Provider<List<PrayerDayTime>?>((ref) {
   final days = ref.watch(_prayerDaysProvider);
   if (days == null) return null;
-  return upcomingTimes(days, ref.watch(nowProvider));
-});
-
-/// The five times before now for Home's carousel, the one in progress last.
-final recentTimesProvider = Provider<List<PastTime>?>((ref) {
-  final days = ref.watch(_prayerDaysProvider);
-  if (days == null) return null;
-  return recentTimes(days, ref.watch(nowProvider));
+  return prayerDayTimes(days, ref.watch(nowProvider));
 });
 
 /// Today's times in the location's own time zone; null until a location is set.
