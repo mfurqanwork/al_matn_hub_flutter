@@ -73,6 +73,11 @@ how many times to say it, the English and the reference for each dua. Search in 
 change the text size. **Morning and Evening Adhkar** have a tap counter and remember how far you got until the next
 Fajr or Asr; Home shows today's progress.
 
+### Hasanat
+
+Counts the hasanat of the Quran pages, duas and hadith you read, each by a reward stated in authentic hadith — with its
+reference — and shows where today's came from, the week, and every rule's source.
+
 ### Notifications
 
 A reminder at each prayer time, and for the morning and evening adhkar, each turned on or off in
