@@ -49,18 +49,24 @@ class DeedRecorder extends Notifier<DeedAward?> {
     int reps = 1,
     int quranLetters = 0,
   }) async {
+    // The deed happened now, however long the rules take to load.
+    final t = ref.read(deedClockProvider)();
+    final deeds = ref.read(deedsProvider.notifier);
+    final rules = await ref.read(ruleBookProvider.future);
     final deed = priceDeed(
-      rules: await ref.read(ruleBookProvider.future),
+      rules: rules,
       kind: kind,
       ref: deedRef,
       units: units,
       reps: reps,
       quranLetters: quranLetters,
-      t: ref.read(deedClockProvider)(),
+      t: t,
     );
-    await ref.read(deedsProvider.notifier).add(deed);
     final award = DeedAward(hasanat: deed.h, noor: deed.n);
-    state = award;
+    // The app is shutting down: there is nowhere left to keep it.
+    if (!ref.mounted) return award;
+    await deeds.add(deed);
+    if (ref.mounted) state = award;
     return award;
   }
 }

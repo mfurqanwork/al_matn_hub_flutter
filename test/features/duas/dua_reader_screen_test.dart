@@ -1,10 +1,14 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:al_matn_hub_flutter/core/constants/app_constants.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_models.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_providers.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/duas_prefs_notifier.dart';
 import 'package:al_matn_hub_flutter/features/duas/presentation/screens/dua_reader_screen.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/data/deed_store.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/data/hasanat_providers.dart';
+import 'package:al_matn_hub_flutter/features/hasanat/domain/hasanat_rules.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_sync.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
 import 'package:flutter/material.dart';
@@ -20,8 +24,30 @@ final _now = DateTime(2026, 12, 7, 10);
 
 const _counter = ValueKey('dua-counter');
 
+final _rules = RuleBook.fromJson(
+  jsonDecode(File('assets/hasanat/rules.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
+
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  // The deed clock: counter taps and reading times are measured on it.
+  late DateTime clock;
+  late MemoryDeedStore store;
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    clock = _now;
+    store = MemoryDeedStore();
+  });
+
+  void wait(int seconds) => clock = clock.add(Duration(seconds: seconds));
+
+  /// Waits long enough for any dua's tap minimum, then taps the counter.
+  Future<void> tapCounter(WidgetTester tester) async {
+    wait(5);
+    await tester.tap(find.byKey(_counter).hitTestable());
+  }
+
+  List<String> deedRefs() => [for (final d in store.all()) d.ref];
 
   Future<ProviderContainer> pumpReader(
     WidgetTester tester,
@@ -37,6 +63,9 @@ void main() {
           duaBookProvider.overrideWith((ref) async => smallBook()),
           nowProvider.overrideWithValue(_now),
           alertDaysProvider.overrideWithValue(null),
+          deedClockProvider.overrideWithValue(() => clock),
+          deedStoreProvider.overrideWithValue(store),
+          ruleBookProvider.overrideWith((ref) async => _rules),
         ],
         child: MaterialApp(
           home: DuaReaderScreen(source: source, initialDuaId: initialDuaId),
@@ -63,16 +92,16 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.byKey(_counter).hitTestable());
+    await tapCounter(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(_counter).hitTestable());
+    await tapCounter(tester);
     await tester.pumpAndSettle();
     expect(showing(tester, 'We have reached the morning.'), isTrue);
     final mid = c.read(adhkarProgressProvider(AdhkarKind.morning)).value!;
     expect(mid.currentId, '77');
     expect(mid.repeatsLeft, 1);
 
-    await tester.tap(find.byKey(_counter).hitTestable());
+    await tapCounter(tester);
     await tester.pumpAndSettle();
     expect(
       showing(tester, 'O Allah, by your leave we have reached the morning.'),
@@ -89,7 +118,7 @@ void main() {
       }),
     });
     final c = await pumpReader(tester, const AdhkarSource(AdhkarKind.morning));
-    await tester.tap(find.byKey(_counter).hitTestable());
+    await tapCounter(tester);
     await tester.pumpAndSettle();
     expect(find.text('Adhkar complete. May Allah accept it.'), findsOneWidget);
     expect(readIds(c), {'77', '78'});
@@ -127,12 +156,12 @@ void main() {
   testWidgets('a tap during the page turn is ignored', (tester) async {
     final c = await pumpReader(tester, const AdhkarSource(AdhkarKind.morning));
     for (var i = 0; i < 3; i++) {
-      await tester.tap(find.byKey(_counter).hitTestable());
+      await tapCounter(tester);
       await tester.pump();
     }
     // The turn to the next dua has started; a 4th quick tap lands now.
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.byKey(_counter).hitTestable());
+    await tapCounter(tester);
     await tester.pumpAndSettle();
     final p = c.read(adhkarProgressProvider(AdhkarKind.morning)).value!;
     expect(p.readIds, {'77'});
@@ -219,5 +248,112 @@ void main() {
   testWidgets('favourites with none shows the empty text', (tester) async {
     await pumpReader(tester, const FavouritesSource());
     expect(find.text('No favourites yet. Tap ★ on any dua.'), findsOneWidget);
+  });
+
+  group('hasanat', () {
+    String counterText(WidgetTester tester) => tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(_counter),
+            matching: find.byType(Text),
+          ),
+        )
+        .data!;
+
+    testWidgets('taps faster than the minimum do not advance the counter', (
+      tester,
+    ) async {
+      await pumpReader(tester, const AdhkarSource(AdhkarKind.morning));
+      expect(counterText(tester), '3');
+      wait(2);
+      await tester.tap(find.byKey(_counter).hitTestable());
+      await tester.pumpAndSettle();
+      expect(counterText(tester), '2');
+      // 0.5 s later: under 19 letters ÷ 15 a second.
+      clock = clock.add(const Duration(milliseconds: 500));
+      await tester.tap(find.byKey(_counter).hitTestable());
+      await tester.pumpAndSettle();
+      expect(counterText(tester), '2');
+      wait(2);
+      await tester.tap(find.byKey(_counter).hitTestable());
+      await tester.pumpAndSettle();
+      expect(counterText(tester), '1');
+      expect(store.all(), isEmpty);
+    });
+
+    testWidgets('completed counter records once despite the auto page turn', (
+      tester,
+    ) async {
+      await pumpReader(tester, const AdhkarSource(AdhkarKind.morning));
+      for (var i = 0; i < 3; i++) {
+        await tapCounter(tester);
+        await tester.pumpAndSettle();
+      }
+      expect(
+        showing(tester, 'O Allah, by your leave we have reached the morning.'),
+        isTrue,
+      );
+      expect(deedRefs(), ['d77']);
+      final deed = store.all().single;
+      expect((deed.reps, deed.h, deed.rule), (3, 30, 'general.deed'));
+    });
+
+    testWidgets('swiping past a single dua after its time records it', (
+      tester,
+    ) async {
+      await pumpReader(tester, const ChapterSource(27), initialDuaId: '78');
+      // Too soon: 78 needs 3 s.
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(store.all(), isEmpty);
+      await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
+      await tester.pumpAndSettle();
+      wait(4);
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(deedRefs(), ['d78']);
+      expect(store.all().single.h, 10);
+    });
+
+    testWidgets('swiping past a repeat dua early records nothing', (
+      tester,
+    ) async {
+      await pumpReader(tester, const AdhkarSource(AdhkarKind.morning));
+      wait(60);
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(store.all(), isEmpty);
+    });
+
+    testWidgets('finishing every morning dua records one adhkar set', (
+      tester,
+    ) async {
+      final c = await pumpReader(
+        tester,
+        const AdhkarSource(AdhkarKind.morning),
+      );
+      for (var i = 0; i < 3; i++) {
+        await tapCounter(tester);
+        await tester.pumpAndSettle();
+      }
+      await tapCounter(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Adhkar complete. May Allah accept it.'),
+        findsOneWidget,
+      );
+      expect(deedRefs(), ['d77', 'd78', 'morning']);
+      expect(store.all().last.n, 5);
+      final p = c.read(adhkarProgressProvider(AdhkarKind.morning)).value!;
+      expect(p.earnedIds, {'77', '78'});
+      expect(p.setRecorded, isTrue);
+
+      // Going back and reading 78 again earns it again, but not the set.
+      await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
+      await tester.pumpAndSettle();
+      await tapCounter(tester);
+      await tester.pumpAndSettle();
+      expect(deedRefs(), ['d77', 'd78', 'morning', 'd78']);
+    });
   });
 }

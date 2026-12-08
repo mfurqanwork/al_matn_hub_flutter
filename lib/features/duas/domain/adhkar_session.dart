@@ -52,6 +52,8 @@ class AdhkarProgress {
     this.readIds = const {},
     this.currentId,
     this.repeatsLeft,
+    this.earnedIds = const {},
+    this.setRecorded = false,
   });
 
   factory AdhkarProgress.fromJson(Map<String, dynamic> j) => AdhkarProgress(
@@ -59,6 +61,8 @@ class AdhkarProgress {
     readIds: {...(j['readIds'] as List? ?? const []).cast<String>()},
     currentId: j['currentId'] as String?,
     repeatsLeft: j['repeatsLeft'] as int?,
+    earnedIds: {...(j['earnedIds'] as List? ?? const []).cast<String>()},
+    setRecorded: (j['setRecorded'] as bool?) ?? false,
   );
 
   /// The [sessionKey] this progress belongs to.
@@ -69,12 +73,34 @@ class AdhkarProgress {
   final String? currentId;
   final int? repeatsLeft;
 
+  /// Duas recorded as deeds this session (read for their full time or
+  /// counted to the end), and whether the whole set has been recorded.
+  final Set<String> earnedIds;
+  final bool setRecorded;
+
   Map<String, dynamic> toJson() => {
     'key': key,
     'readIds': [...readIds],
     'currentId': currentId,
     'repeatsLeft': repeatsLeft,
+    'earnedIds': [...earnedIds],
+    'setRecorded': setRecorded,
   };
+
+  AdhkarProgress copyWith({
+    Set<String>? readIds,
+    String? Function()? currentId,
+    int? Function()? repeatsLeft,
+    Set<String>? earnedIds,
+    bool? setRecorded,
+  }) => AdhkarProgress(
+    key: key,
+    readIds: readIds ?? this.readIds,
+    currentId: currentId == null ? this.currentId : currentId(),
+    repeatsLeft: repeatsLeft == null ? this.repeatsLeft : repeatsLeft(),
+    earnedIds: earnedIds ?? this.earnedIds,
+    setRecorded: setRecorded ?? this.setRecorded,
+  );
 
   /// Where the reader opens: the first id not yet read, or 0 when all are.
   int firstUnreadIndex(List<String> ids) {
