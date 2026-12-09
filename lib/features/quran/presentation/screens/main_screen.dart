@@ -7,6 +7,7 @@ import '../../../hasanat/presentation/hasanat_note_listener.dart';
 import '../../../notifications/presentation/notification_sync_listener.dart';
 import '../../../prayer_times/domain/location_sync.dart';
 import '../../../updates/domain/update_controller.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// The bottom tabs' root routes, in tab order.
 const tabRoutes = ['/home', '/quran', '/hadith', '/duas'];
@@ -94,9 +95,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           type: BottomNavigationBarType.fixed,
           currentIndex: selected,
           onTap: (index) => _onItemTapped(index, context),
-          selectedItemColor: const Color(0xFF007A33),
+          selectedItemColor: context.palette.emerald,
           unselectedItemColor: Colors.grey,
-          backgroundColor: Colors.white70,
+          backgroundColor: context.palette.card.withValues(alpha: 0.7),
           selectedFontSize: 12,
           unselectedFontSize: 11,
           items: [

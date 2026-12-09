@@ -81,11 +81,20 @@ next Fajr or Asr; after each prayer, Home offers that prayer's **after-prayer ad
 Counts the hasanat of the Quran pages, duas and hadith you read, each by a reward stated in authentic hadith — with its
 reference — and shows where today's came from, the week, and every rule's source.
 
+Set a **daily goal** in **Settings › Daily goal**: a minimum (a Quran page and the morning or evening adhkar by
+default) that keeps your **streak** going, with one free freeze a week, and a ring of today's hasanat against a target.
+
 ### Notifications
 
 A reminder at each prayer time, a few minutes before your masjid's congregation, and for the morning and evening
 adhkar, each turned on or off in **Settings › Notifications**. They're set on the phone for the week ahead and
-refreshed whenever you open the app, so they work offline; **Exact timing** makes them arrive on the minute.
+refreshed whenever you open the app, so they work offline; **Exact timing** makes them arrive on the minute. An optional evening
+reminder nudges you when today's minimum isn't done yet.
+
+### Dark mode
+
+**Settings › Appearance › Theme** follows the phone, or stays Light or Dark. The Quran page reads as light text on a
+warm near-black page.
 
 ### Updates without a store
 

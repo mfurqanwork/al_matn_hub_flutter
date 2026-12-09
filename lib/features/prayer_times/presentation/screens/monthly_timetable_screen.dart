@@ -11,6 +11,7 @@ import '../../domain/prayer_providers.dart';
 import '../../domain/prayer_schedule.dart';
 import '../../domain/prayer_settings.dart';
 import '../widgets/prayer_app_bar_title.dart';
+import '../../../../core/theme/app_palette.dart';
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -37,11 +38,15 @@ const _dateColour = Color(0xFF4A4E55);
 const _bandColour = Color(0xFFF1F2F4);
 
 /// The colour behind column [i] of a day row.
-Color _columnColour(int i) => i < 3
-    ? _dateColour
-    : (i - 3).isOdd
-    ? _bandColour
-    : Colors.white;
+Color _columnColour(BuildContext context, int i) {
+  final palette = context.palette;
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return i < 3
+      ? _dateColour
+      : (i - 3).isOdd
+      ? (dark ? palette.fill : _bandColour)
+      : palette.card;
+}
 
 /// The narrowest the table can be at normal text size, in logical pixels.
 const _minTableWidth = 328.0;
@@ -94,14 +99,14 @@ class _MonthlyTimetableScreenState
       appBar: AppBar(
         leading: BackButton(
           // The app bar theme paints icons white; this bar is white.
-          color: const Color(0xFF1A1A1A),
+          color: context.palette.ink,
           onPressed: () => context.pop(),
         ),
         title: const PrayerAppBarTitle('Monthly Timetable'),
         centerTitle: false,
         titleSpacing: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: settings == null
@@ -114,7 +119,7 @@ class _MonthlyTimetableScreenState
           ? Center(
               child: Text(
                 'Set your location for prayer times',
-                style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 16, color: context.palette.mutedInk),
               ),
             )
           : Column(
@@ -189,7 +194,7 @@ class _MonthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final secondary = TextStyle(fontSize: 12, color: Colors.grey.shade600);
+    final secondary = TextStyle(fontSize: 12, color: context.palette.mutedInk);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
       child: Column(
@@ -207,7 +212,7 @@ class _MonthHeader extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF1A1A1A),
+                    color: context.palette.ink,
                   ),
                 ),
               ),
@@ -221,7 +226,7 @@ class _MonthHeader extends StatelessWidget {
           Text(
             _hijriSpan,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+            style: TextStyle(fontSize: 14, color: context.palette.mutedInk),
           ),
           const SizedBox(height: 4),
           Text(subtitle, textAlign: TextAlign.center, style: secondary),
@@ -263,7 +268,12 @@ class _Table extends StatelessWidget {
     // "3:12 PM").
     final timeWidth = (TextPainter(
       // Bold, as on today's row, the widest.
-      text: _timeSpan(DateTime(2000, 1, 1, 12, 59), use24h, isToday: true),
+      text: _timeSpan(
+        DateTime(2000, 1, 1, 12, 59),
+        use24h,
+        isToday: true,
+        palette: context.palette,
+      ),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
@@ -416,7 +426,6 @@ class _DayRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
     Widget cell(String s, {required Color colour, bool bold = false}) => _fit(
       Text(
         s,
@@ -433,7 +442,7 @@ class _DayRow extends StatelessWidget {
       SizedBox(
         width: timeWidth,
         child: Text.rich(
-          _timeSpan(t, use24h, isToday: isToday),
+          _timeSpan(t, use24h, isToday: isToday, palette: context.palette),
           maxLines: 1,
           softWrap: false,
           textAlign: TextAlign.center,
@@ -463,7 +472,7 @@ class _DayRow extends StatelessWidget {
               style: TextStyle(
                 fontFeatures: const [FontFeature.tabularFigures()],
                 fontSize: 11,
-                color: isToday ? Colors.white70 : Colors.grey.shade600,
+                color: isToday ? Colors.white70 : context.palette.mutedInk,
               ),
             ),
           ),
@@ -474,22 +483,25 @@ class _DayRow extends StatelessWidget {
     return Container(
       key: rowKey,
       decoration: BoxDecoration(
-        color: isToday ? primary : null,
-        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+        color: isToday ? emeraldFill : null,
+        border: Border(bottom: BorderSide(color: context.palette.divider)),
       ),
       child: KeyedSubtree(
         key: todayKey,
         child: IntrinsicHeight(
-          child: _cells(colours: isToday ? null : _columnColour, [
-            cell(
-              _weekdays[day.date.weekday - 1],
-              colour: Colors.white,
-              bold: true,
-            ),
-            cell('${day.date.day}', colour: Colors.white, bold: true),
-            cell('$hijriDay', colour: Colors.white),
-            for (final slot in _columns) withMasjid(slot),
-          ]),
+          child: _cells(
+            colours: isToday ? null : (i) => _columnColour(context, i),
+            [
+              cell(
+                _weekdays[day.date.weekday - 1],
+                colour: Colors.white,
+                bold: true,
+              ),
+              cell('${day.date.day}', colour: Colors.white, bold: true),
+              cell('$hijriDay', colour: Colors.white),
+              for (final slot in _columns) withMasjid(slot),
+            ],
+          ),
         ),
       ),
     );
@@ -497,12 +509,17 @@ class _DayRow extends StatelessWidget {
 }
 
 /// `5:30` with a small ` AM`, or `05:30` where the phone uses 24-hour time.
-TextSpan _timeSpan(DateTime t, bool use24h, {required bool isToday}) {
+TextSpan _timeSpan(
+  DateTime t,
+  bool use24h, {
+  required bool isToday,
+  required AppPalette palette,
+}) {
   final style = TextStyle(
     fontFeatures: const [FontFeature.tabularFigures()],
     fontSize: 13,
     fontWeight: isToday ? FontWeight.w600 : FontWeight.normal,
-    color: isToday ? Colors.white : const Color(0xFF1A1A1A),
+    color: isToday ? Colors.white : palette.ink,
   );
   final mm = t.minute.toString().padLeft(2, '0');
   if (use24h) {
@@ -521,7 +538,7 @@ TextSpan _timeSpan(DateTime t, bool use24h, {required bool isToday}) {
         style: TextStyle(
           fontSize: 9,
           fontWeight: FontWeight.w600,
-          color: isToday ? Colors.white70 : Colors.grey.shade600,
+          color: isToday ? Colors.white70 : palette.mutedInk,
         ),
       ),
     ],

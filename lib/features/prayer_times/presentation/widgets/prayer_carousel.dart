@@ -9,6 +9,7 @@ import '../../domain/prayer_providers.dart';
 import '../../domain/prayer_schedule.dart';
 import '../../domain/prayer_settings.dart';
 import 'location_setup_sheet.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// Home's prayer cards, two across: the prayer day, Fajr to the next Fajr.
 /// Opens at the time in progress and the next one with its countdown; the
@@ -190,6 +191,11 @@ String _countdown(Duration d) {
       '${two(d.inSeconds.remainder(60))}';
 }
 
+/// The badges sit on the green card art, which is the same in both
+/// themes, so they keep the light theme's emerald and gold.
+const _nowBadge = emeraldFill;
+const _nextBadge = Color(0xFF785D28);
+
 /// The badge, the name and the time, with [corner] at the top right and
 /// [footer] under the time.
 class _CardBody extends StatelessWidget {
@@ -229,9 +235,7 @@ class _CardBody extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: badge == 'Now'
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.secondary,
+                    color: badge == 'Now' ? _nowBadge : _nextBadge,
                     borderRadius: BorderRadius.circular(11),
                   ),
                   child: Text(
@@ -277,7 +281,7 @@ class _CardBody extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
-                    color: muted ? Colors.grey.shade500 : ink,
+                    color: muted ? context.palette.mutedInk : ink,
                   ),
                 ),
               ),
@@ -300,7 +304,9 @@ class _CardBody extends StatelessWidget {
               Icon(
                 Icons.mosque_outlined,
                 size: 14,
-                color: badge != null ? Colors.white70 : Colors.grey.shade600,
+                color: badge != null
+                    ? Colors.white70
+                    : context.palette.mutedInk,
               ),
               const SizedBox(width: 4),
               Flexible(
@@ -312,7 +318,7 @@ class _CardBody extends StatelessWidget {
                     fontSize: 12,
                     color: badge != null
                         ? Colors.white70
-                        : Colors.grey.shade600,
+                        : context.palette.mutedInk,
                   ),
                 ),
               ),
@@ -436,7 +442,7 @@ class _LaterCard extends StatelessWidget {
       corner: Icon(
         Icons.circle_outlined,
         size: 22,
-        color: Colors.grey.shade300,
+        color: context.palette.divider,
       ),
     );
   }

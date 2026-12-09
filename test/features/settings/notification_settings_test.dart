@@ -1,3 +1,4 @@
+import 'package:al_matn_hub_flutter/features/notifications/domain/notification_types.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/masjid_settings.dart';
 import 'package:al_matn_hub_flutter/features/notifications/data/notification_gateway.dart';
@@ -60,6 +61,15 @@ Switch _switchOf(WidgetTester tester, String title) => tester.widget<Switch>(
   ),
 );
 
+/// The row for one kind, found by its key: several rows read 'Adhan'.
+Finder _row(NotificationKind kind) =>
+    find.byKey(ValueKey('notif-${kind.name}'));
+
+Switch _switchFor(WidgetTester tester, NotificationKind kind) =>
+    tester.widget<Switch>(
+      find.descendant(of: _row(kind), matching: find.byType(Switch)),
+    );
+
 void main() {
   setUp(() {
     ensureTimeZones();
@@ -69,13 +79,16 @@ void main() {
   testWidgets('type switches are disabled while Allow is off', (tester) async {
     await _pump(tester, FakeNotificationGateway());
     expect(_switchOf(tester, 'Allow notifications').value, isFalse);
-    expect(_switchOf(tester, 'Dhuhr').onChanged, isNull);
+    expect(_switchFor(tester, NotificationKind.dhuhr).onChanged, isNull);
     expect(_switchOf(tester, 'Morning adhkar').onChanged, isNull);
     expect(
-      find.ancestor(of: find.text('Dhuhr'), matching: find.byType(Opacity)),
+      find.descendant(
+        of: _row(NotificationKind.dhuhr),
+        matching: find.byType(Opacity),
+      ),
       findsWidgets,
     );
-    expect(find.text('Prayer alerts'), findsOneWidget);
+    expect(find.text('Dhuhr'), findsOneWidget); // its heading
     expect(find.text('Adhkar'), findsOneWidget);
   });
 
@@ -88,8 +101,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(gw.permissionRequests, 1);
       expect(c.read(notificationPrefsProvider).requireValue.allowed, isTrue);
-      expect(_switchOf(tester, 'Dhuhr').onChanged, isNotNull);
-      expect(_switchOf(tester, 'Dhuhr').value, isTrue);
+      expect(_switchFor(tester, NotificationKind.dhuhr).onChanged, isNotNull);
+      expect(_switchFor(tester, NotificationKind.dhuhr).value, isTrue);
     },
   );
 
@@ -139,9 +152,10 @@ void main() {
     final c = await _pump(tester, gw);
     await c.read(notificationPrefsProvider.notifier).setAllowed(true);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Isha'));
+    await tester.ensureVisible(_row(NotificationKind.isha));
+    await tester.tap(_row(NotificationKind.isha));
     await tester.pumpAndSettle();
-    expect(_switchOf(tester, 'Isha').value, isFalse);
+    expect(_switchFor(tester, NotificationKind.isha).value, isFalse);
   });
 
   testWidgets('shows blocked note when permission revoked', (tester) async {
@@ -172,14 +186,86 @@ void main() {
       },
     );
     await _pump(tester, FakeNotificationGateway(), masjid: dhuhrOnly);
-    expect(find.text('Before masjid'), findsNWidgets(2));
+    expect(find.text('Masjid'), findsNWidgets(2));
+    expect(_row(NotificationKind.dhuhrMasjid), findsOneWidget);
+    expect(_row(NotificationKind.ishaMasjid), findsOneWidget);
+    expect(_row(NotificationKind.fajrMasjid), findsNothing);
     expect(find.text('Minutes before masjid'), findsOneWidget);
     expect(find.text('10 minutes'), findsOneWidget);
   });
 
   testWidgets('no masjid rows while masjid times are off', (tester) async {
     await _pump(tester, FakeNotificationGateway());
-    expect(find.text('Before masjid'), findsNothing);
+    expect(find.text('Masjid'), findsNothing);
     expect(find.text('Minutes before masjid'), findsNothing);
+  });
+
+  testWidgets('daily minimum reminder shows its time while on', (tester) async {
+    final gw = FakeNotificationGateway();
+    final c = await _pump(tester, gw);
+    await c.read(notificationPrefsProvider.notifier).setAllowed(true);
+    await tester.pumpAndSettle();
+    expect(find.text('Reminders'), findsOneWidget);
+    expect(_switchOf(tester, 'Daily minimum').value, isFalse);
+    expect(find.text('Reminder time'), findsNothing);
+    await tester.ensureVisible(find.text('Daily minimum'));
+    await tester.tap(find.text('Daily minimum'));
+    await tester.pumpAndSettle();
+    expect(
+      c
+          .read(notificationPrefsProvider)
+          .requireValue
+          .switchOn(NotificationKind.habitReminder),
+      isTrue,
+    );
+    expect(find.text('Reminder time'), findsOneWidget);
+    expect(find.text('8:00 PM'), findsOneWidget);
+  });
+
+  testWidgets('prayer alerts are grouped by prayer, adhan then masjid', (
+    tester,
+  ) async {
+    const all = MasjidSettings(
+      enabled: true,
+      rules: {
+        PrayerSlot.fajr: MasjidOffset(20),
+        PrayerSlot.dhuhr: MasjidOffset(15),
+        PrayerSlot.asr: MasjidOffset(15),
+        PrayerSlot.maghrib: MasjidOffset(5),
+        PrayerSlot.isha: MasjidFixed(20, 0),
+      },
+    );
+    await _pump(tester, FakeNotificationGateway(), masjid: all);
+    double y(Finder f) => tester.getTopLeft(f).dy;
+    final headings = [
+      for (final p in ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'])
+        y(find.text(p)),
+    ];
+    expect([...headings]..sort(), headings);
+    expect(find.text('Adhan'), findsNWidgets(5));
+    expect(find.text('Masjid'), findsNWidgets(5));
+    expect(find.text('Prayer alerts'), findsNothing);
+    // Maghrib's heading, its adhan, its masjid, then Isha's heading.
+    expect(
+      y(find.text('Maghrib')),
+      lessThan(y(_row(NotificationKind.maghrib))),
+    );
+    expect(
+      y(_row(NotificationKind.maghrib)),
+      lessThan(y(_row(NotificationKind.maghribMasjid))),
+    );
+    expect(
+      y(_row(NotificationKind.maghribMasjid)),
+      lessThan(y(find.text('Isha'))),
+    );
+    // The shared minutes row comes after the last prayer, before adhkar.
+    expect(
+      y(_row(NotificationKind.ishaMasjid)),
+      lessThan(y(find.text('Minutes before masjid'))),
+    );
+    expect(
+      y(find.text('Minutes before masjid')),
+      lessThan(y(find.text('Adhkar'))),
+    );
   });
 }

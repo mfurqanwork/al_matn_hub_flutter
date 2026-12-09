@@ -14,6 +14,7 @@ import '../../../prayer_times/domain/prayer_providers.dart';
 import '../widgets/dua_page.dart';
 import '../widgets/dua_text_sheet.dart';
 import '../widgets/tap_counter.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// Reads a list of duas one page at a time, with a tap counter for repeats.
 /// In Morning and Evening Adhkar, progress is kept for the session.
@@ -255,7 +256,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
                 '${i + 1}',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: Colors.grey.shade600,
+                  color: context.palette.mutedInk,
                 ),
               ),
               title: Text(
@@ -340,7 +341,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
                     ? 'No favourites yet. Tap ★ on any dua.'
                     : "Couldn't find these duas.",
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey.shade600),
+                style: TextStyle(color: context.palette.mutedInk),
               ),
             ],
           ),
@@ -352,7 +353,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
           LinearProgressIndicator(
             value: (_page + 1).clamp(1, duas.length) / duas.length,
             minHeight: 2,
-            backgroundColor: Colors.grey.shade100,
+            backgroundColor: context.palette.fill,
             color: theme.colorScheme.primary,
           ),
           Expanded(
@@ -393,7 +394,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.palette.card,
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,8 +416,8 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
             ),
           ],
         ),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
         centerTitle: false,
         automaticallyImplyLeading: false,
@@ -425,29 +426,29 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
           if (current != null) ...[
             IconButton(
               tooltip: 'Text',
-              icon: const Icon(Icons.text_fields_rounded, color: Colors.black),
+              icon: Icon(Icons.text_fields_rounded, color: context.palette.ink),
               onPressed: () => showDuaTextSheet(context),
             ),
             IconButton(
               tooltip: starred ? 'Remove from favourites' : 'Add to favourites',
               icon: starred
                   ? Icon(Icons.star, color: theme.colorScheme.primary)
-                  : const Icon(Icons.star_border, color: Colors.black),
+                  : Icon(Icons.star_border, color: context.palette.ink),
               onPressed: () =>
                   ref.read(duaFavouritesProvider.notifier).toggle(current.id),
             ),
             IconButton(
               tooltip: 'All duas',
-              icon: const Icon(
+              icon: Icon(
                 Icons.format_list_bulleted_rounded,
-                color: Colors.black,
+                color: context.palette.ink,
               ),
               onPressed: () => _showList(progress),
             ),
           ],
           IconButton(
             tooltip: 'Close',
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: 8),
@@ -473,13 +474,13 @@ class _CompletePage extends StatelessWidget {
           children: [
             Icon(Icons.check_circle_rounded, size: 48, color: primary),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Adhkar complete. May Allah accept it.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 17,
                 height: 1.6,
-                color: Color(0xFF333333),
+                color: context.palette.ink.withValues(alpha: 0.9),
               ),
             ),
             const SizedBox(height: 16),

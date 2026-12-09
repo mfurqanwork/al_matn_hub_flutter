@@ -7,6 +7,7 @@ import '../../domain/masjid_settings.dart';
 import '../../domain/prayer_providers.dart';
 import '../../domain/prayer_schedule.dart';
 import '../widgets/prayer_day_view.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// Settings › My masjid: the masjid you pray at and its congregation times.
 class MyMasjidScreen extends ConsumerStatefulWidget {
@@ -48,15 +49,15 @@ class _MyMasjidScreenState extends ConsumerState<MyMasjidScreen> {
         actions: [
           IconButton(
             tooltip: 'Close',
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => context.canPop()
                 ? context.pop()
                 : Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: 8),
         ],
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: settings == null
@@ -93,7 +94,7 @@ class _MyMasjidScreenState extends ConsumerState<MyMasjidScreen> {
                       borderSide: BorderSide.none,
                     ),
                     filled: true,
-                    fillColor: Colors.grey.shade100,
+                    fillColor: context.palette.fill,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 16,
@@ -133,7 +134,10 @@ class _MyMasjidScreenState extends ConsumerState<MyMasjidScreen> {
                 const SizedBox(height: 12),
                 Text(
                   'On Fridays, Jumu\'ah replaces Dhuhr when its time is set.',
-                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: context.palette.mutedInk,
+                  ),
                 ),
               ],
             ),
@@ -174,10 +178,10 @@ class _MyMasjidScreenState extends ConsumerState<MyMasjidScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1A1A1A),
+                      color: context.palette.ink,
                     ),
                   ),
                 ),
@@ -349,7 +353,7 @@ class _SectionHeader extends StatelessWidget {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: Colors.grey.shade800,
+          color: context.palette.ink.withValues(alpha: 0.8),
         ),
       ),
     );

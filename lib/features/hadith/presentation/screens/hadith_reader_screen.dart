@@ -9,6 +9,7 @@ import '../../../hasanat/presentation/dwell_tracker.dart';
 import '../../data/models/hadith_model.dart';
 import '../../domain/providers/hadith_providers.dart';
 import '../widgets/hadith_card.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class HadithReaderScreen extends ConsumerStatefulWidget {
   final String bookKey;
@@ -91,7 +92,7 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
     final chaptersAsync = ref.watch(chaptersProvider(widget.bookKey));
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.palette.card,
       appBar: AppBar(
         title: hadithsAsync.maybeWhen(
           data: (hadiths) {
@@ -144,8 +145,8 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
             ],
           ),
         ),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
         centerTitle: false,
         automaticallyImplyLeading: false,
@@ -167,17 +168,17 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
                     icon: Icon(
                       isBookmarked ? Icons.bookmark : Icons.bookmark_border,
                       color: isBookmarked
-                          ? const Color(0xFF007A33)
-                          : Colors.black,
+                          ? context.palette.emerald
+                          : context.palette.ink,
                     ),
                     onPressed: () => ref
                         .read(hadithReaderNotifierProvider.notifier)
                         .toggleBookmark(currentHadith),
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close,
-                      color: Colors.black,
+                      color: context.palette.ink,
                       size: 24,
                     ),
                     onPressed: () => context.pop(),
@@ -187,11 +188,11 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
               );
             },
             loading: () => IconButton(
-              icon: const Icon(Icons.close, color: Colors.black, size: 24),
+              icon: Icon(Icons.close, color: context.palette.ink, size: 24),
               onPressed: () => context.pop(),
             ),
             error: (_, __) => IconButton(
-              icon: const Icon(Icons.close, color: Colors.black, size: 24),
+              icon: Icon(Icons.close, color: context.palette.ink, size: 24),
               onPressed: () => context.pop(),
             ),
           ),
@@ -233,9 +234,9 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
             children: [
               LinearProgressIndicator(
                 value: (_currentIndex + 1) / hadiths.length,
-                backgroundColor: Colors.grey.shade100,
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  Color(0xFF007A33),
+                backgroundColor: context.palette.fill,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  context.palette.emerald,
                 ),
                 minHeight: 2,
               ),
@@ -291,7 +292,7 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
                               Text(
                                 h.formattedReference,
                                 style: TextStyle(
-                                  color: Colors.grey.shade600,
+                                  color: context.palette.mutedInk,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 0.2,
@@ -366,8 +367,8 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
             ],
           );
         },
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: Color(0xFF007A33)),
+        loading: () => Center(
+          child: CircularProgressIndicator(color: context.palette.emerald),
         ),
         error: (err, stack) => Center(child: Text('Error: $err')),
       ),
@@ -386,12 +387,12 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
           decoration: BoxDecoration(
             color: isNext
                 ? const Color(0xFF007A33).withOpacity(0.05)
-                : Colors.grey.shade50,
+                : context.palette.paper,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isNext
                   ? const Color(0xFF007A33).withOpacity(0.1)
-                  : Colors.grey.shade200,
+                  : context.palette.divider,
               width: 1.5,
             ),
           ),
@@ -399,10 +400,10 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (!isNext)
-                const Icon(
+                Icon(
                   Icons.arrow_back_ios_new,
                   size: 16,
-                  color: Colors.black54,
+                  color: context.palette.mutedInk,
                 ),
               if (!isNext) const SizedBox(width: 12),
               Column(
@@ -410,23 +411,28 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
                   Text(
                     isNext ? 'Next Chapter' : 'Previous Chapter',
                     style: TextStyle(
-                      color: isNext ? const Color(0xFF007A33) : Colors.black87,
+                      color: isNext
+                          ? context.palette.emerald
+                          : context.palette.ink,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
                     'Continue to Chapter $targetChapter',
-                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                    style: TextStyle(
+                      color: context.palette.mutedInk,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
               if (isNext) const SizedBox(width: 12),
               if (isNext)
-                const Icon(
+                Icon(
                   Icons.arrow_forward_ios,
                   size: 16,
-                  color: Color(0xFF007A33),
+                  color: context.palette.emerald,
                 ),
             ],
           ),

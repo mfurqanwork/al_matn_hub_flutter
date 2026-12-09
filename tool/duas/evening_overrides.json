@@ -1,12 +1,48 @@
 {
-  "77": {"mode": "note"},
-  "78": {"mode": "replace", "englishMarker": "[In the evening:]"},
-  "80": {"mode": "note"},
-  "81": {"mode": "note"},
-  "89": {"mode": "replace", "englishMarker": "[For the evening, the supplication is read as follows:]"},
-  "90": {"mode": "note"},
-  "93": {"only": "morning", "sourceNote": "إذا أصبح"},
-  "94": {"only": "morning", "sourceNote": "إذا أصبح"},
-  "95": {"only": "morning", "sourceNote": "إذا أصبح"},
-  "97": {"only": "evening", "sourceNote": "إذا أمسى"}
+  "77": {
+    "mode": "written",
+    "arabic": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.",
+    "english": "We have reached the evening and at this very time unto Allah belongs all sovereignty, and all praise is for Allah. None has the right to be worshipped except Allah, alone, without any partner, to Him belong all sovereignty and praise and He is over all things omnipotent. My Lord, I ask You for the good of this night and the good of what follows it, and I take refuge in You from the evil of this night and the evil of what follows it. My Lord, I take refuge in You from laziness and senility. My Lord, I take refuge in You from torment in the Fire and punishment in the grave."
+  },
+  "78": {
+    "mode": "replace",
+    "englishMarker": "[In the evening:]",
+    "arabic": "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ."
+  },
+  "80": {
+    "mode": "written",
+    "arabic": "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ",
+    "english": "O Allah, I have reached the evening and call on You, the bearers of Your throne, Your angels and all of Your creation to witness that You are Allah, none has the right to be worshipped except You, alone, without partner, and that Muhammad is Your slave and Messenger."
+  },
+  "81": {
+    "mode": "written",
+    "arabic": "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ.",
+    "english": "O Allah, whatever blessing I or any of Your creation have reached the evening with is from You alone, without partner, so for You is all praise and unto You all thanks."
+  },
+  "89": {
+    "mode": "replace",
+    "englishMarker": "[For the evening, the supplication is read as follows:]",
+    "arabic": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا."
+  },
+  "90": {
+    "mode": "written",
+    "arabic": "أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشْرِكِينَ.",
+    "english": "We have reached the evening upon the fitrah of Islam, and the word of pure faith, and upon the religion of our Prophet Muhammad ﷺ and the religion of our forefather Ibraheem, who was a Muslim and of true faith and was not of those who associate others with Allah."
+  },
+  "93": {
+    "only": "morning",
+    "sourceNote": "إذا أصبح"
+  },
+  "94": {
+    "only": "morning",
+    "sourceNote": "إذا أصبح"
+  },
+  "95": {
+    "only": "morning",
+    "sourceNote": "إذا أصبح"
+  },
+  "97": {
+    "only": "evening",
+    "sourceNote": "إذا أمسى"
+  }
 }

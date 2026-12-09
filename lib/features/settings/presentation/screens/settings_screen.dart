@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/theme_mode_provider.dart';
 import '../../../../core/widgets/settings_tile.dart';
+import '../../../hasanat/data/habit_providers.dart';
+import '../../../hasanat/presentation/screens/habit_goals_screen.dart';
 import '../../../hasanat/presentation/widgets/hasanat_note_switch_tile.dart';
 import '../../../prayer_times/domain/hijri_date.dart';
 import '../../../prayer_times/domain/location_sync.dart';
@@ -12,6 +15,7 @@ import '../../../prayer_times/domain/prayer_providers.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
 import '../../../updates/presentation/update_tile.dart';
 import '../widgets/notification_settings_section.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -43,13 +47,13 @@ class SettingsScreen extends ConsumerWidget {
         titleSpacing: 20,
         actions: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => context.pop(),
           ),
           const SizedBox(width: 8),
         ],
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: settings == null
@@ -159,7 +163,19 @@ class SettingsScreen extends ConsumerWidget {
                 const _SectionHeader('Notifications'),
                 const NotificationSettingsSection(),
                 const _SectionHeader('Hasanat'),
+                SettingsTile(
+                  icon: Icons.flag_rounded,
+                  title: 'Daily goal',
+                  value: switch (ref.watch(habitGoalsProvider).value) {
+                    final goals? => habitGoalsSummary(goals),
+                    null => null,
+                  },
+                  onTap: () => context.push('/settings/habits'),
+                ),
+                const SizedBox(height: 8),
                 const HasanatNoteSwitchTile(),
+                const _SectionHeader('Appearance'),
+                const _ThemeTile(),
                 const _SectionHeader('App'),
                 const UpdateTile(),
                 const _SectionHeader('About'),
@@ -310,10 +326,10 @@ Future<void> _pickOption<T>(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  color: context.palette.ink,
                 ),
               ),
             ),
@@ -347,8 +363,62 @@ class _SectionHeader extends StatelessWidget {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: Colors.grey.shade800,
+          color: context.palette.ink.withValues(alpha: 0.8),
         ),
+      ),
+    );
+  }
+}
+
+/// Settings › Appearance › Theme: System, Light or Dark, from a sheet.
+class _ThemeTile extends ConsumerWidget {
+  const _ThemeTile();
+
+  static const _labels = {
+    ThemeMode.system: 'System',
+    ThemeMode.light: 'Light',
+    ThemeMode.dark: 'Dark',
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
+    return SettingsTile(
+      icon: Icons.dark_mode_rounded,
+      title: 'Theme',
+      value: _labels[mode],
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        showDragHandle: true,
+        builder: (sheetContext) {
+          final primary = Theme.of(sheetContext).colorScheme.primary;
+          return SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Text(
+                    'Theme',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                for (final entry in _labels.entries)
+                  ListTile(
+                    title: Text(entry.value),
+                    trailing: entry.key == mode
+                        ? Icon(Icons.check_rounded, color: primary)
+                        : null,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      ref.read(themeModeProvider.notifier).set(entry.key);
+                    },
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

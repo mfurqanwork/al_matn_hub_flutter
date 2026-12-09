@@ -15,12 +15,13 @@ void main() {
     }
   });
 
-  test('isOn falls back to defaultOn once allowed: on, but masjid off', () {
+  test('isOn falls back to defaultOn once allowed: on, but masjid and the '
+      'daily minimum off', () {
     final prefs = NotificationPrefs.defaults.copyWith(allowed: true);
     for (final kind in NotificationKind.values) {
       expect(
         prefs.isOn(kind),
-        !kind.name.endsWith('Masjid'),
+        !kind.name.endsWith('Masjid') && kind != NotificationKind.habitReminder,
         reason: kind.name,
       );
     }
@@ -53,7 +54,7 @@ void main() {
   );
 
   test('notificationTypes lists each prayer with its masjid alert, then '
-      'adhkar', () {
+      'adhkar, then reminders', () {
     expect(notificationTypes.map((t) => t.kind).toList(), [
       NotificationKind.fajr,
       NotificationKind.fajrMasjid,
@@ -67,18 +68,29 @@ void main() {
       NotificationKind.ishaMasjid,
       NotificationKind.morningAdhkar,
       NotificationKind.eveningAdhkar,
+      NotificationKind.habitReminder,
     ]);
+    expect(notificationTypes.take(10).map((t) => t.group).toSet(), {
+      'Fajr',
+      'Dhuhr',
+      'Asr',
+      'Maghrib',
+      'Isha',
+    });
+    expect(typeDefFor(NotificationKind.maghrib).group, 'Maghrib');
+    expect(typeDefFor(NotificationKind.maghrib).title, 'Adhan');
     expect(
-      notificationTypes.take(10).every((t) => t.group == 'Prayer alerts'),
-      isTrue,
-    );
-    expect(
-      notificationTypes.skip(10).every((t) => t.group == 'Adhkar'),
+      notificationTypes.skip(10).take(2).every((t) => t.group == 'Adhkar'),
       isTrue,
     );
     final masjid = typeDefFor(NotificationKind.asrMasjid);
-    expect(masjid.title, 'Before masjid');
+    expect(masjid.title, 'Masjid');
+    expect(masjid.group, 'Asr');
     expect(masjid.defaultOn, isFalse);
     expect(masjid.channel, NotificationChannel.prayer);
+    final habit = typeDefFor(NotificationKind.habitReminder);
+    expect(habit.group, 'Reminders');
+    expect(habit.defaultOn, isFalse);
+    expect(habit.channel, NotificationChannel.reminders);
   });
 }

@@ -215,5 +215,27 @@ void main() {
         reason: 'the window should reach a week past the real now',
       );
     });
+
+    test(
+      'notificationSyncProvider plans the habit reminder without a city',
+      () async {
+        final gw = FakeNotificationGateway();
+        final c = ProviderContainer(
+          overrides: [notificationGatewayProvider.overrideWithValue(gw)],
+        );
+        addTearDown(c.dispose);
+        await c.read(prayerSettingsProvider.future);
+        await c.read(notificationPrefsProvider.future);
+        final n = c.read(notificationPrefsProvider.notifier);
+        await n.setAllowed(true);
+        await n.setEnabled(NotificationKind.habitReminder, true);
+        await c.read(notificationSyncProvider)();
+        final titles = gw.pending.values.map((a) => a.title).toList();
+        expect(
+          titles.where((t) => t == 'Daily minimum').length,
+          inInclusiveRange(6, 7),
+        );
+      },
+    );
   });
 }

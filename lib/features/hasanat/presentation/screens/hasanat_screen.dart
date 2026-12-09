@@ -8,10 +8,10 @@ import '../../domain/day_totals.dart';
 import '../../domain/hasanat_format.dart';
 import '../../domain/hasanat_rules.dart';
 import '../hasanat_labels.dart';
+import '../widgets/habits_card.dart';
 import '../widgets/hasanat_app_bar.dart';
 import '../widgets/source_icon.dart';
-
-const _green = Color(0xFF007A33);
+import '../../../../core/theme/app_palette.dart';
 
 /// Today's hasanat and Noor, then tabs: Today (by source), Week, Sources.
 class HasanatScreen extends ConsumerWidget {
@@ -43,9 +43,9 @@ class HasanatScreen extends ConsumerWidget {
                   ),
                   // Below the header, as the chosen layout has it; styled
                   // as Bookmarks' tabs.
-                  const TabBar(
-                    indicatorColor: _green,
-                    labelColor: _green,
+                  TabBar(
+                    indicatorColor: context.palette.emerald,
+                    labelColor: context.palette.emerald,
                     unselectedLabelColor: Colors.grey,
                     tabs: [
                       Tab(text: 'Today'),
@@ -82,7 +82,7 @@ class _Header extends ConsumerWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: _green.withValues(alpha: 0.3),
+            color: context.palette.emerald.withValues(alpha: 0.3),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -179,14 +179,16 @@ Widget _card({required Widget child}) => Card(
   child: child,
 );
 
-Widget _label(String text) => Padding(
-  padding: const EdgeInsets.only(top: 8, bottom: 8),
-  child: Text(
-    text,
-    style: TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w700,
-      color: Colors.grey.shade800,
+Widget _label(String text) => Builder(
+  builder: (context) => Padding(
+    padding: const EdgeInsets.only(top: 8, bottom: 8),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        color: context.palette.ink.withValues(alpha: 0.8),
+      ),
     ),
   ),
 );
@@ -216,6 +218,7 @@ class _TodayTab extends ConsumerWidget {
       key: const ValueKey('hasanat-today-list'),
       padding: const EdgeInsets.all(16),
       children: [
+        const HabitsCard(),
         for (final s in DeedSource.values)
           _card(
             child: ListTile(
@@ -357,7 +360,7 @@ class _WeekTab extends ConsumerWidget {
                               maxLines: 1,
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Colors.grey.shade600,
+                                color: context.palette.mutedInk,
                               ),
                             ),
                           ],
@@ -412,7 +415,7 @@ class _SourcesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = TextStyle(color: Colors.grey.shade700, fontSize: 13);
+    final muted = TextStyle(color: context.palette.mutedInk, fontSize: 13);
     return ListView(
       key: const ValueKey('hasanat-sources-list'),
       padding: const EdgeInsets.all(16),
@@ -483,7 +486,10 @@ class _SourcesTab extends StatelessWidget {
           'deeds as He wills, and He alone knows what He accepts. Scholars '
           'warn against counting deeds out of pride: let this encourage you, '
           'never measure you against anyone.',
-          style: TextStyle(color: Colors.grey.shade800, height: 1.5),
+          style: TextStyle(
+            color: context.palette.ink.withValues(alpha: 0.8),
+            height: 1.5,
+          ),
         ),
         const SizedBox(height: 24),
       ],

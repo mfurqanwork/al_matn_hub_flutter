@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../hasanat/data/habit_providers.dart';
 import '../../prayer_times/domain/masjid_settings.dart';
 import '../../prayer_times/domain/prayer_providers.dart';
 import '../../prayer_times/domain/prayer_schedule.dart';
@@ -23,6 +24,7 @@ Future<void> syncNotifications({
   required List<PrayerDay>? days,
   required DateTime now,
   MasjidSettings masjid = const MasjidSettings(),
+  ({int minutes, bool metToday})? habit,
 }) async {
   if (!prefs.allowed || !await gateway.permissionGranted()) {
     await gateway.cancelAll();
@@ -35,6 +37,7 @@ Future<void> syncNotifications({
     days: days,
     now: now.add(const Duration(seconds: 5)),
     masjid: masjid,
+    habit: habit,
   );
   final exact = prefs.exactTiming && await gateway.canScheduleExact();
   final plannedIds = {for (final a in planned) a.id};
@@ -95,6 +98,7 @@ final notificationSyncProvider = Provider<Future<void> Function()>((ref) {
       final settings = await ref.read(prayerSettingsProvider.future);
       final prefs = await ref.read(notificationPrefsProvider.future);
       final masjid = await ref.read(masjidSettingsProvider.future);
+      final goals = await ref.read(habitGoalsProvider.future);
       final now = ref.read(notificationClockProvider)();
       await syncNotifications(
         gateway: ref.read(notificationGatewayProvider),
@@ -102,6 +106,10 @@ final notificationSyncProvider = Provider<Future<void> Function()>((ref) {
         days: alertDaysAt(settings, now),
         now: now,
         masjid: masjid,
+        habit: (
+          minutes: goals.reminderMinutes,
+          metToday: ref.read(habitMinimumMetTodayProvider),
+        ),
       );
     });
     last = run.catchError((_) {});

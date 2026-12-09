@@ -232,4 +232,113 @@ void main() {
       expect(a.body, 'Dhuhr at the masjid in 30 minutes');
     });
   });
+
+  group('habit reminder', () {
+    final habitOn = allOn.copyWith(
+      enabled: {NotificationKind.habitReminder: true},
+    );
+    const body =
+        "Today's minimum isn't done yet. A page or a dua keeps your streak "
+        'going.';
+    final morning = DateTime(2026, 12, 7, 10);
+    List<PlannedAlert> reminders(List<PlannedAlert> alerts) =>
+        alerts.where((a) => a.title == 'Daily minimum').toList();
+
+    test('habit reminder plans 7 days at 20:00 without a city', () {
+      final alerts = reminders(
+        planAlerts(
+          prefs: habitOn,
+          days: null,
+          now: morning,
+          habit: (minutes: 20 * 60, metToday: false),
+        ),
+      );
+      expect(alerts.map((a) => a.at), [
+        for (var i = 0; i < 7; i++) DateTime(2026, 12, 7 + i, 20).toUtc(),
+      ]);
+      for (final a in alerts) {
+        expect(a.body, body);
+        expect(a.route, '/hasanat');
+        expect(a.channel, NotificationChannel.reminders);
+        expect(a.at.isUtc, isTrue);
+      }
+    });
+
+    test('without a city the keep-going notice names no prayer alerts', () {
+      final alerts = planAlerts(
+        prefs: habitOn,
+        days: null,
+        now: morning,
+        habit: (minutes: 20 * 60, metToday: false),
+      );
+      final notice = alerts.last;
+      expect(notice.title, 'Keep your reminders coming');
+      expect(notice.at, DateTime(2026, 12, 13, 20, 1).toUtc());
+      expect(
+        notice.body,
+        'Open Al-Matn Hub to keep your daily reminder going.',
+      );
+    });
+
+    test("met minimum skips only today's reminder", () {
+      final alerts = reminders(
+        planAlerts(
+          prefs: habitOn,
+          days: null,
+          now: morning,
+          habit: (minutes: 20 * 60, metToday: true),
+        ),
+      );
+      expect(alerts, hasLength(6));
+      expect(alerts.first.at, DateTime(2026, 12, 8, 20).toUtc());
+    });
+
+    test('reminder off plans none', () {
+      expect(
+        planAlerts(
+          prefs: allOn,
+          days: null,
+          now: morning,
+          habit: (minutes: 20 * 60, metToday: false),
+        ),
+        isEmpty,
+      );
+      expect(
+        reminders(
+          planAlerts(
+            prefs: allOn,
+            days: days,
+            now: now,
+            habit: (minutes: 20 * 60, metToday: false),
+          ),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('habit reminders count inside the 50 budget', () {
+      final everything = habitOn.copyWith(
+        enabled: {for (final k in NotificationKind.values) k: true},
+      );
+      final alerts = planAlerts(
+        prefs: everything,
+        days: days,
+        now: now,
+        habit: (minutes: 20 * 60, metToday: false),
+      );
+      expect(alerts, hasLength(alertBudget));
+      expect(reminders(alerts), hasLength(7));
+      for (var i = 1; i < alerts.length; i++) {
+        expect(alerts[i].at.isBefore(alerts[i - 1].at), isFalse);
+      }
+      // The notice follows the last prayer-side alert kept.
+      final notice = alerts.singleWhere(
+        (a) => a.title == 'Keep your reminders coming',
+      );
+      final lastPrayerSide = alerts
+          .where((a) => a.channel != NotificationChannel.reminders)
+          .last;
+      expect(notice.at, lastPrayerSide.at.add(const Duration(minutes: 1)));
+    });
+  });
 }

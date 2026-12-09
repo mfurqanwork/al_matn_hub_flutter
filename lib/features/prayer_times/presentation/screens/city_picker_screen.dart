@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/city_repository.dart';
 import '../../domain/location_sync.dart';
 import '../../domain/prayer_settings.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class CityPickerScreen extends ConsumerStatefulWidget {
   const CityPickerScreen({super.key});
@@ -83,13 +84,13 @@ class _CityPickerScreenState extends ConsumerState<CityPickerScreen> {
         titleSpacing: 20,
         actions: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => context.pop(),
           ),
           const SizedBox(width: 8),
         ],
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: Column(
@@ -114,7 +115,7 @@ class _CityPickerScreenState extends ConsumerState<CityPickerScreen> {
                   borderSide: BorderSide.none,
                 ),
                 filled: true,
-                fillColor: Colors.grey.shade100,
+                fillColor: context.palette.fill,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 16,
@@ -159,7 +160,7 @@ class _CityPickerScreenState extends ConsumerState<CityPickerScreen> {
               error: (e, _) => Center(
                 child: Text(
                   "Couldn't load the city list",
-                  style: TextStyle(color: Colors.grey.shade600),
+                  style: TextStyle(color: context.palette.mutedInk),
                 ),
               ),
               data: (repo) {
@@ -168,7 +169,7 @@ class _CityPickerScreenState extends ConsumerState<CityPickerScreen> {
                   return Center(
                     child: Text(
                       'No cities found',
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: context.palette.mutedInk),
                     ),
                   );
                 }

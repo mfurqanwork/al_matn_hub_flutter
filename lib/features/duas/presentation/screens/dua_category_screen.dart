@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/settings_tile.dart';
 import '../../domain/dua_providers.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// The chapters of one category, for categories with more than one.
 class DuaCategoryScreen extends ConsumerWidget {
@@ -20,7 +21,7 @@ class DuaCategoryScreen extends ConsumerWidget {
         .firstOrNull;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: context.palette.paper,
       appBar: AppBar(
         title: Text(
           category?.title ?? 'Duas',
@@ -34,13 +35,13 @@ class DuaCategoryScreen extends ConsumerWidget {
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: context.palette.ink, size: 24),
             onPressed: () => context.pop(),
           ),
           const SizedBox(width: 8),
         ],
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: book.when(

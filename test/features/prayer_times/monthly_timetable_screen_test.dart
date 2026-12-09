@@ -1,3 +1,4 @@
+import 'package:al_matn_hub_flutter/core/theme/app_palette.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/screens/monthly_timetable_screen.dart';
@@ -49,12 +50,11 @@ void main() {
     await tester.pumpWidget(app(const MonthlyTimetableScreen(), lahore, dec6));
     await tester.pumpAndSettle();
 
-    final primary = Theme.of(tester.element(dayRow(6))).colorScheme.primary;
     Color? colourOf(int day) =>
         (tester.widget<Container>(dayRow(day)).decoration as BoxDecoration?)
             ?.color;
-    expect(colourOf(6), primary);
-    expect(colourOf(7), isNot(primary));
+    expect(colourOf(6), emeraldFill);
+    expect(colourOf(7), isNot(emeraldFill));
   });
 
   testWidgets('times carry AM or PM', (tester) async {

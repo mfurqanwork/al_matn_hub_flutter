@@ -5,7 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:go_router/go_router.dart';
 import 'core/router.dart';
+import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'features/hadith/data/models/hadith_model.dart';
 import 'features/hasanat/data/deed_store.dart';
 import 'features/hasanat/data/hasanat_providers.dart';
@@ -20,6 +23,7 @@ void main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(HadithAdapter());
   final deeds = await HiveDeedStore.open();
+  final themeMode = await loadThemeMode();
 
   final notifications = await startNotifications(
     _notificationGateway(),
@@ -31,6 +35,7 @@ void main() async {
       overrides: [
         notificationGatewayProvider.overrideWithValue(notifications),
         deedStoreProvider.overrideWithValue(deeds),
+        initialThemeModeProvider.overrideWithValue(themeMode),
       ],
       child: const AlMatnApp(),
     ),
@@ -57,50 +62,22 @@ NotificationGateway _notificationGateway() {
   return supported ? FlnNotificationGateway() : const NoopNotificationGateway();
 }
 
-class AlMatnApp extends StatelessWidget {
-  const AlMatnApp({super.key});
+class AlMatnApp extends ConsumerWidget {
+  const AlMatnApp({super.key, this.router});
+
+  /// The app's router unless a test gives its own.
+  final GoRouter? router;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'Al-Matn Hub',
       debugShowCheckedModeBanner: false,
       locale: const Locale('en'),
-      theme: _readingTheme(),
-      routerConfig: appRouter,
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
+      themeMode: ref.watch(themeModeProvider),
+      routerConfig: router ?? appRouter,
     );
   }
-}
-
-ThemeData _readingTheme() {
-  final colors = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF176348),
-    primary: const Color(0xFF176348),
-    primaryContainer: const Color(0xFFD9EDE2),
-    secondary: const Color(0xFF785D28),
-    surface: const Color(0xFFFFFEFA),
-    onSurface: const Color(0xFF202D27),
-  );
-  final base = ThemeData(useMaterial3: true, colorScheme: colors);
-  return base.copyWith(
-    scaffoldBackgroundColor: const Color(0xFFF6F5EF),
-    appBarTheme: AppBarTheme(
-      backgroundColor: colors.surface,
-      foregroundColor: colors.onSurface,
-      scrolledUnderElevation: 0,
-      elevation: 0,
-    ),
-    textTheme: base.textTheme.copyWith(
-      titleLarge: base.textTheme.titleLarge?.copyWith(
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
-      ),
-      titleMedium: base.textTheme.titleMedium?.copyWith(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-      ),
-      bodyLarge: base.textTheme.bodyLarge?.copyWith(fontSize: 17, height: 1.6),
-      bodySmall: base.textTheme.bodySmall?.copyWith(fontSize: 13, height: 1.4),
-    ),
-  );
 }

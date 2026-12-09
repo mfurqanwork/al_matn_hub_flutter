@@ -141,6 +141,7 @@ DuaBookResult build({
   Map<String, dynamic> englishFixes = const {},
   Map<String, dynamic> notes = const {},
   Map<String, dynamic> transliterations = const {},
+  Map<String, dynamic> harakat = const {},
   List<QuranVerse> verses = const [],
 }) => convertDuaBook(
   enIndex: enIndex,
@@ -154,6 +155,7 @@ DuaBookResult build({
   englishFixes: englishFixes,
   notes: notes,
   transliterations: transliterations,
+  harakat: harakat,
   verses: verses,
 );
 
@@ -401,6 +403,77 @@ void main() {
     test('english fix replaces the english', () {
       final r = build(englishFixes: {'2': 'Fixed.'});
       expect(dua(r, '2')['english'], 'Fixed.');
+    });
+  });
+
+  group('evening written by hand', () {
+    const written77 = {
+      'mode': 'written',
+      'arabic': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ',
+      'english': 'We have reached the evening.',
+    };
+
+    test('written override makes an e-dua for the evening set', () {
+      final r = build(ovr: {...overrides, '77': written77});
+      expect(dua(r, '77e')['arabic'], written77['arabic']);
+      expect(dua(r, '77e')['english'], 'We have reached the evening.');
+      expect(dua(r, '77')['eveningNote'], isNull);
+      final adhkar = r.json['adhkar'] as Map<String, dynamic>;
+      expect(adhkar['morning'], ['77', '78', '93']);
+      expect(adhkar['evening'], ['77e', '78e', '97']);
+      expect(r.harakatReview, contains('### 77e'));
+    });
+
+    test('written arabic must open like the evening note in the book', () {
+      expect(
+        () => build(
+          ovr: {
+            ...overrides,
+            '77': {...written77, 'arabic': 'سُبْحَانَ اللَّهِ'},
+          },
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('replace may give the evening arabic vowelled', () {
+      final r = build(
+        ovr: {
+          ...overrides,
+          '78': {
+            ...overrides['78'] as Map<String, dynamic>,
+            'arabic': 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَإِلَيْكَ الْمَصِيرُ.',
+          },
+        },
+      );
+      expect(
+        dua(r, '78e')['arabic'],
+        'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَإِلَيْكَ الْمَصِيرُ.',
+      );
+    });
+  });
+
+  group('harakat', () {
+    test('a phrase is vowelled in every dua and listed for review', () {
+      final r = build(harakat: {'إلاّ اللّهُ': 'إِلَّا اللَّهُ'});
+      expect(dua(r, '2')['arabic'], 'لا إلهَ إِلَّا اللَّهُ');
+      expect(r.harakatReview, contains('إلاّ اللّهُ → إِلَّا اللَّهُ (2)'));
+    });
+
+    test('a phrase in no dua throws', () {
+      expect(
+        () => build(harakat: {'سبحان ربي': 'سُبْحَانَ رَبِّي'}),
+        throwsStateError,
+      );
+    });
+
+    test('hand-written arabic is listed for review', () {
+      final r = build(
+        notes: {
+          '2': {'arabic': 'لَا إِلَهَ إِلَّا اللَّهُ', 'unchecked': true},
+        },
+      );
+      expect(r.harakatReview, contains('### 2'));
     });
   });
 

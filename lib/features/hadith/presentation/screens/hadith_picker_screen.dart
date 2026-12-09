@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../domain/providers/hadith_providers.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
 import '../../../../core/widgets/settings_tile.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class HadithPickerScreen extends ConsumerWidget {
   const HadithPickerScreen({super.key});
@@ -70,8 +71,8 @@ class HadithPickerScreen extends ConsumerWidget {
         centerTitle: false,
         automaticallyImplyLeading: false,
         titleSpacing: 20,
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.palette.card,
+        foregroundColor: context.palette.ink,
         elevation: 0,
       ),
       body: Column(
@@ -130,7 +131,7 @@ class HadithPickerScreen extends ConsumerWidget {
                         .value
                         ?.autoTracingEnabled ??
                     true,
-                activeColor: const Color(0xFF007A33),
+                activeColor: context.palette.emerald,
                 onChanged: (val) => ref
                     .read(hadithReaderNotifierProvider.notifier)
                     .toggleAutoTracing(),
@@ -186,7 +187,7 @@ class _BookCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(24),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.palette.card,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
@@ -229,10 +230,10 @@ class _BookCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
-                  color: Color(0xFF1A1A1A),
+                  color: context.palette.ink,
                 ),
               ),
             ],

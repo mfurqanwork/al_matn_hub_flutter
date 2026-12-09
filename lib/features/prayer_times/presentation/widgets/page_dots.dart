@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// A row of dots under a pager; the dot at [index] is larger and coloured.
 class PageDots extends StatelessWidget {
@@ -21,7 +22,7 @@ class PageDots extends StatelessWidget {
             height: i == index ? 8 : 6,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: i == index ? primary : Colors.grey.shade300,
+              color: i == index ? primary : context.palette.divider,
             ),
           ),
       ],

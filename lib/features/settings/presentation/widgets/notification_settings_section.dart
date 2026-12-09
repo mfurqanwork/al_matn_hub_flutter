@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/settings_tile.dart';
+import '../../../hasanat/data/habit_providers.dart';
 import '../../../notifications/data/notification_gateway.dart';
 import '../../../notifications/domain/notification_prefs_notifier.dart';
 import '../../../notifications/domain/notification_types.dart';
 import '../../../prayer_times/domain/masjid_settings.dart';
 import '../../../prayer_times/domain/prayer_schedule.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
+import '../../../../core/theme/app_palette.dart';
 
 /// The rows of Settings › Notifications: the main switch, exact timing, and
 /// one switch per [notificationTypes] entry under its group's sub-heading.
@@ -62,7 +64,8 @@ class NotificationSettingsSection extends ConsumerWidget {
       final prayer = _masjidPrayer[type.kind];
       if (prayer != null && !(masjidOn && _hasTime(masjid, prayer))) continue;
       if (type.group != group) {
-        if (group == 'Prayer alerts' && masjidOn) {
+        // After the last prayer's group, the one minutes-before row.
+        if (group == _lastPrayerGroup && masjidOn) {
           rows
             ..add(const SizedBox(height: 8))
             ..add(_minutesBefore(context, masjid, ref));
@@ -74,6 +77,7 @@ class NotificationSettingsSection extends ConsumerWidget {
       }
       rows.add(
         _SwitchTile(
+          key: ValueKey('notif-${type.kind.name}'),
           icon: _iconFor(type.kind),
           title: type.title,
           value: prayer == null
@@ -85,6 +89,12 @@ class NotificationSettingsSection extends ConsumerWidget {
               : null,
         ),
       );
+      if (type.kind == NotificationKind.habitReminder &&
+          prefs.switchOn(type.kind)) {
+        rows
+          ..add(const SizedBox(height: 8))
+          ..add(_reminderTime(context, ref));
+      }
     }
 
     return Column(
@@ -118,6 +128,8 @@ class NotificationSettingsSection extends ConsumerWidget {
     await notifier.setExactTiming(allowed);
   }
 
+  static final _lastPrayerGroup = typeDefFor(NotificationKind.isha).group;
+
   static const _masjidPrayer = {
     NotificationKind.fajrMasjid: PrayerSlot.fajr,
     NotificationKind.dhuhrMasjid: PrayerSlot.dhuhr,
@@ -150,14 +162,14 @@ class NotificationSettingsSection extends ConsumerWidget {
           child: ListView(
             shrinkWrap: true,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
                   'Minutes before masjid',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1A1A),
+                    color: context.palette.ink,
                   ),
                 ),
               ),
@@ -181,7 +193,36 @@ class NotificationSettingsSection extends ConsumerWidget {
     );
   }
 
+  /// "Reminder time" for the daily minimum, with the time picker.
+  Widget _reminderTime(BuildContext context, WidgetRef ref) {
+    final goals = ref.watch(habitGoalsProvider).value;
+    if (goals == null) return const SizedBox.shrink();
+    final time = TimeOfDay(
+      hour: goals.reminderMinutes ~/ 60,
+      minute: goals.reminderMinutes % 60,
+    );
+    return SettingsTile(
+      icon: Icons.schedule_rounded,
+      title: 'Reminder time',
+      value: MaterialLocalizations.of(context).formatTimeOfDay(time),
+      onTap: () async {
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: time,
+          useRootNavigator: true,
+        );
+        if (picked == null) return;
+        await ref
+            .read(habitGoalsProvider.notifier)
+            .set(
+              goals.copyWith(reminderMinutes: picked.hour * 60 + picked.minute),
+            );
+      },
+    );
+  }
+
   static IconData _iconFor(NotificationKind kind) => switch (kind) {
+    NotificationKind.habitReminder => Icons.flag_rounded,
     NotificationKind.morningAdhkar => Icons.wb_sunny_rounded,
     NotificationKind.eveningAdhkar => Icons.nights_stay_rounded,
     NotificationKind.fajrMasjid ||
@@ -197,6 +238,7 @@ class NotificationSettingsSection extends ConsumerWidget {
 /// inert when [onChanged] is null.
 class _SwitchTile extends StatelessWidget {
   const _SwitchTile({
+    super.key,
     required this.icon,
     required this.title,
     required this.on,
@@ -228,7 +270,7 @@ class _SwitchTile extends StatelessWidget {
   }
 }
 
-/// 'Prayer alerts' / 'Adhkar': smaller than a section header.
+/// A prayer's name, 'Adhkar' or 'Reminders': smaller than a section header.
 class _SubHeader extends StatelessWidget {
   const _SubHeader(this.text);
 
@@ -243,7 +285,7 @@ class _SubHeader extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: Colors.grey.shade600,
+          color: context.palette.mutedInk,
         ),
       ),
     );
