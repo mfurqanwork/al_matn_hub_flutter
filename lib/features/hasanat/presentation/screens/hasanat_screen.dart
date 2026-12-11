@@ -4,6 +4,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/hasanat_providers.dart';
+import '../../data/reward_providers.dart';
+import '../widgets/reward_art.dart';
 import '../../domain/day_totals.dart';
 import '../../domain/hasanat_format.dart';
 import '../../domain/hasanat_rules.dart';
@@ -41,8 +43,7 @@ class HasanatScreen extends ConsumerWidget {
                     padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
                     child: _Header(),
                   ),
-                  // Below the header, as the chosen layout has it; styled
-                  // as Bookmarks' tabs.
+                  const RewardLinks(),
                   TabBar(
                     indicatorColor: context.palette.emerald,
                     labelColor: context.palette.emerald,
@@ -76,6 +77,7 @@ class _Header extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayTotalsProvider);
+    final wallet = ref.watch(rewardsProvider);
     const small = TextStyle(color: Colors.white70, fontSize: 12);
     return Container(
       decoration: BoxDecoration(
@@ -94,7 +96,7 @@ class _Header extends ConsumerWidget {
           children: [
             Positioned.fill(
               child: SvgPicture.asset(
-                'assets/icons/home_bg.svg',
+                'assets/rewards/${wallet.banner}.svg',
                 fit: BoxFit.cover,
               ),
             ),
@@ -103,15 +105,15 @@ class _Header extends ConsumerWidget {
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
                     child: SvgPicture.asset(
-                      'assets/icons/hasanat.svg',
-                      width: 24,
-                      height: 24,
+                      'assets/rewards/${wallet.avatar}.svg',
+                      width: 42,
+                      height: 42,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -151,7 +153,7 @@ class _Header extends ConsumerWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            groupThousands(today.noor),
+                            groupThousands(ref.watch(balanceProvider)),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,

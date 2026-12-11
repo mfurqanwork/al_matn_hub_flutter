@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../data/habit_providers.dart';
+import '../../data/reward_providers.dart';
 import '../../data/hasanat_providers.dart';
 import '../../domain/habit_goals.dart';
 import '../../domain/habit_streak.dart';
@@ -18,6 +19,7 @@ class HabitsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(habitStatusProvider);
     if (status == null) return const SizedBox.shrink();
+    final held = ref.watch(rewardsProvider).held;
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
@@ -64,6 +66,7 @@ class HabitsCard extends ConsumerWidget {
                         status.freezeReady ? 'Freeze ready' : 'Freeze used',
                         style: muted,
                       ),
+                      if (held > 0) Text('$held extra available', style: muted),
                       const SizedBox(height: 6),
                       Text(
                         '${groupThousands(status.hasanat)} / '

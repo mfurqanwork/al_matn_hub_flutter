@@ -45,14 +45,14 @@ void main() {
     expect(groupThousands(1284900), '1,284,900');
   });
 
-  test('recordQuranPage(1) stores 1390 hasanat and 1 noor', () async {
+  test('recordQuranPage(1) stores 1390 hasanat and 2 noor', () async {
     final store = MemoryDeedStore();
     final c = container(store);
     addTearDown(c.dispose);
     final award = await c
         .read(deedRecorderProvider.notifier)
         .recordQuranPage(1);
-    expect((award.hasanat, award.noor), (1390, 1));
+    expect((award.hasanat, award.noor), (1390, 2));
     expect(store.all().single.ref, 'p1');
     expect(c.read(deedRecorderProvider), award);
   });

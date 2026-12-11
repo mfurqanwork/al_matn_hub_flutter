@@ -1,12 +1,22 @@
 import 'deed.dart';
 import 'hasanat_rules.dart';
 
-/// Noor per deed kind (starting values; tuned in part 3).
-const noorFor = {
-  DeedKind.quranPage: 1,
-  DeedKind.dua: 1,
-  DeedKind.hadith: 1,
-  DeedKind.adhkarSet: 5,
+/// App currency only. A longer page or narration earns a little more.
+int noorFor(DeedKind kind, int units) => switch (kind) {
+  DeedKind.quranPage =>
+    units < 350
+        ? 2
+        : units < 600
+        ? 3
+        : 4,
+  DeedKind.hadith =>
+    units < 500
+        ? 1
+        : units < 1000
+        ? 2
+        : 3,
+  DeedKind.dua => 1,
+  DeedKind.adhkarSet => 5,
 };
 
 /// Prices one deed under the rule that applies to it now.
@@ -58,6 +68,6 @@ Deed priceDeed({
     units: units,
     reps: reps,
     h: h,
-    n: noorFor[kind]!,
+    n: noorFor(kind, units),
   );
 }

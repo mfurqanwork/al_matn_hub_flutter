@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/theme_mode_provider.dart';
 import '../../../../core/widgets/settings_tile.dart';
 import '../../../hasanat/data/habit_providers.dart';
+import '../../../hasanat/presentation/widgets/reward_settings.dart';
 import '../../../hasanat/presentation/screens/habit_goals_screen.dart';
 import '../../../hasanat/presentation/widgets/hasanat_note_switch_tile.dart';
 import '../../../prayer_times/domain/hijri_date.dart';
@@ -177,6 +178,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 const HasanatNoteSwitchTile(),
+                const RewardSettings(),
                 const _SectionHeader('Duas'),
                 SettingsTile(
                   icon: Icons.vibration_rounded,

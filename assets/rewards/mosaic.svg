@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<defs><linearGradient id="g" x2="0.8" y2="1"><stop stop-color="#00747e"/><stop offset="1" stop-color="#022f29"/></linearGradient></defs>
+<circle cx="50" cy="50" r="48" fill="url(#g)" stroke="#f5ce79" stroke-width="3"/>
+<circle cx="50" cy="50" r="42" fill="none" stroke="#fff1c9" stroke-width="2.4" stroke-dasharray="1.8 6.447"/>
+<circle cx="50" cy="50" r="38" fill="none" stroke="#f5ce79" stroke-width="1"/>
+<path d="M50 16L56.2 31L70 22.5L66.2 38.2L82.3 39.5L70 50L82.3 60.5L66.2 61.8L70 77.5L56.2 69L50 84L43.8 69L30 77.5L33.8 61.8L17.7 60.5L30 50L17.7 39.5L33.8 38.2L30 22.5L43.8 31Z" fill="#318c9a" stroke="#f5ce79" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M59.3 21.5L58.8 37.9L74.3 32.4L64.3 45.4L80 50L64.3 54.6L74.3 67.6L58.8 62.1L59.3 78.5L50 65L40.7 78.5L41.2 62.1L25.7 67.6L35.7 54.6L20 50L35.7 45.4L25.7 32.4L41.2 37.9L40.7 21.5L50 35Z" fill="#073d3a" stroke="#fff1c9" stroke-width="1.7" stroke-linejoin="round"/>
+<path d="M50 32L53.1 40.5L60.6 35.4L58.1 44.1L67.1 44.4L60 50L67.1 55.6L58.1 55.9L60.6 64.6L53.1 59.5L50 68L46.9 59.5L39.4 64.6L41.9 55.9L32.9 55.6L40 50L32.9 44.4L41.9 44.1L39.4 35.4L46.9 40.5Z" fill="#f5ce79" stroke="none" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="50" cy="50" r="6" fill="#318c9a" stroke="#fff1c9" stroke-width="1.5"/>
+
+</svg>

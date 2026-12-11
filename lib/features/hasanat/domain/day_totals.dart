@@ -72,6 +72,6 @@ List<Deed> recalculate(
         units: p.units,
         reps: p.reps,
         h: p.h,
-        n: p.n,
+        n: d.n,
       ),
 ];

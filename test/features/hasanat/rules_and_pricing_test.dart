@@ -53,7 +53,7 @@ void main() {
 
   test('a Quran page prices 10 per letter and 1 noor', () {
     final d = price(DeedKind.quranPage, 'p1', units: 139);
-    expect((d.rule, d.h, d.n, d.day), ('quran.letter', 1390, 1, '2026-12-08'));
+    expect((d.rule, d.h, d.n, d.day), ('quran.letter', 1390, 2, '2026-12-08'));
   });
 
   test('#258 completion prices 1000 via dhikr.tasbih100', () {
@@ -78,7 +78,7 @@ void main() {
 
   test('hadith prices 10 under general.deed', () {
     final d = price(DeedKind.hadith, 'bukhari:1', units: 900, reps: 4);
-    expect((d.rule, d.reps, d.h, d.n), ('general.deed', 1, 10, 1));
+    expect((d.rule, d.reps, d.h, d.n), ('general.deed', 1, 10, 2));
   });
 
   test('adhkar set prices 0 hasanat and 5 noor', () {

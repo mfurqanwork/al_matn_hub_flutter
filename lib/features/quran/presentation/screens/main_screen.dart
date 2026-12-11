@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../hasanat/presentation/hasanat_note_listener.dart';
+import '../../../hasanat/presentation/reward_listener.dart';
 import '../../../notifications/presentation/notification_sync_listener.dart';
 import '../../../prayer_times/domain/location_sync.dart';
 import '../../../updates/domain/update_controller.dart';
@@ -86,7 +87,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
     return Scaffold(
       body: NotificationSyncListener(
-        child: HasanatNoteListener(child: widget.child),
+        child: RewardListener(child: HasanatNoteListener(child: widget.child)),
       ),
       // Labels stay legible under their icons up to 1.15x.
       bottomNavigationBar: MediaQuery.withClampedTextScaling(

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/compact_banner_tile.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
 import '../../data/habit_providers.dart';
+import '../../data/reward_providers.dart';
 import '../../data/hasanat_providers.dart';
 import '../../domain/hasanat_format.dart';
 
@@ -19,6 +20,7 @@ class HasanatHomeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayTotalsProvider);
+    final avatar = ref.watch(rewardsProvider.select((r) => r.avatar));
     if (compact) {
       final streak = ref.watch(habitStatusProvider)?.streak ?? 0;
       return CompactBannerTile(
@@ -26,7 +28,7 @@ class HasanatHomeCard extends ConsumerWidget {
         value: groupThousands(today.hasanat),
         subtitle: streak > 0 ? '✦ $streak-day streak' : null,
         icon: SvgPicture.asset(
-          'assets/icons/hasanat.svg',
+          'assets/rewards/$avatar.svg',
           width: 18,
           height: 18,
         ),
@@ -37,7 +39,7 @@ class HasanatHomeCard extends ConsumerWidget {
       title: "Today's hasanat",
       subtitle: groupThousands(today.hasanat),
       leading: SvgPicture.asset(
-        'assets/icons/hasanat.svg',
+        'assets/rewards/$avatar.svg',
         width: 24,
         height: 24,
       ),
