@@ -79,7 +79,7 @@ dev_dependencies:
   # Code generation
   riverpod_generator: ^4.0.3
   build_runner: ^2.4.14
-  freezed: ^3.2.5
+  freezed: ^4.0.3
   json_serializable: ^6.9.1
   flutter_launcher_icons: ^0.13.1
 
