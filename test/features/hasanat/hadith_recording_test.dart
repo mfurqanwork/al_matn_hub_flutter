@@ -104,7 +104,7 @@ void main() {
 
   testWidgets('hadith swiped past early records nothing', (tester) async {
     await pumpReader(tester);
-    clock = clock.add(const Duration(seconds: 4));
+    clock = clock.add(const Duration(milliseconds: 2499));
     await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
     await tester.pumpAndSettle();
     expect(store.all(), isEmpty);

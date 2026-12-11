@@ -33,6 +33,11 @@ final GoRouter appRouter = GoRouter(
           builder: (context, state) => const QuranMenuScreen(),
           routes: [
             GoRoute(
+              path: 'bookmarks',
+              builder: (context, state) =>
+                  const BookmarksScreen(section: BookmarkSection.quran),
+            ),
+            GoRoute(
               path: 'reader',
               builder: (context, state) {
                 final pageParam = state.uri.queryParameters['page'];
@@ -47,6 +52,11 @@ final GoRouter appRouter = GoRouter(
           path: '/hadith',
           builder: (context, state) => const HadithPickerScreen(),
           routes: [
+            GoRoute(
+              path: 'bookmarks',
+              builder: (context, state) =>
+                  const BookmarksScreen(section: BookmarkSection.hadith),
+            ),
             GoRoute(
               path: ':bookKey',
               builder: (context, state) {
@@ -64,6 +74,7 @@ final GoRouter appRouter = GoRouter(
                     return HadithReaderScreen(
                       bookKey: bookKey,
                       chapterNumber: chapterNumber,
+                      initialReference: state.uri.queryParameters['ref'],
                     );
                   },
                 ),

@@ -4,6 +4,12 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-11
+
+- Open saved Quran pages or hadith directly from **View bookmarks** on the corresponding reading menu.
+- Quran pages, hadith, duas and repeat-counter taps now qualify for hasanat in half the previous time.
+- Each counted dua tap gives light haptic feedback on supported phones. Turn it off in **Settings > Duas > Counter haptics**.
+
 ## [1.7.0] - 2026-12-09
 
 ### Added

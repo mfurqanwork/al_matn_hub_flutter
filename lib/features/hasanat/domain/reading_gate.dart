@@ -6,22 +6,22 @@ Duration _ms(num ms) => Duration(milliseconds: ms.round());
 
 Duration _atLeast(Duration floor, Duration d) => d < floor ? floor : d;
 
-/// 45 s for an average page (539 letters), scaled by the page's letters,
-/// and never under 8 s.
+/// 22.5 s for an average page (539 letters), scaled by the page's letters,
+/// and never under 4 s.
 Duration quranPageMinimum(int letters) =>
-    _atLeast(const Duration(seconds: 8), _ms(45000 * letters / 539));
+    _atLeast(const Duration(seconds: 4), _ms(22500 * letters / 539));
 
-/// A dua without a counter: 12 letters a second, and never under 3 s.
+/// A dua without a counter: 24 letters a second, and never under 1.5 s.
 Duration duaReadMinimum(int letters) =>
-    _atLeast(const Duration(seconds: 3), _ms(letters * 1000 / 12));
+    _atLeast(const Duration(milliseconds: 1500), _ms(letters * 1000 / 24));
 
-/// Between two counter taps: 15 letters a second, and never under 0.3 s.
+/// Between two counter taps: 30 letters a second, and never under 0.15 s.
 Duration tapMinimum(int letters) =>
-    _atLeast(const Duration(milliseconds: 300), _ms(letters * 1000 / 15));
+    _atLeast(const Duration(milliseconds: 150), _ms(letters * 1000 / 30));
 
-/// A hadith: 17 English characters a second, kept between 5 and 90 s.
+/// A hadith: 34 English characters a second, kept between 2.5 and 45 s.
 Duration hadithMinimum(int englishChars) =>
-    _ms((englishChars * 1000 / 17).clamp(5000, 90000));
+    _ms((englishChars * 1000 / 34).clamp(2500, 45000));
 
 /// Time an item has been on screen, not counting time while paused (the app
 /// in the background).

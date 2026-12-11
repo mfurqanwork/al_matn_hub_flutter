@@ -13,6 +13,7 @@ import '../../../hasanat/presentation/dwell_tracker.dart';
 import '../../../prayer_times/domain/prayer_providers.dart';
 import '../widgets/dua_page.dart';
 import '../widgets/dua_text_sheet.dart';
+import '../../../settings/counter_haptics.dart';
 import '../widgets/tap_counter.dart';
 import '../../../../core/theme/app_palette.dart';
 
@@ -192,6 +193,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
         ? _dwell.met
         : (_gate?.accept(_clock()) ?? true);
     if (!inTime) return;
+    if (ref.read(counterHapticsProvider)) HapticFeedback.lightImpact();
     var left = _leftFor(dua, progress);
     if (left <= 0) left = dua.repeat;
     left -= 1;
@@ -205,7 +207,6 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
       await notifier?.setCounter(dua.id, left);
       return;
     }
-    HapticFeedback.lightImpact();
     _turning = true;
     try {
       await notifier?.markRead(dua.id);

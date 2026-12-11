@@ -14,6 +14,7 @@ import '../../../prayer_times/domain/prayer_method.dart';
 import '../../../prayer_times/domain/prayer_providers.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
 import '../../../updates/presentation/update_tile.dart';
+import '../../counter_haptics.dart';
 import '../widgets/notification_settings_section.dart';
 import '../../../../core/theme/app_palette.dart';
 
@@ -22,6 +23,8 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final haptics = ref.watch(counterHapticsProvider);
+    final setHaptics = ref.read(counterHapticsProvider.notifier).set;
     final theme = Theme.of(context);
     final settings = ref.watch(prayerSettingsProvider).value;
     final notifier = ref.read(prayerSettingsProvider.notifier);
@@ -174,6 +177,17 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 const HasanatNoteSwitchTile(),
+                const _SectionHeader('Duas'),
+                SettingsTile(
+                  icon: Icons.vibration_rounded,
+                  title: 'Counter haptics',
+                  value: 'Vibrate when a dua counter tap counts',
+                  onTap: () => setHaptics(!haptics),
+                  trailing: Switch.adaptive(
+                    value: haptics,
+                    onChanged: setHaptics,
+                  ),
+                ),
                 const _SectionHeader('Appearance'),
                 const _ThemeTile(),
                 const _SectionHeader('App'),

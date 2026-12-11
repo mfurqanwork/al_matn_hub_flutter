@@ -321,7 +321,7 @@ void main() {
       await tester.tap(find.byKey(_counter).hitTestable());
       await tester.pumpAndSettle();
       expect(counterText(tester), '2');
-      // 0.5 s later: under 19 letters ÷ 15 a second.
+      // 0.5 s later: under 19 letters ÷ 30 a second.
       clock = clock.add(const Duration(milliseconds: 500));
       await tester.tap(find.byKey(_counter).hitTestable());
       await tester.pumpAndSettle();
@@ -354,7 +354,7 @@ void main() {
       tester,
     ) async {
       await pumpReader(tester, const ChapterSource(27), initialDuaId: '78');
-      // Too soon: 78 needs 3 s.
+      // Too soon: 78 needs at least 1.5 s.
       await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
       await tester.pumpAndSettle();
       expect(store.all(), isEmpty);

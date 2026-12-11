@@ -24,6 +24,13 @@ class QuranMenuScreen extends ConsumerWidget {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
+          actions: [
+            TextButton.icon(
+              onPressed: () => context.push('/quran/bookmarks'),
+              icon: const Icon(Icons.bookmarks_outlined),
+              label: const Text('View bookmarks'),
+            ),
+          ],
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

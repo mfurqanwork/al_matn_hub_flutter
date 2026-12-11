@@ -14,11 +14,13 @@ import '../../../../core/theme/app_palette.dart';
 class HadithReaderScreen extends ConsumerStatefulWidget {
   final String bookKey;
   final int chapterNumber;
+  final String? initialReference;
 
   const HadithReaderScreen({
     super.key,
     required this.bookKey,
     required this.chapterNumber,
+    this.initialReference,
   });
 
   @override
@@ -205,7 +207,11 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
           }
 
           if (!_isInitialized) {
-            if (readerState.value?.lastRead?['bookKey'] == widget.bookKey &&
+            final reference = widget.initialReference;
+            if (reference != null) {
+              final index = hadiths.indexWhere((h) => h.Reference == reference);
+              _currentIndex = index < 0 ? 0 : index;
+            } else if (readerState.value?.lastRead?['bookKey'] == widget.bookKey &&
                 readerState.value?.lastRead?['chapterNumber'] ==
                     widget.chapterNumber) {
               _currentIndex = readerState.value?.lastRead?['hadithIndex'] ?? 0;
