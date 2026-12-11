@@ -154,9 +154,12 @@ class BookmarksScreen extends ConsumerWidget {
       itemCount: bookmarks.length,
       itemBuilder: (context, index) {
         final h = bookmarks[index];
-        final bookKey = bookTitles.entries
-            .where((entry) => entry.value == h.Book.replaceAll('`', "'"))
-            .firstOrNull?.key ?? h.Book.toLowerCase();
+        final bookKey =
+            bookTitles.entries
+                .where((entry) => entry.value == h.Book.replaceAll('`', "'"))
+                .firstOrNull
+                ?.key ??
+            h.Book.toLowerCase();
         final bookName = bookTitles[bookKey] ?? h.Book;
         return Card(
           margin: const EdgeInsets.only(bottom: 12),

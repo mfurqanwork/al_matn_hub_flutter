@@ -11,7 +11,9 @@ import 'package:al_matn_hub_flutter/features/hasanat/data/hasanat_providers.dart
 import 'package:al_matn_hub_flutter/features/hasanat/domain/hasanat_rules.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_sync.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
+import 'package:al_matn_hub_flutter/features/settings/counter_haptics.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,9 +61,11 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          counterPreferencesProvider.overrideWithValue(prefs),
           duaBookProvider.overrideWith((ref) async => book ?? smallBook()),
           nowProvider.overrideWithValue(now ?? _now),
           alertDaysProvider.overrideWithValue(null),
@@ -110,6 +114,38 @@ void main() {
       isTrue,
     );
     expect(readIds(c), contains('77'));
+  });
+
+  testWidgets('haptics follow accepted taps and the saved setting', (
+    tester,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final c = await pumpReader(tester, const AdhkarSource(AdhkarKind.morning));
+    final calls = <MethodCall>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'HapticFeedback.vibrate') calls.add(call);
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await tester.tap(find.byKey(_counter).hitTestable());
+    expect(calls, isEmpty);
+    await tapCounter(tester);
+    await tester.pumpAndSettle();
+    expect(calls, hasLength(1));
+    await c.read(counterHapticsProvider.notifier).set(false);
+    await tapCounter(tester);
+    await tester.pumpAndSettle();
+    await tapCounter(tester);
+    await tester.pumpAndSettle();
+    expect(calls, hasLength(1));
+    final fresh = ProviderContainer(
+      overrides: [counterPreferencesProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(fresh.dispose);
+    expect(fresh.read(counterHapticsProvider), isFalse);
   });
 
   testWidgets('last dua at zero says adhkar is complete', (tester) async {
