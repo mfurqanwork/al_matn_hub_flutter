@@ -5,6 +5,7 @@
 <circle cx="50" cy="50" r="34" fill="none" stroke="#f4d581" stroke-width="2.4" stroke-dasharray="1.8 5.830"/>
 <g transform="translate(12 12) scale(.76)"><path d="M16 28Q37 24 48 36V77Q33 66 16 70ZM84 28Q63 24 52 36V77Q67 66 84 70Z" fill="#fff1c9" stroke="none" stroke-width="1" stroke-linejoin="round"/>
 <path d="M23 40L40 45M23 50L40 55M60 45L77 40M60 55L77 50" fill="none" stroke="#073d3a" stroke-width="3" stroke-linejoin="round"/>
+<path d="M50 10L52.5 15.7L58.7 15L55 20L58.7 25L52.5 24.3L50 30L47.5 24.3L41.3 25L45 20L41.3 15L47.5 15.7Z" fill="#f5ce79" stroke="none" stroke-width="1" stroke-linejoin="round"/>
 </g><path d="M36.5 83L37.9 85.6L40.5 87L37.9 88.4L36.5 91L35.1 88.4L32.5 87L35.1 85.6Z" fill="#073d3a" stroke="none" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45.5 83L46.9 85.6L49.5 87L46.9 88.4L45.5 91L44.1 88.4L41.5 87L44.1 85.6Z" fill="#073d3a" stroke="none" stroke-width="1" stroke-linejoin="round"/>
 <path d="M54.5 83L55.9 85.6L58.5 87L55.9 88.4L54.5 91L53.1 88.4L50.5 87L53.1 85.6Z" fill="#073d3a" stroke="none" stroke-width="1" stroke-linejoin="round"/>

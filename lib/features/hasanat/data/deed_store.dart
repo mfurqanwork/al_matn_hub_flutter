@@ -6,6 +6,7 @@ import '../domain/deed.dart';
 /// change and past deeds are re-priced.
 abstract class DeedStore {
   Future<void> add(Deed d);
+  Future<void> appendRestored(Iterable<Deed> deeds);
 
   /// The deeds this version can read; an entry it can't is skipped.
   List<Deed> all();
@@ -25,6 +26,10 @@ class MemoryDeedStore implements DeedStore {
 
   @override
   Future<void> add(Deed d) async => _deeds.add(d);
+
+  @override
+  Future<void> appendRestored(Iterable<Deed> deeds) async =>
+      _deeds.addAll(deeds);
 
   @override
   List<Deed> all() => List.unmodifiable(_deeds);
@@ -57,6 +62,11 @@ class HiveDeedStore implements DeedStore {
 
   @override
   Future<void> add(Deed d) => _box.add(d.toJson());
+
+  @override
+  Future<void> appendRestored(Iterable<Deed> deeds) async {
+    await _box.addAll(deeds.map((d) => d.toJson()));
+  }
 
   /// Readable entries with their keys. One this version can't read (a kind
   /// from a newer version, a damaged map) is left in the box and skipped.

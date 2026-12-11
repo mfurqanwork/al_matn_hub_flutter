@@ -24,6 +24,7 @@
 <path d="M394 21L394.7 23.3L397 24L394.7 24.7L394 27L393.3 24.7L391 24L393.3 23.3Z" fill="#fff1c9" stroke="none" stroke-width="1" stroke-linejoin="round"/>
 <path d="M0 75Q100 109 204 83T420 72V120H0Z" fill="#021e2d" stroke="none" stroke-width="1" stroke-linejoin="round"/>
 <path d="M0 98Q104 70 211 99T420 88V120H0Z" fill="#031916" stroke="#f5ce79" stroke-width="1" stroke-linejoin="round"/>
+<path d="M286 79H364M302 85H351M308 92H343M312 99H334M321 106H330" fill="none" stroke="#f5ce79" stroke-width="2" stroke-linejoin="round"/>
 </g><path d="M0 115H420" fill="none" stroke="#f5ce79" stroke-width="1.5" stroke-linejoin="round"/>
 
 </svg>

@@ -28,6 +28,12 @@
 <path d="M290 67L296.5 81.3L311.2 75.8L305.7 90.5L320 97L305.7 103.5L311.2 118.2L296.5 112.7L290 127L283.5 112.7L268.8 118.2L274.3 103.5L260 97L274.3 90.5L268.8 75.8L283.5 81.3Z" fill="none" stroke="#f5ce79" stroke-width="1" stroke-linejoin="round"/>
 <path d="M342 67L348.5 81.3L363.2 75.8L357.7 90.5L372 97L357.7 103.5L363.2 118.2L348.5 112.7L342 127L335.5 112.7L320.8 118.2L326.3 103.5L312 97L326.3 90.5L320.8 75.8L335.5 81.3Z" fill="none" stroke="#f5ce79" stroke-width="1" stroke-linejoin="round"/>
 <path d="M394 67L400.5 81.3L415.2 75.8L409.7 90.5L424 97L409.7 103.5L415.2 118.2L400.5 112.7L394 127L387.5 112.7L372.8 118.2L378.3 103.5L364 97L378.3 90.5L372.8 75.8L387.5 81.3Z" fill="none" stroke="#f5ce79" stroke-width="1" stroke-linejoin="round"/>
+<path d="M34 8L44.3 29.1L66.5 21.5L58.9 43.7L80 54L58.9 64.3L66.5 86.5L44.3 78.9L34 100L23.7 78.9L1.5 86.5L9.1 64.3L-12 54L9.1 43.7L1.5 21.5L23.7 29.1Z" fill="#073d3a" stroke="#f5ce79" stroke-width="2" stroke-linejoin="round"/>
+<path d="M47.4 21.7L48.8 39.2L66.3 40.6L55 54L66.3 67.4L48.8 68.8L47.4 86.3L34 75L20.6 86.3L19.2 68.8L1.7 67.4L13 54L1.7 40.6L19.2 39.2L20.6 21.7L34 33Z" fill="none" stroke="#fff1c9" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M34 35L39 42L47.4 40.6L46 49L53 54L46 59L47.4 67.4L39 66L34 73L29 66L20.6 67.4L22 59L15 54L22 49L20.6 40.6L29 42Z" fill="#f5ce79" stroke="none" stroke-width="1" stroke-linejoin="round"/>
+<path d="M385 8L395.3 29.1L417.5 21.5L409.9 43.7L431 54L409.9 64.3L417.5 86.5L395.3 78.9L385 100L374.7 78.9L352.5 86.5L360.1 64.3L339 54L360.1 43.7L352.5 21.5L374.7 29.1Z" fill="#073d3a" stroke="#f5ce79" stroke-width="2" stroke-linejoin="round"/>
+<path d="M398.4 21.7L399.8 39.2L417.3 40.6L406 54L417.3 67.4L399.8 68.8L398.4 86.3L385 75L371.6 86.3L370.2 68.8L352.7 67.4L364 54L352.7 40.6L370.2 39.2L371.6 21.7L385 33Z" fill="none" stroke="#fff1c9" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M385 35L390 42L398.4 40.6L397 49L404 54L397 59L398.4 67.4L390 66L385 73L380 66L371.6 67.4L373 59L366 54L373 49L371.6 40.6L380 42Z" fill="#f5ce79" stroke="none" stroke-width="1" stroke-linejoin="round"/>
 </g><path d="M0 115H420" fill="none" stroke="#f5ce79" stroke-width="1.5" stroke-linejoin="round"/>
 
 </svg>

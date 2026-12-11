@@ -102,8 +102,8 @@ Future<void> finishRestore(
       throw StateError('Different reading history');
     }
   }
-  for (final deed in backup.deeds.skip(existing.length)) {
-    await store.add(deed);
+  if (existing.length < backup.deeds.length) {
+    await store.appendRestored(backup.deeds.skip(existing.length));
   }
   await store.setRulesVersion(-1);
   await box.put('wallet', jsonEncode(backup.rewards.toJson()));

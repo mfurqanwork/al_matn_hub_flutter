@@ -11,6 +11,7 @@ class RewardStore extends ValueNotifier<Rewards> {
   final Future<void> Function(String) _write;
   Rewards get current => value;
   Future<void> _tail = Future.value();
+  Future<void> get idle => _tail;
 
   Future<void> update(Rewards Function(Rewards) change) {
     final result = _tail.then((_) async {

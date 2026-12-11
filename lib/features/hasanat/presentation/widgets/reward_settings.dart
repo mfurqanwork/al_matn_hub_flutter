@@ -22,8 +22,9 @@ class _RewardSettingsState extends ConsumerState<RewardSettings> {
   bool busy = false;
 
   void message(String text) {
-    if (mounted)
+    if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    }
   }
 
   Future<void> toggle(bool enabled) async {
@@ -114,17 +115,38 @@ class _RewardSettingsState extends ConsumerState<RewardSettings> {
       if (!mounted || confirmed != true) return;
       final prefs = await SharedPreferences.getInstance();
       if (!mounted) return;
-      await store.update((_) => store.current);
-      if (deeds.all().isNotEmpty || box.containsKey('restore')) {
-        throw StateError('History changed');
+      final navigator = Navigator.of(context, rootNavigator: true);
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const PopScope(
+          canPop: false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(width: 16),
+                Expanded(child: Text('Restoring Hasanat...')),
+              ],
+            ),
+          ),
+        ),
+      );
+      try {
+        await store.idle;
+        if (deeds.all().isNotEmpty || box.containsKey('restore')) {
+          throw StateError('History changed');
+        }
+        await box.put('restore', data);
+        await finishRestore(box, deeds, prefs);
+        if (!mounted) return;
+        ref.invalidate(deedsProvider);
+        ref.invalidate(habitGoalsProvider);
+        ref.invalidate(rewardStoreProvider);
+        message('Hasanat backup restored.');
+      } finally {
+        if (navigator.mounted) navigator.pop();
       }
-      await box.put('restore', data);
-      await finishRestore(box, deeds, prefs);
-      if (!mounted) return;
-      ref.invalidate(deedsProvider);
-      ref.invalidate(habitGoalsProvider);
-      ref.invalidate(rewardStoreProvider);
-      message('Hasanat backup restored.');
     } on FormatException {
       message('This file is not a valid Hasanat backup.');
     } catch (_) {

@@ -314,9 +314,10 @@ class _Collection extends StatelessWidget {
   String _label(ShopItem item) {
     if (item.id == wallet.avatar || item.id == wallet.banner) return 'Equipped';
     if (wallet.owns(item)) return 'Owned';
-    if (item.badge != null)
+    if (item.badge != null) {
       return badges.where((b) => b.id == item.badge).firstOrNull?.name ??
           'Achievement';
+    }
     return '${item.price} Noor';
   }
 }
@@ -362,11 +363,12 @@ class _PreviewState extends ConsumerState<_Preview> {
       }
       setState(() => busy = false);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           busy = false;
           error = 'Could not save. Please try again.';
         });
+      }
     }
   }
 
