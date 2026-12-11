@@ -54,6 +54,13 @@ class HadithPickerScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        actions: [
+          TextButton.icon(
+            onPressed: () => context.push('/hadith/bookmarks'),
+            icon: const Icon(Icons.bookmarks_outlined),
+            label: const Text('View bookmarks'),
+          ),
+        ],
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -7,14 +7,41 @@ import 'package:al_matn_hub_flutter/features/hadith/data/models/hadith_model.dar
 import 'package:al_matn_hub_flutter/features/hadith/domain/providers/hadith_providers.dart';
 import '../../../../core/theme/app_palette.dart';
 
+enum BookmarkSection { quran, hadith }
+
 class BookmarksScreen extends ConsumerWidget {
-  const BookmarksScreen({super.key});
+  const BookmarksScreen({super.key, this.section});
+
+  final BookmarkSection? section;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final quranReaderAsync = ref.watch(quranReaderNotifierProvider);
-    final hadithReaderAsync = ref.watch(hadithReaderNotifierProvider);
+    Widget quranBookmarks() => ref
+        .watch(quranReaderNotifierProvider)
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('Error: $e')),
+          data: (reader) =>
+              _buildQuranBookmarks(context, ref, reader.bookmarks),
+        );
+    Widget hadithBookmarks() => ref
+        .watch(hadithReaderNotifierProvider)
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('Error: $e')),
+          data: (reader) =>
+              _buildHadithBookmarks(context, ref, reader.bookmarks),
+        );
+    if (section != null) {
+      final isQuran = section == BookmarkSection.quran;
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(isQuran ? 'Quran bookmarks' : 'Hadith bookmarks'),
+        ),
+        body: isQuran ? quranBookmarks() : hadithBookmarks(),
+      );
+    }
 
     return DefaultTabController(
       length: 2,
@@ -59,19 +86,9 @@ class BookmarksScreen extends ConsumerWidget {
         body: TabBarView(
           children: [
             // Quran Bookmarks
-            quranReaderAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
-              data: (reader) =>
-                  _buildQuranBookmarks(context, ref, reader.bookmarks),
-            ),
+            quranBookmarks(),
             // Hadith Bookmarks
-            hadithReaderAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
-              data: (reader) =>
-                  _buildHadithBookmarks(context, ref, reader.bookmarks),
-            ),
+            hadithBookmarks(),
           ],
         ),
       ),
@@ -109,7 +126,7 @@ class BookmarksScreen extends ConsumerWidget {
                   .read(quranReaderNotifierProvider.notifier)
                   .toggleBookmark(page),
             ),
-            onTap: () => context.go('/quran/reader?page=$page'),
+            onTap: () => context.push('/quran/reader?page=$page'),
           ),
         );
       },
@@ -137,7 +154,13 @@ class BookmarksScreen extends ConsumerWidget {
       itemCount: bookmarks.length,
       itemBuilder: (context, index) {
         final h = bookmarks[index];
-        final bookName = bookTitles[h.Book.toLowerCase()] ?? h.Book;
+        final bookKey =
+            bookTitles.entries
+                .where((entry) => entry.value == h.Book.replaceAll('`', "'"))
+                .firstOrNull
+                ?.key ??
+            h.Book.toLowerCase();
+        final bookName = bookTitles[bookKey] ?? h.Book;
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           shape: RoundedRectangleBorder(
@@ -150,7 +173,7 @@ class BookmarksScreen extends ConsumerWidget {
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             subtitle: Text(
-              'Chapter ${h.Chapter_Number} · ${h.formattedReference}',
+              'Chapter ${h.Chapter_Number} Â· ${h.formattedReference}',
             ),
             trailing: IconButton(
               icon: const Icon(Icons.delete_outline, color: Colors.red),
@@ -159,7 +182,10 @@ class BookmarksScreen extends ConsumerWidget {
                   .toggleBookmark(h),
             ),
             onTap: () => context.push(
-              '/hadith/${h.Book.toLowerCase()}/${h.Chapter_Number}',
+              Uri(
+                path: '/hadith/$bookKey/${h.Chapter_Number}',
+                queryParameters: {if (h.Reference != null) 'ref': h.Reference!},
+              ).toString(),
             ),
           ),
         );

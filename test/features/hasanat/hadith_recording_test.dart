@@ -67,14 +67,17 @@ void main() {
         ),
       );
 
-  Future<void> pumpReader(WidgetTester tester) async {
+  Future<void> pumpReader(WidgetTester tester, {String? reference}) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     container = ProviderContainer(
       overrides: [
         hadithRepositoryProvider.overrideWithValue(_FakeRepository()),
-        loadHadithsByBookProvider.overrideWith((ref, args) async => _hadiths),
+        loadHadithsByBookProvider.overrideWith(
+          (ref, args) async =>
+              reference == null ? _hadiths : _hadiths.reversed.toList(),
+        ),
         deedClockProvider.overrideWithValue(() => clock),
         deedStoreProvider.overrideWithValue(store),
         ruleBookProvider.overrideWith((ref) async => _rules),
@@ -83,10 +86,19 @@ void main() {
     addTearDown(container.dispose);
     await pumpScreen(
       tester,
-      const HadithReaderScreen(bookKey: 'bukhari', chapterNumber: 1),
+      HadithReaderScreen(
+        bookKey: 'bukhari',
+        chapterNumber: 1,
+        initialReference: reference,
+      ),
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('bookmark opens the requested hadith', (tester) async {
+    await pumpReader(tester, reference: _hadiths.first.Reference);
+    expect(find.text(_english).hitTestable(), findsOneWidget);
+  });
 
   testWidgets('hadith counts on leaving the reader', (tester) async {
     await pumpReader(tester);
@@ -104,7 +116,7 @@ void main() {
 
   testWidgets('hadith swiped past early records nothing', (tester) async {
     await pumpReader(tester);
-    clock = clock.add(const Duration(seconds: 4));
+    clock = clock.add(const Duration(milliseconds: 2499));
     await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
     await tester.pumpAndSettle();
     expect(store.all(), isEmpty);

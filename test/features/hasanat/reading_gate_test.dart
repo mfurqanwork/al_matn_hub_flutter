@@ -5,23 +5,23 @@ final t0 = DateTime(2026, 12, 8, 9);
 DateTime at(int ms) => t0.add(Duration(milliseconds: ms));
 
 void main() {
-  test('page minimums scale with letters, floor 8 s', () {
-    expect(quranPageMinimum(693), const Duration(milliseconds: 57857));
-    expect(quranPageMinimum(139), const Duration(milliseconds: 11605));
-    expect(quranPageMinimum(10), const Duration(seconds: 8));
+  test('page minimums scale with letters, floor 4 s', () {
+    expect(quranPageMinimum(693), const Duration(milliseconds: 28929));
+    expect(quranPageMinimum(139), const Duration(milliseconds: 5802));
+    expect(quranPageMinimum(10), const Duration(seconds: 4));
   });
 
-  test('dua and tap minimums use 12 and 15 letters a second', () {
-    expect(duaReadMinimum(120), const Duration(seconds: 10));
-    expect(duaReadMinimum(5), const Duration(seconds: 3));
-    expect(tapMinimum(9), const Duration(milliseconds: 600));
-    expect(tapMinimum(2), const Duration(milliseconds: 300));
+  test('dua and tap minimums use 24 and 30 letters a second', () {
+    expect(duaReadMinimum(120), const Duration(seconds: 5));
+    expect(duaReadMinimum(5), const Duration(milliseconds: 1500));
+    expect(tapMinimum(9), const Duration(milliseconds: 300));
+    expect(tapMinimum(2), const Duration(milliseconds: 150));
   });
 
-  test('hadith minimum clamps to 5..90 s', () {
-    expect(hadithMinimum(10), const Duration(seconds: 5));
-    expect(hadithMinimum(5000), const Duration(seconds: 90));
-    expect(hadithMinimum(340), const Duration(seconds: 20));
+  test('hadith minimum clamps to 2.5..45 s', () {
+    expect(hadithMinimum(10), const Duration(milliseconds: 2500));
+    expect(hadithMinimum(5000), const Duration(seconds: 45));
+    expect(hadithMinimum(340), const Duration(seconds: 10));
   });
 
   test('dwell timer excludes time while paused', () {

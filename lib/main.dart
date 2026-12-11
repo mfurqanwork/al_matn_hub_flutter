@@ -6,6 +6,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'features/settings/counter_haptics.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
@@ -23,6 +25,7 @@ void main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(HadithAdapter());
   final deeds = await HiveDeedStore.open();
+  final counterPreferences = await SharedPreferences.getInstance();
   final themeMode = await loadThemeMode();
 
   final notifications = await startNotifications(
@@ -35,6 +38,7 @@ void main() async {
       overrides: [
         notificationGatewayProvider.overrideWithValue(notifications),
         deedStoreProvider.overrideWithValue(deeds),
+        counterPreferencesProvider.overrideWithValue(counterPreferences),
         initialThemeModeProvider.overrideWithValue(themeMode),
       ],
       child: const AlMatnApp(),
