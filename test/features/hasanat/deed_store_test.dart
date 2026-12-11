@@ -64,7 +64,7 @@ void main() {
       price(DeedKind.adhkarSet, 'morning', day), // 0, 5 noor
     ], rules);
     final t = totals['2026-12-08']!;
-    expect((t.hasanat, t.stated, t.general, t.noor), (2430, 2390, 40, 9));
+    expect((t.hasanat, t.stated, t.general, t.noor), (2430, 2390, 40, 10));
     expect(t.bySource, {
       DeedSource.quran: 1390,
       DeedSource.duas: 1030,

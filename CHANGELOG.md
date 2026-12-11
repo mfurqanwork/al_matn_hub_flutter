@@ -4,6 +4,13 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-12
+
+- Personalize your private Hasanat profile with geometric avatars and banners. Explore 26 milestones based on your saved reading history.
+- Use Noor for artwork or up to three spare streak freezes. The free weekly freeze is used first. Spending never affects hasanat.
+- Longer Quran pages and hadith earn more Noor. Meeting the daily minimum adds 5 Noor once a day. Past Noor is preserved.
+- Manage quiet achievement notices and save or restore a local Hasanat backup in Settings.
+
 ## [1.7.1] - 2026-12-11
 
 - Open saved Quran pages or hadith directly from **View bookmarks** on the corresponding reading menu.

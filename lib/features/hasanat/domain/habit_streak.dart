@@ -66,18 +66,21 @@ DateTime _next(DateTime d, [int by = 1]) =>
     DateTime(d.year, d.month, d.day + by);
 DateTime _monday(DateTime d) => _next(d, 1 - d.weekday);
 
-/// The streak, this week's freeze and marks, and today's progress.
-///
-/// From the first day with a deed to yesterday, a day is met, or else the
-/// first miss of its Monday-to-Sunday week is frozen and later ones are
-/// partial (some deeds) or missed (none). The streak counts met days back
-/// from yesterday, passing over frozen ones, plus today once it is met.
-/// Days before the first deed are neutral.
-HabitStatus habitStatus({
-  required Map<String, List<Deed>> byDay,
-  required HabitGoals goals,
-  required String today,
-  required int todayHasanat,
+Map<String, List<Deed>> groupDeeds(Iterable<Deed> deeds) {
+  final byDay = <String, List<Deed>>{};
+  for (final d in deeds) {
+    (byDay[d.day] ??= []).add(d);
+  }
+  return byDay;
+}
+
+/// Reuse recorded paid days. Only the wallet may authorize new spending.
+({Map<String, DayMark> marks, Set<String> frozenWeeks}) dayHistory(
+  Map<String, List<Deed>> byDay,
+  HabitGoals goals,
+  String today,
+  Set<String> paidDays, {
+  bool Function(String day)? useExtra,
 }) {
   final now = _date(today);
   final marks = <String, DayMark>{};
@@ -96,13 +99,35 @@ HabitStatus habitStatus({
       final before = marks[dayKey(_next(d, -1))];
       final week = dayKey(_monday(d));
       if ((before == DayMark.met || before == DayMark.frozen) &&
-          frozenWeeks.add(week)) {
+          (paidDays.contains(key) ||
+              frozenWeeks.add(week) ||
+              (useExtra?.call(key) ?? false))) {
         marks[key] = DayMark.frozen;
       } else {
         marks[key] = deeds.isEmpty ? DayMark.missed : DayMark.partial;
       }
     }
   }
+
+  return (marks: marks, frozenWeeks: frozenWeeks);
+}
+
+/// The streak, this week's freeze and marks, and today's progress.
+///
+/// From the first day with a deed to yesterday, a day is met, or else the
+/// first miss of its Monday-to-Sunday week is frozen and later ones are
+/// partial (some deeds) or missed (none). The streak counts met days back
+/// from yesterday, passing over frozen ones, plus today once it is met.
+/// Days before the first deed are neutral.
+HabitStatus habitStatus({
+  required Map<String, List<Deed>> byDay,
+  required HabitGoals goals,
+  required String today,
+  required int todayHasanat,
+  Set<String> paidDays = const {},
+}) {
+  final now = _date(today);
+  final (:marks, :frozenWeeks) = dayHistory(byDay, goals, today, paidDays);
 
   var streak = 0;
   for (var d = _next(now, -1); ; d = _next(d, -1)) {

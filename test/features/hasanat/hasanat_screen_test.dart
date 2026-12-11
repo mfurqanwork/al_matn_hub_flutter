@@ -226,7 +226,7 @@ void main() {
   testWidgets('today tab splits stated 2,390 and general 10', (tester) async {
     await pumpApp(tester);
     expect(find.text('2,400'), findsOneWidget); // header
-    expect(find.text('3'), findsOneWidget); // noor
+    expect(find.text('4'), findsOneWidget); // noor
     await tester.scrollUntilVisible(
       find.text('From the general rule'),
       200,

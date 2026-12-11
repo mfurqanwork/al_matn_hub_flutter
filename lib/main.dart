@@ -13,6 +13,8 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'features/hadith/data/models/hadith_model.dart';
 import 'features/hasanat/data/deed_store.dart';
+import 'features/hasanat/data/reward_providers.dart';
+import 'features/hasanat/data/reward_backup.dart';
 import 'features/hasanat/data/hasanat_providers.dart';
 import 'features/notifications/data/fln_notification_gateway.dart';
 import 'features/notifications/data/notification_gateway.dart';
@@ -26,6 +28,8 @@ void main() async {
   Hive.registerAdapter(HadithAdapter());
   final deeds = await HiveDeedStore.open();
   final counterPreferences = await SharedPreferences.getInstance();
+  final rewards = await Hive.openBox<String>('rewards');
+  await finishRestore(rewards, deeds, counterPreferences);
   final themeMode = await loadThemeMode();
 
   final notifications = await startNotifications(
@@ -38,6 +42,7 @@ void main() async {
       overrides: [
         notificationGatewayProvider.overrideWithValue(notifications),
         deedStoreProvider.overrideWithValue(deeds),
+        rewardBoxProvider.overrideWithValue(rewards),
         counterPreferencesProvider.overrideWithValue(counterPreferences),
         initialThemeModeProvider.overrideWithValue(themeMode),
       ],

@@ -75,10 +75,11 @@ class DeedsNotifier extends AsyncNotifier<List<Deed>> {
   }
 
   Future<void> add(Deed d) async {
-    final current = await future;
+    await future;
     if (!ref.mounted) return;
     await ref.read(deedStoreProvider).add(d);
-    if (ref.mounted) state = AsyncData([...current, d]);
+    // Another reader may have finished writing while this one awaited Hive.
+    if (ref.mounted) state = AsyncData([...state.requireValue, d]);
   }
 }
 

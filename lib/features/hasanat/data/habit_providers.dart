@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_constants.dart';
-import '../domain/deed.dart';
 import '../domain/habit_goals.dart';
 import '../domain/habit_streak.dart';
 import 'hasanat_providers.dart';
+import 'reward_providers.dart';
 
 /// Settings › Daily goal.
 class HabitGoalsNotifier extends AsyncNotifier<HabitGoals> {
@@ -42,12 +42,9 @@ final habitStatusProvider = Provider<HabitStatus?>((ref) {
   final deeds = ref.watch(deedsProvider).value;
   final goals = ref.watch(habitGoalsProvider).value;
   if (deeds == null || goals == null) return null;
-  final byDay = <String, List<Deed>>{};
-  for (final d in deeds) {
-    (byDay[d.day] ??= []).add(d);
-  }
   return habitStatus(
-    byDay: byDay,
+    byDay: groupDeeds(deeds),
+    paidDays: ref.watch(rewardsProvider.select((r) => r.used)),
     goals: goals,
     today: ref.watch(currentDayProvider),
     todayHasanat: ref.watch(todayTotalsProvider).hasanat,
