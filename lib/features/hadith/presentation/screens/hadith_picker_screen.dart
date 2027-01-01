@@ -6,6 +6,7 @@ import '../../domain/providers/hadith_providers.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
 import '../../../../core/widgets/settings_tile.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 class HadithPickerScreen extends ConsumerWidget {
   const HadithPickerScreen({super.key});
@@ -57,7 +58,7 @@ class HadithPickerScreen extends ConsumerWidget {
         actions: [
           TextButton.icon(
             onPressed: () => context.push('/hadith/bookmarks'),
-            icon: const Icon(Icons.bookmarks_outlined),
+            icon: const AppIcon(AppIcons.bookmark, size: 22),
             label: const Text('View bookmarks'),
           ),
         ],
@@ -129,7 +130,7 @@ class HadithPickerScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             child: SettingsTile(
-              icon: Icons.history_toggle_off_rounded,
+              icon: AppIcons.history,
               title: 'Auto Track Last Read',
               trailing: Switch.adaptive(
                 value:

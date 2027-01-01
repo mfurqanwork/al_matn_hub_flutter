@@ -96,6 +96,36 @@ void main() {
     expect(find.text('City data © GeoNames (CC BY 4.0)'), findsOneWidget);
   });
 
+  testWidgets(
+    'offline policy clears location after confirmation and retains Hijri settings',
+    (tester) async {
+      final c = await pump(tester, const SettingsScreen());
+      final settings = c.read(prayerSettingsProvider.notifier);
+      await settings.applyDetected(lahore);
+      await settings.setHijriAdjustment(-1);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Privacy & data'), 200);
+      await tester.tap(find.text('Privacy & data'));
+      await tester.pumpAndSettle();
+      expect(find.text('Al-Matn Hub privacy policy'), findsOneWidget);
+      await tester.tap(find.text('Clear saved location'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(c.read(prayerSettingsProvider).requireValue.location, isNotNull);
+      await tester.tap(find.text('Clear saved location'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Clear location'));
+      await tester.pumpAndSettle();
+      expect(find.text('No location saved'), findsOneWidget);
+      c.invalidate(prayerSettingsProvider);
+      final saved = await c.read(prayerSettingsProvider.future);
+      expect(saved.location, isNull);
+      expect(saved.autoDetect, isFalse);
+      expect(saved.hijriAdjustment, -1);
+    },
+  );
+
   testWidgets('the Hijri date tile shows and adjusts the date', (tester) async {
     final c = await pump(tester, const SettingsScreen());
     await c.read(prayerSettingsProvider.notifier).chooseCity(lahore);

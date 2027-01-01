@@ -45,6 +45,9 @@ class LocationSync {
     switch (result) {
       case LocationFound(:final latitude, :final longitude):
         final repo = await ref.read(cityRepositoryProvider.future);
+        if (!identical(ref.read(prayerSettingsProvider).value, settings)) {
+          return SyncSkipped();
+        }
         final city = repo.nearest(latitude, longitude);
         final location = repo.toLocation(
           city,

@@ -8,6 +8,7 @@ import '../../domain/prayer_providers.dart';
 import '../../domain/prayer_schedule.dart';
 import '../widgets/prayer_day_view.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// Settings › My masjid: the masjid you pray at and its congregation times.
 class MyMasjidScreen extends ConsumerStatefulWidget {
@@ -72,7 +73,7 @@ class _MyMasjidScreenState extends ConsumerState<MyMasjidScreen> {
                 const SizedBox(height: 16),
                 _Group([
                   SettingsTile(
-                    icon: Icons.mosque_rounded,
+                    icon: AppIcons.mosque,
                     title: 'Show masjid times',
                     trailing: Switch.adaptive(
                       value: settings.enabled,
@@ -118,7 +119,7 @@ class _MyMasjidScreenState extends ConsumerState<MyMasjidScreen> {
                       ),
                     ),
                   _RuleTile(
-                    icon: Icons.mosque_rounded,
+                    icon: AppIcons.mosque,
                     title: "Jumu'ah",
                     rule: settings.jumuah,
                     adhan: null,
@@ -289,7 +290,7 @@ class _RuleTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final AppIcons icon;
   final String title;
   final MasjidRule rule;
 
@@ -330,7 +331,7 @@ class _Group extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, indent: 48, endIndent: 16),
+            if (i > 0) const Divider(height: 1, indent: 56, endIndent: 16),
             children[i],
           ],
         ],

@@ -11,6 +11,7 @@ import '../../../prayer_times/domain/masjid_settings.dart';
 import '../../../prayer_times/domain/prayer_schedule.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// The rows of Settings › Notifications: the main switch, exact timing, and
 /// one switch per [notificationTypes] entry under its group's sub-heading.
@@ -35,7 +36,7 @@ class NotificationSettingsSection extends ConsumerWidget {
 
     final rows = <Widget>[
       _SwitchTile(
-        icon: Icons.notifications_active_rounded,
+        icon: AppIcons.bell,
         title: 'Allow notifications',
         value: prefs.allowed && !granted ? 'Blocked in system settings' : null,
         on: prefs.allowed,
@@ -43,7 +44,7 @@ class NotificationSettingsSection extends ConsumerWidget {
       ),
       const SizedBox(height: 8),
       _SwitchTile(
-        icon: Icons.alarm_rounded,
+        icon: AppIcons.alarm,
         title: 'Exact timing',
         value: 'Alerts arrive on the minute',
         on: prefs.exactTiming,
@@ -52,7 +53,7 @@ class NotificationSettingsSection extends ConsumerWidget {
       if (!hasCity) ...[
         const SizedBox(height: 8),
         SettingsTile(
-          icon: Icons.location_off_rounded,
+          icon: AppIcons.locationOff,
           title: 'Set your city to get prayer and adhkar alerts',
           onTap: () => context.push('/settings/city'),
         ),
@@ -151,7 +152,7 @@ class NotificationSettingsSection extends ConsumerWidget {
   ) {
     final primary = Theme.of(context).colorScheme.primary;
     return SettingsTile(
-      icon: Icons.timer_outlined,
+      icon: AppIcons.timer,
       title: 'Minutes before masjid',
       value: '${masjid.minutesBefore} minutes',
       onTap: () => showModalBottomSheet<void>(
@@ -202,7 +203,7 @@ class NotificationSettingsSection extends ConsumerWidget {
       minute: goals.reminderMinutes % 60,
     );
     return SettingsTile(
-      icon: Icons.schedule_rounded,
+      icon: AppIcons.clock,
       title: 'Reminder time',
       value: MaterialLocalizations.of(context).formatTimeOfDay(time),
       onTap: () async {
@@ -221,16 +222,16 @@ class NotificationSettingsSection extends ConsumerWidget {
     );
   }
 
-  static IconData _iconFor(NotificationKind kind) => switch (kind) {
-    NotificationKind.habitReminder => Icons.flag_rounded,
-    NotificationKind.morningAdhkar => Icons.wb_sunny_rounded,
-    NotificationKind.eveningAdhkar => Icons.nights_stay_rounded,
+  static AppIcons _iconFor(NotificationKind kind) => switch (kind) {
+    NotificationKind.habitReminder => AppIcons.goal,
+    NotificationKind.morningAdhkar => AppIcons.sunrise,
+    NotificationKind.eveningAdhkar => AppIcons.isha,
     NotificationKind.fajrMasjid ||
     NotificationKind.dhuhrMasjid ||
     NotificationKind.asrMasjid ||
     NotificationKind.maghribMasjid ||
-    NotificationKind.ishaMasjid => Icons.timer_outlined,
-    _ => Icons.mosque_rounded,
+    NotificationKind.ishaMasjid => AppIcons.clock,
+    _ => AppIcons.mosque,
   };
 }
 
@@ -246,7 +247,7 @@ class _SwitchTile extends StatelessWidget {
     this.value,
   });
 
-  final IconData icon;
+  final AppIcons icon;
   final String title;
   final String? value;
   final bool on;

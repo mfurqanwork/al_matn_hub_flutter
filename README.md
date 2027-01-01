@@ -6,7 +6,6 @@
 
 **The Quran, the six books of Hadith and today's prayer times in one calm app — without ads or an account.**
 
-[![Release](https://img.shields.io/github/v/release/mfurqanwork/al_matn_hub_flutter?color=007a33)](https://github.com/mfurqanwork/al_matn_hub_flutter/releases/latest)
 [![CI](https://github.com/mfurqanwork/al_matn_hub_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/mfurqanwork/al_matn_hub_flutter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-b8860b.svg)](LICENSE)
 
@@ -19,7 +18,7 @@
 [![Hive](https://img.shields.io/badge/Hive-ffa000)](https://pub.dev/packages/hive)
 [![Android](https://img.shields.io/badge/Android-3ddc84?logo=android&logoColor=white)](https://www.android.com)
 
-**[Download for Android](https://github.com/mfurqanwork/al_matn_hub_flutter/releases/latest)**
+**[Android release plan](docs/PLAY_LAUNCH.md)**
 
 </div>
 
@@ -96,18 +95,15 @@ reminder nudges you when today's minimum isn't done yet.
 **Settings › Appearance › Theme** follows the phone, or stays Light or Dark. The Quran page reads as light text on a
 warm near-black page.
 
-### Updates without a store
+### Android updates and privacy
 
-The Android app checks this repository for a new release when it starts. When there is one, Home and
-**Settings › App** offer it; one tap downloads it, with a progress bar, and opens Android's installer.
+This branch prepares the first Google Play release for Android 7 and newer.
+Home and Settings show eligible Play updates. Keep reading during the download,
+then tap to restart. Settings also includes an offline privacy policy and a
+control to clear the saved prayer location.
 
-## Install on Android
-
-1. Download `Al-Matn-Hub-<version>.apk` from the [latest release](https://github.com/mfurqanwork/al_matn_hub_flutter/releases/latest).
-2. Open it. Android asks once to allow installs from your browser or file manager; allow it, then install.
-3. From then on the app updates itself: tap **Update available** when it appears.
-
-Android 7.0 or newer. iPhone builds aren't published (iOS doesn't allow installing apps from GitHub).
+Older GitHub APKs still use the original updater. Keep the existing installation
+until an in-place upgrade is confirmed. See [migration and signing](docs/RELEASING.md).
 
 ## Build from source
 
@@ -135,7 +131,7 @@ lib/
     hasanat/       deed recording, rules and the Hasanat page
     notifications/ alert planning, scheduling and the Settings section
     settings/      Settings screen
-    updates/       GitHub release check and in-app install
+    updates/       optional Google Play updates
 assets/            hadith collections, duas, city list, icons
 tool/              build_cities.dart (regenerates assets/geo from GeoNames),
                    build_duas.dart (regenerates assets/duas from hisnmuslim.com)

@@ -7,6 +7,7 @@ import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/widgets/page_dots.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/widgets/prayer_day_view.dart';
+import 'package:al_matn_hub_flutter/core/widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -198,7 +199,12 @@ void main() {
     expect(find.text('Sunday, December 6, 2026'), findsOneWidget);
     expect(find.text('26 Jumada al-Akhirah 1448'), findsOneWidget);
     expect(find.text('Monthly Timetable'), findsOneWidget);
-    expect(find.byIcon(Icons.calendar_month_rounded), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is AppIcon && w.icon == AppIcons.calendar,
+      ),
+      findsOneWidget,
+    );
     final dots = tester.widget<PageDots>(find.byType(PageDots));
     expect((dots.count, dots.index), (7, 3));
   });
@@ -256,7 +262,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('1:30 PM'), findsOneWidget);
-    expect(find.byIcon(Icons.mosque_rounded), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((w) => w is AppIcon && w.icon == AppIcons.mosque),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
@@ -269,7 +278,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('1:30 PM'), findsNothing);
-    expect(find.byIcon(Icons.mosque_rounded), findsNothing);
+    expect(
+      find.byWidgetPredicate((w) => w is AppIcon && w.icon == AppIcons.mosque),
+      findsNothing,
+    );
   });
 
   testWidgets("friday dhuhr row reads Jumu'ah", (tester) async {

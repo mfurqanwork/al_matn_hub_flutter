@@ -7,6 +7,7 @@ import '../../data/habit_providers.dart';
 import '../../domain/habit_goals.dart';
 import '../../domain/hasanat_format.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// Settings › Daily goal: the minimum that keeps the streak, and the ring.
 class HabitGoalsScreen extends ConsumerWidget {
@@ -82,7 +83,7 @@ class _Body extends StatelessWidget {
         _Group([
           SettingsTile(
             key: const ValueKey('goal-quranPages'),
-            icon: Icons.menu_book_rounded,
+            icon: AppIcons.quran,
             title: 'Quran pages',
             trailing: _Stepper(
               value: goals.quranPages,
@@ -93,7 +94,7 @@ class _Body extends StatelessWidget {
           ),
           SettingsTile(
             key: const ValueKey('goal-dailyAdhkar'),
-            icon: Icons.wb_twilight_rounded,
+            icon: AppIcons.sunrise,
             title: 'Morning or evening adhkar',
             trailing: Switch.adaptive(
               value: goals.dailyAdhkar,
@@ -105,7 +106,7 @@ class _Body extends StatelessWidget {
           ),
           SettingsTile(
             key: const ValueKey('goal-afterPrayers'),
-            icon: Icons.mosque_rounded,
+            icon: AppIcons.mosque,
             title: 'After-prayer adhkar',
             value: 'Prayers',
             trailing: _Stepper(
@@ -117,7 +118,7 @@ class _Body extends StatelessWidget {
           ),
           SettingsTile(
             key: const ValueKey('goal-hadith'),
-            icon: Icons.format_quote_rounded,
+            icon: AppIcons.hadith,
             title: 'Hadith',
             trailing: _Stepper(
               value: goals.hadith,
@@ -134,7 +135,7 @@ class _Body extends StatelessWidget {
         const _SectionHeader('Hasanat ring'),
         _Group([
           SettingsTile(
-            icon: Icons.donut_large_rounded,
+            icon: AppIcons.ring,
             title: 'Ring goal',
             value: groupThousands(goals.ringGoal),
             onTap: () => _pickRing(context),
@@ -250,7 +251,7 @@ class _Group extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, indent: 48, endIndent: 16),
+            if (i > 0) const Divider(height: 1, indent: 56, endIndent: 16),
             children[i],
           ],
         ],

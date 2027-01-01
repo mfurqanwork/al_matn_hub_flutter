@@ -1,139 +1,92 @@
-import 'package:al_matn_hub_flutter/features/settings/presentation/screens/settings_screen.dart';
 import 'package:al_matn_hub_flutter/features/updates/data/update_service.dart';
 import 'package:al_matn_hub_flutter/features/updates/domain/update_controller.dart';
+import 'package:al_matn_hub_flutter/features/updates/domain/update_logic.dart';
 import 'package:al_matn_hub_flutter/features/updates/presentation/update_banner.dart';
+import 'package:al_matn_hub_flutter/features/updates/presentation/update_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import 'update_controller_test.dart' show FakeUpdateService, release;
-
-Future<ProviderContainer> pump(
-  WidgetTester tester,
-  Widget child,
-  FakeUpdateService service,
-) async {
-  final c = ProviderContainer(
-    overrides: [updateServiceProvider.overrideWithValue(service)],
-  );
-  addTearDown(c.dispose);
-  // Settings is a long list; give it room so the App section is built.
-  await tester.binding.setSurfaceSize(const Size(800, 3000));
-  addTearDown(() => tester.binding.setSurfaceSize(null));
-  await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: c,
-      child: MaterialApp(home: Scaffold(body: child)),
-    ),
-  );
-  await tester.pumpAndSettle();
-  return c;
-}
+import 'update_controller_test.dart' show FakePlay;
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
-
-  testWidgets('Settings shows the version and an available update', (
-    tester,
-  ) async {
-    final fake = FakeUpdateService(remote: release('1.1.0'));
-    final c = await pump(tester, const SettingsScreen(), fake);
-    expect(find.text('App'), findsOneWidget);
-    expect(find.text('Version 1.0.0'), findsOneWidget);
-    expect(find.text('Tap to check for updates'), findsOneWidget);
-
-    await tester.tap(find.text('Version 1.0.0'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Version 1.1.0 is available — tap to update'),
-      findsOneWidget,
+  for (final banner in [true, false]) {
+    testWidgets(
+      'Play update flow on ${banner ? "Home" : "Settings"} at large text',
+      (tester) async {
+        final play = FakePlay();
+        addTearDown(play.events.close);
+        final c = ProviderContainer(
+          overrides: [
+            updateServiceProvider.overrideWithValue(play),
+            installedVersionProvider.overrideWith((_) async => '1.9.0'),
+          ],
+        );
+        addTearDown(c.dispose);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: c,
+            child: MaterialApp(
+              home: Scaffold(
+                body: MediaQuery(
+                  data: const MediaQueryData(
+                    textScaler: TextScaler.linear(1.6),
+                  ),
+                  child: SizedBox(
+                    width: 320,
+                    child: banner ? const UpdateBanner() : const UpdateTile(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        if (!banner) expect(find.text('Version 1.9.0'), findsOneWidget);
+        await c.read(updateControllerProvider.notifier).check();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Update with Google Play'));
+        play.prompt.complete(const UpdateState(UpdateStatus.pending));
+        await tester.pump();
+        await tester.pump();
+        double? progress() => tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value;
+        expect(progress(), isNull);
+        play.events.add(
+          const UpdateState(
+            UpdateStatus.downloading,
+            bytes: 4500000,
+            total: 10000000,
+          ),
+        );
+        await tester.pump();
+        expect(progress(), .45);
+        expect(find.text('Downloading 45% · 4.5 of 10.0 MB'), findsOneWidget);
+        play.events.add(const UpdateState(UpdateStatus.ready));
+        await tester.pumpAndSettle();
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        await tester.tap(find.text('Restart Al-Matn Hub to install'));
+        expect(play.restarts, 1);
+        expect(tester.takeException(), isNull);
+      },
     );
-
-    await tester.tap(find.text('Version 1.0.0'));
-    await tester.pump();
-    expect(fake.installCalls, 1);
-    expect(c.read(updateControllerProvider), isA<UpdateDownloading>());
-    expect(find.text('Downloading 0% · 0.0 of 149.0 MB'), findsOneWidget);
-    await fake.progress!.close();
-  });
-
-  testWidgets('Settings shows a progress bar while downloading', (
-    tester,
-  ) async {
-    final fake = FakeUpdateService(remote: release('1.1.0'));
-    final c = await pump(tester, const SettingsScreen(), fake);
-    await c.read(updateControllerProvider.notifier).check();
-    await tester.pumpAndSettle();
-    expect(find.byType(LinearProgressIndicator), findsNothing);
-
-    await tester.tap(find.text('Version 1.0.0'));
-    await tester.pump();
-    fake.progress!.add(const InstallDownloading(45));
-    await tester.pump();
-    expect(find.text('Downloading 45% · 67.0 of 149.0 MB'), findsOneWidget);
-    final bar = tester.widget<LinearProgressIndicator>(
-      find.byType(LinearProgressIndicator),
+  }
+  testWidgets('no false Home notice when Play is unavailable', (tester) async {
+    final play = FakePlay()..offline = true;
+    addTearDown(play.events.close);
+    final c = ProviderContainer(
+      overrides: [updateServiceProvider.overrideWithValue(play)],
     );
-    expect(bar.value, 0.45);
-
-    fake.progress!.add(const InstallStarted());
-    await tester.pump();
-    await tester.pump();
-    expect(find.byType(LinearProgressIndicator), findsNothing);
-    await fake.progress!.close();
-  });
-
-  testWidgets('Settings shows only the version where updates are off', (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      const SettingsScreen(),
-      FakeUpdateService(supported: false),
+    addTearDown(c.dispose);
+    await c.read(updateControllerProvider.notifier).check();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const MaterialApp(home: UpdateBanner()),
+      ),
     );
-    expect(find.text('Version 1.0.0'), findsOneWidget);
-    expect(find.text('Tap to check for updates'), findsNothing);
-  });
-
-  testWidgets('the Home banner appears only when an update is available', (
-    tester,
-  ) async {
-    final fake = FakeUpdateService(remote: release('1.0.0'));
-    final c = await pump(tester, const UpdateBanner(), fake);
-    expect(find.textContaining('Update available'), findsNothing);
-
-    fake.remote = release('1.2.0');
-    await c.read(updateControllerProvider.notifier).check();
-    await tester.pumpAndSettle();
-    expect(find.text('Update available · Version 1.2.0'), findsOneWidget);
-    expect(find.text('Tap to download and install'), findsOneWidget);
-
-    await tester.tap(find.text('Update available · Version 1.2.0'));
-    await tester.pump();
-    expect(fake.installCalls, 1);
-    expect(find.text('Downloading 0% · 0.0 of 149.0 MB'), findsOneWidget);
-    await fake.progress!.close();
-  });
-
-  testWidgets('a failed download from Home stays on Home with a retry', (
-    tester,
-  ) async {
-    final fake = FakeUpdateService(remote: release('1.2.0'));
-    final c = await pump(tester, const UpdateBanner(), fake);
-    await c.read(updateControllerProvider.notifier).check();
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Update available · Version 1.2.0'));
-    await tester.pump();
-    fake.progress!.add(const InstallFailed('Download failed'));
-    await fake.progress!.close();
-    await tester.pumpAndSettle();
-
-    expect(find.text('Update available · Version 1.2.0'), findsOneWidget);
-    expect(find.text('Download failed — tap to try again'), findsOneWidget);
-    await tester.tap(find.text('Update available · Version 1.2.0'));
-    await tester.pump();
-    expect(fake.installCalls, 2);
-    await fake.progress!.close();
+    expect(find.byType(UpdateTile), findsNothing);
   });
 }

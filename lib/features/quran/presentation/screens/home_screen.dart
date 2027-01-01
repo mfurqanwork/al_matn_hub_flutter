@@ -14,6 +14,7 @@ import '../../../prayer_times/presentation/widgets/prayer_carousel.dart';
 import '../../../prayer_times/presentation/widgets/today_title.dart';
 import '../../../updates/presentation/update_banner.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -54,55 +55,15 @@ class HomeScreen extends ConsumerWidget {
         ),
     ];
 
-    Widget symbol(IconData icon, Color color) =>
-        Icon(icon, color: color, size: 24);
-    Widget asset(String path) => path.endsWith('.svg')
-        ? SvgPicture.asset(path, width: 24, height: 24)
-        : Image.asset(path, width: 24, height: 24);
     final primary = theme.colorScheme.primary;
-    final actions = <Widget>[
-      _ActionCard(
-        title: 'Quran',
-        icon: asset('assets/icons/ic_quran.png'),
-        color: const Color(0xFFB8860B),
-        onTap: () => context.go('/quran'),
-      ),
-      _ActionCard(
-        title: 'Hadith',
-        icon: asset('assets/icons/hadith.svg'),
-        color: const Color(0xFF8B4513),
-        onTap: () => context.go('/hadith'),
-      ),
-      _ActionCard(
-        title: 'Duas',
-        icon: asset('assets/icons/duas.svg'),
-        color: theme.colorScheme.secondary,
-        onTap: () => context.go('/duas'),
-      ),
-      _ActionCard(
-        title: 'Bookmarks',
-        icon: symbol(Icons.bookmark_rounded, primary),
-        color: primary,
-        onTap: () => context.push('/bookmarks'),
-      ),
-      _ActionCard(
-        title: 'Hasanat',
-        icon: asset('assets/icons/hasanat.svg'),
-        color: const Color(0xFFB8860B),
-        onTap: () => context.push('/hasanat'),
-      ),
-      _ActionCard(
-        title: 'Prayer times',
-        icon: symbol(Icons.mosque_rounded, primary),
-        color: primary,
-        onTap: () => context.push('/prayer-times'),
-      ),
-      _ActionCard(
-        title: 'Settings',
-        icon: asset('assets/icons/ic_settings.png'),
-        color: Colors.blueGrey,
-        onTap: () => context.push('/settings'),
-      ),
+    final actions = [
+      for (final (label, icon, route) in const [
+        ('Bookmarks', AppIcons.bookmark, '/bookmarks'),
+        ('Prayer times', AppIcons.mosque, '/prayer-times'),
+        ('Hasanat', AppIcons.hasanat, '/hasanat'),
+        ('Settings', AppIcons.settings, '/settings'),
+      ])
+        _ActionCard(title: label, icon: icon, onTap: () => context.push(route)),
     ];
 
     return Scaffold(
@@ -111,6 +72,7 @@ class HomeScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
+        toolbarHeight: 20 + MediaQuery.textScalerOf(context).scale(40),
         title: const TodayTitle(),
         actions: [
           IconButton(
@@ -129,31 +91,62 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(width: 12),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const UpdateBanner(),
-            const PrayerCarousel(),
-            const SizedBox(height: 12),
-            if (afterPrayer != null)
-              AfterPrayerHomeCard(kind: afterPrayer)
-            else
-              const AdhkarHomeCard(),
-            const SizedBox(height: 12),
-            _Grid(columns: 2, spacing: 12, children: tiles),
-            const SizedBox(height: 28),
-            Text(
-              'Quick Actions',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: context.palette.ink,
-              ),
-            ),
-            const SizedBox(height: 12),
-            _Grid(columns: 4, spacing: 10, children: actions),
-          ],
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: LayoutBuilder(
+            builder: (context, bounds) {
+              final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+              final width = (bounds.maxWidth - 40) / scale;
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const UpdateBanner(),
+                    const PrayerCarousel(),
+                    const SizedBox(height: 12),
+                    if (afterPrayer != null)
+                      AfterPrayerHomeCard(kind: afterPrayer)
+                    else
+                      const AdhkarHomeCard(),
+                    const SizedBox(height: 12),
+                    _Grid(
+                      columns: width < 292
+                          ? 1
+                          : width >= 560
+                          ? tiles.length
+                          : 2,
+                      spacing: 12,
+                      children: tiles,
+                    ),
+                    const SizedBox(height: 22),
+                    Text(
+                      'Shortcuts',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: context.palette.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _Grid(
+                      columns: width < 290
+                          ? 1
+                          : width >= 630
+                          ? 4
+                          : 2,
+                      spacing: 10,
+                      children: actions,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -179,11 +172,9 @@ class _Grid extends StatelessWidget {
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i += columns) {
       final cells = <Widget>[];
-      for (var j = i; j < i + columns; j++) {
+      for (var j = i; j < i + columns && j < children.length; j++) {
         if (j > i) cells.add(SizedBox(width: spacing));
-        cells.add(
-          Expanded(child: j < children.length ? children[j] : const SizedBox()),
-        );
+        cells.add(Expanded(child: children[j]));
       }
       if (i > 0) rows.add(SizedBox(height: spacing));
       rows.add(
@@ -219,64 +210,42 @@ String _getBookTitle(String key) {
 }
 
 class _ActionCard extends StatelessWidget {
-  final String title;
-  final Widget icon;
-  final Color color;
-  final VoidCallback onTap;
-
   const _ActionCard({
     required this.title,
     required this.icon,
-    required this.color,
     required this.onTap,
   });
+  final String title;
+  final AppIcons icon;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return InkWell(
+  Widget build(BuildContext context) => Material(
+    color: context.palette.card,
+    borderRadius: BorderRadius.circular(14),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
       key: ValueKey('quick-$title'),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Ink(
-        decoration: BoxDecoration(
-          color: context.palette.card,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.08),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-          border: Border.all(color: color.withValues(alpha: 0.1), width: 1.5),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.05),
-                  shape: BoxShape.circle,
-                ),
-                child: icon,
-              ),
-              const SizedBox(height: 6),
-              Text(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
+        child: Row(
+          children: [
+            AppIcon(icon),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
                 title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 12,
+                  fontSize: 14,
                   color: context.palette.ink,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

@@ -31,4 +31,4 @@ Thanks for helping. Al-Matn Hub is a Flutter app; everything below runs on Windo
 
 ## Releases
 
-Maintainers cut releases by tag; see [docs/RELEASING.md](docs/RELEASING.md).
+Maintainers prepare an Android App Bundle for Google Play through a manual workflow. For signing and testing, see [docs/RELEASING.md](docs/RELEASING.md).

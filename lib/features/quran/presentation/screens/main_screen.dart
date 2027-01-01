@@ -37,6 +37,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _onResume);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _syncLocation();
       // Once per launch; does nothing where updates are off.
       ref.read(updateControllerProvider.notifier).check();

@@ -11,6 +11,7 @@ import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_provider
 import 'package:al_matn_hub_flutter/features/quran/presentation/screens/bookmarks_screen.dart';
 import 'package:al_matn_hub_flutter/features/quran/presentation/screens/home_screen.dart';
 import 'package:al_matn_hub_flutter/features/quran/presentation/screens/main_screen.dart';
+import 'package:al_matn_hub_flutter/core/widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -161,6 +162,34 @@ void main() {
     }
   });
 
+  testWidgets('shortcuts use the app icons', (tester) async {
+    await pumpHome(tester);
+    for (final (label, icon) in [
+      ('Bookmarks', AppIcons.bookmark),
+      ('Prayer times', AppIcons.mosque),
+      ('Hasanat', AppIcons.hasanat),
+      ('Settings', AppIcons.settings),
+    ]) {
+      final action = find.byKey(ValueKey('quick-$label'));
+      await tester.scrollUntilVisible(action, 200);
+      expect(
+        find.descendant(
+          of: action,
+          matching: find.byWidgetPredicate(
+            (w) => w is AppIcon && w.icon == icon,
+          ),
+        ),
+        findsOneWidget,
+        reason: label,
+      );
+      expect(
+        find.descendant(of: action, matching: find.byType(Icon)),
+        findsNothing,
+        reason: label,
+      );
+    }
+  });
+
   testWidgets('settings button is a tinted circle', (tester) async {
     final router = await pumpHome(tester);
     await tester.tap(find.byTooltip('Settings'));
@@ -173,6 +202,18 @@ void main() {
     final scrollable = find.byType(Scrollable).first;
     await tester.drag(scrollable, const Offset(0, -2000));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shortcuts stack for large type without repeating the tab bar', (
+    tester,
+  ) async {
+    await pumpHome(tester, textScale: 2);
+    expect(find.byKey(const ValueKey('quick-Quran')), findsNothing);
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('quick-Bookmarks'))).dx,
+      tester.getTopLeft(find.byKey(const ValueKey('quick-Settings'))).dx,
+    );
     expect(tester.takeException(), isNull);
   });
 

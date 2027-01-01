@@ -10,6 +10,7 @@ import '../widgets/page_dots.dart';
 import '../widgets/prayer_app_bar_title.dart';
 import '../widgets/prayer_day_view.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 class PrayerTimesScreen extends ConsumerWidget {
   const PrayerTimesScreen({super.key});
@@ -70,7 +71,7 @@ class PrayerTimesScreen extends ConsumerWidget {
                     alignment: Alignment.centerRight,
                     child: TextButton.icon(
                       onPressed: () => context.push('/prayer-times/month'),
-                      icon: const Icon(Icons.calendar_month_rounded, size: 20),
+                      icon: const AppIcon(AppIcons.calendar, size: 22),
                       label: const Text('Monthly Timetable'),
                     ),
                   ),

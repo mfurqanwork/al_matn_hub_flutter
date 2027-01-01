@@ -8,6 +8,7 @@ import '../../../prayer_times/domain/prayer_schedule.dart';
 import '../../domain/dua_models.dart';
 import '../../domain/dua_providers.dart';
 import '../../domain/duas_prefs_notifier.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 const _prayers = [
   PrayerSlot.fajr,
@@ -39,7 +40,7 @@ class AfterPrayerHomeCard extends ConsumerWidget {
     return ContinueReadingBanner(
       title: kind.titleOn(now),
       subtitle: '$read of ${ids.length} · until ${next.label}',
-      leading: const Icon(Icons.mosque_rounded, color: Colors.white, size: 24),
+      leading: const AppIcon(AppIcons.mosque, size: 24),
       onTap: () => context.go('/duas/adhkar/${kind.ref}'),
     );
   }

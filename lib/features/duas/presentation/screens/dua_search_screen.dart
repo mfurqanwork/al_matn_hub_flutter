@@ -6,6 +6,7 @@ import '../../../../core/widgets/settings_tile.dart';
 import '../../domain/dua_providers.dart';
 import '../../domain/dua_search.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// Finds duas by English, Arabic (diacritics ignored) or chapter title.
 class DuaSearchScreen extends ConsumerStatefulWidget {
@@ -116,7 +117,7 @@ class _DuaSearchScreenState extends ConsumerState<DuaSearchScreen> {
                   itemBuilder: (context, i) {
                     final dua = results[i];
                     return SettingsTile(
-                      icon: Icons.menu_book_rounded,
+                      icon: AppIcons.duas,
                       title: _snippet(dua.english),
                       value: book.chapters[dua.chapterId]?.title,
                       onTap: () => context.push(

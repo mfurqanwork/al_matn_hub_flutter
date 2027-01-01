@@ -34,7 +34,8 @@ class Hadith {
       English_Text: cleanHadithText(json['English_Text'] as String),
       Grade: json['Grade'] as String?,
       Reference: json['Reference'] as String?,
-      In_book_reference: json['In_book_reference'] as String?,
+      In_book_reference:
+          (json['In_book_reference'] ?? json['In-book reference']) as String?,
     );
   }
 

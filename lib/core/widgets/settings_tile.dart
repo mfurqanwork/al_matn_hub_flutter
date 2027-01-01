@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
 
 /// A white rounded settings row: icon, title, and either a [trailing]
 /// control (e.g. a switch) or a [value] with a chevron when [onTap] is set,
@@ -13,15 +14,17 @@ class SettingsTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.progress,
+    this.indeterminate = false,
     this.warning,
   });
 
-  final IconData icon;
+  final AppIcons icon;
   final String title;
   final String? value;
   final Widget? trailing;
   final VoidCallback? onTap;
   final double? progress;
+  final bool indeterminate;
   final String? warning;
 
   @override
@@ -39,7 +42,7 @@ class SettingsTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: colors.onSurfaceVariant),
+          AppIcon(icon),
           const SizedBox(width: 12),
           Expanded(
             child: Padding(
@@ -73,7 +76,7 @@ class SettingsTile extends StatelessWidget {
                       style: TextStyle(fontSize: 12, color: colors.error),
                     ),
                   ],
-                  if (progress != null) ...[
+                  if (progress != null || indeterminate) ...[
                     const SizedBox(height: 8),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(2),

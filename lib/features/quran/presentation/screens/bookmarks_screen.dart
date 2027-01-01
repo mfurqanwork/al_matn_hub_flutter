@@ -6,6 +6,7 @@ import 'package:al_matn_hub_flutter/core/utils/quran_helpers.dart';
 import 'package:al_matn_hub_flutter/features/hadith/data/models/hadith_model.dart';
 import 'package:al_matn_hub_flutter/features/hadith/domain/providers/hadith_providers.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 enum BookmarkSection { quran, hadith }
 
@@ -212,8 +213,8 @@ class BookmarksScreen extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Opacity(
-            opacity: 0.2,
-            child: Icon(Icons.bookmark_outline, size: 64, color: Colors.grey),
+            opacity: 0.35,
+            child: AppIcon(AppIcons.bookmark, size: 64),
           ),
           const SizedBox(height: 16),
           Text(

@@ -9,6 +9,7 @@ import '../widgets/surah_list_tile.dart';
 import '../../../../core/widgets/continue_reading_banner.dart';
 import '../../../../core/widgets/settings_tile.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 class QuranMenuScreen extends ConsumerWidget {
   const QuranMenuScreen({super.key});
@@ -27,7 +28,7 @@ class QuranMenuScreen extends ConsumerWidget {
           actions: [
             TextButton.icon(
               onPressed: () => context.push('/quran/bookmarks'),
-              icon: const Icon(Icons.bookmarks_outlined),
+              icon: const AppIcon(AppIcons.bookmark, size: 22),
               label: const Text('View bookmarks'),
             ),
           ],
@@ -61,7 +62,7 @@ class QuranMenuScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 2),
               child: SettingsTile(
-                icon: Icons.history_toggle_off_rounded,
+                icon: AppIcons.history,
                 title: 'Auto Track Last Read',
                 trailing: Switch.adaptive(
                   value: readerState.value?.autoTracingEnabled ?? true,

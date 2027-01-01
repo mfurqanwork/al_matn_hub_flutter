@@ -9,6 +9,17 @@ class HadithCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final english = hadith.cleanEnglish;
+    final arabic = Text(
+      hadith.cleanArabic,
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.start,
+      style: theme.textTheme.bodyLarge?.copyWith(
+        fontFamily: 'Amiri',
+        fontSize: 23,
+        height: 1.9,
+      ),
+    );
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       elevation: 0,
@@ -35,12 +46,26 @@ class HadithCard extends StatelessWidget {
                 ),
               ),
 
-            const SizedBox(height: 12),
-
-            // English text
-            Text(hadith.cleanEnglish, style: theme.textTheme.bodyLarge),
-
-            const SizedBox(height: 16),
+            if (english.isNotEmpty) ...[
+              Text(
+                english,
+                style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+              ),
+              if (hadith.cleanArabic.isNotEmpty)
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                  title: const Text('Arabic text'),
+                  children: [arabic],
+                ),
+            ] else ...[
+              arabic,
+              const SizedBox(height: 12),
+              Text(
+                'English translation unavailable',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
           ],
         ),
       ),
