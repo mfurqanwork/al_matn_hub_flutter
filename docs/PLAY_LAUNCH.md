@@ -7,7 +7,7 @@ Prepared 1 January 2027 against Google's 2026 guidance and announced deadlines. 
 ## 1. Organization and application identity
 
 - [ ] Account owner checks that the Console developer account type is Organization. Retain the existing verified identity. Compare the legal business name, address and D-U-N-S record with the payments profile. Verify developer email and phone, Google-only contact details and website association with the Search Console owner. The per-app support email should be monitored. Keep private credentials out of tickets. See [account details](https://support.google.com/googleplay/android-developer/answer/13628312) and [contact requirements](https://support.google.com/googleplay/android-developer/answer/10840893).
-- [ ] Complete the [trader status declaration](https://support.google.com/googleplay/android-developer/answer/17594752) by **1 February 2027**. Google describes this as worldwide for active accounts, ahead of its EEA/UK marketplace change on 1 March. Decide based on actual business activities and geographic distribution. Free pricing alone does not establish status. Review the public business details Google will display.
+- [ ] Complete the [trader status declaration](https://support.google.com/googleplay/android-developer/answer/17594752) immediately for new accounts. For existing accounts the deadline is **1 February 2027**. Check whether this was already completed during signup. Google describes this as worldwide for active accounts, ahead of its EEA/UK marketplace change on 1 March. Decide based on actual business activities and geographic distribution. Free pricing alone does not establish status. Review the public business details Google will display.
 - [ ] Review Android developer verification and registration of **com.pengopal.almatnhub**. Resolve any previous registration from APK distribution. Check status instead of assuming that the account's verification also registered the package. [Google's Play registration guide](https://developer.android.com/developer-verification/guides/google-play-console).
 - [ ] Create an app under Pengopal, choose English, App and Free. Accept the applicable program, export and signing declarations after review. Use Books & Reference if it best describes the final listing. Select only territories covered by redistribution rights and support. Once a listing has been offered free, [Google does not allow conversion to a paid download](https://support.google.com/googleplay/android-developer/answer/6334373).
 - [ ] Follow [the signing runbook](RELEASING.md) before distributing any Play test. Preserve the existing app signing certificate and register a separate upload certificate.
@@ -40,6 +40,8 @@ Google's [published size table](https://support.google.com/googleplay/android-de
 - [ ] Use the [listing draft](PLAY_LISTING.md). Proofread Arabic and English, supply the final high-resolution icon and feature graphic and use real screenshots. The current source app icon is only 240 × 240. Obtain the master artwork for the 512 × 512 listing icon.
 
 ## 4. Release test matrix
+
+See the [local validation record](PLAY_QA.md) for results and outstanding device checks.
 
 | Check | Procedure and pass condition |
 | --- | --- |
