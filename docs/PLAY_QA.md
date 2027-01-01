@@ -12,6 +12,12 @@
 - The Android 16 emulator accepted installation and reported successful activity launch. Its host process crashed repeatedly, preventing a complete walkthrough. Launch alone does not establish reliable startup, notification delivery or location behavior.
 - The Pengopal site passed static checks, six unit tests and eight browser tests. The production build generated nine pages. App and site policy data matched locally.
 
+## Submitted build
+
+- The bundle sent to Play is signed with the registered upload key. SHA-256 is `7FCD9DAB6EA6929F7C17225C9DE83F03CF96CE57A445738013F8AC34CE365B38`.
+- Play accepted it with no errors or warnings. The owner installed it from the internal test and confirmed it works on a phone.
+- An update from one Play version to the next has not been tested. Check it with the next release.
+
 ## Before public release
 
-Follow the [release test matrix](PLAY_LAUNCH.md#4-release-test-matrix). Keep evidence of a signed in-place upgrade from GitHub v1.8.0, two Play versions with a real update offer, and a physical-device walkthrough. Verify the 16 KB runtime separately. Check denial and revocation of permissions, notification timing, Arabic text and navigation, retained data, and accessibility. Record Console pre-launch findings. Deploy and check the final public support and privacy URLs before submission.
+Follow the [release test matrix](PLAY_LAUNCH.md#4-release-test-matrix). Keep evidence of a reinstall and Hasanat restore after GitHub v1.8.0, two Play versions with a real update offer, and a physical-device walkthrough. Verify the 16 KB runtime separately. Check denial and revocation of permissions, notification timing, Arabic text and navigation, retained data, and accessibility. Record Console pre-launch findings. Deploy and check the final public support and privacy URLs before submission.

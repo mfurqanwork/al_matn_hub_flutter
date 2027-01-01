@@ -1,31 +1,29 @@
 # Android releases through Google Play
 
-Use the [launch checklist](PLAY_LAUNCH.md) for account, listing and policy work. The Play branch targets com.pengopal.almatnhub. Version 1.8.0 (10800) was distributed as a signed GitHub APK. The proposed first Play test is 1.9.0 (10900). Reserve each code once. Check the highest uploaded code before every build.
+Use the [launch checklist](PLAY_LAUNCH.md) for account, listing and policy work. The package is com.pengopal.almatnhub. Version 1.8.0 (10800) was the last signed GitHub APK. Version 1.9.0 (10900) is the first Play release, submitted for production review on 1 January 2027. Reserve each code once. Check the highest uploaded code before every build.
 
-## Known migration baseline
+## Signing keys
 
-On 1 January 2027 the [published v1.8.0 APK](https://github.com/mfurqanwork/al_matn_hub_flutter/releases/tag/v1.8.0) matched the release asset digest. Android SDK apksigner verified the APK and aapt confirmed com.pengopal.almatnhub, code 10800. The tag resolves to 81b306fe958b0312a01da7bc77795d384cac0d0f.
+Google Play uses a **new app signing key that Google generated and holds**. The GitHub APK key was not transferred. We hold a separate upload key, which only proves to Google that a bundle came from us.
 
-| SHA-256 | Value |
-| --- | --- |
-| **App signing certificate to compare with Play** | C1:85:18:49:67:7C:CE:8E:A4:6F:6D:9F:C8:17:59:D0:A8:71:74:06:0E:A6:18:ED:FB:6C:93:01:EE:3F:7B:25 |
-| APK file digest, for the old download only | e7ebf8de0a2f3379576d8a0af5f56520c8b9b8ecd92a326d243ff5f16e34d089 |
+| Key | Held by | Certificate SHA-256 |
+| --- | --- | --- |
+| Play app signing key | Google | Shown in Play Console under App signing |
+| Play upload key (alias `upload`) | Pengopal, outside this repository | 65:36:44:EC:D6:EC:EA:A1:C6:A2:7E:74:46:F2:51:96:C8:90:E9:4B:CB:D2:3D:74:C5:72:DC:10:30:1D:30:37 |
+| Old GitHub APK key, 1.8.0 and earlier | Pengopal, retired | C1:85:18:49:67:7C:CE:8E:A4:6F:6D:9F:C8:17:59:D0:A8:71:74:06:0E:A6:18:ED:FB:6C:93:01:EE:3F:7B:25 |
 
-The upload key should have its own certificate fingerprint. The fingerprint above identifies the key for installed applications. This comparison cannot establish that a private key backup is accessible or that Google Play has enrolled the right key.
+Sign every Play bundle with the upload key. Keep an offline backup of the keystore and its password. If the upload key is lost or exposed, the account owner can request an upload key reset in Play Console. Never commit or print keystore bytes or passwords.
 
-## Protect existing installations
+## Moving from a GitHub APK
 
-1. On a trusted machine, check the signing certificate of an authentic 1.8.0 release APK with Android SDK Build Tools. Compare its SHA-256 fingerprint to the original release keystore. Do not print or transmit passwords, keystore bytes or private keys.
+Android will not install the Play version over a GitHub APK because the signatures differ. Once the listing is live, tell existing users to:
 
-   ```sh
-   apksigner verify --print-certs Al-Matn-Hub-1.8.0.apk
-   keytool -list -v -keystore /secure/path/original.jks -alias YOUR_ALIAS
-   ```
+1. Save a Hasanat backup in Settings. This backup was added in 1.8.0.
+2. Note their bookmarks, city and other settings. The backup does not include them.
+3. Uninstall the old app. This erases its local data.
+4. Install from Google Play and restore the backup before reading.
 
-2. Retain an offline backup of the original signing key and recovery information. Confirm the organization controls the package under Android developer verification. If asked to prove control, follow the Play Console flow for an existing package.
-3. In Play App Signing, choose the existing app signing key before the first rollout. Use Google's Console-provided PEPK tool and the exact encryption instructions shown for this app. Confirm the **app signing** certificate in Console matches the old APK. A new, unrelated Google-generated signing key would prevent direct updates over the GitHub install. If the old key cannot be recovered or the fingerprints differ, stop and plan a migration.
-4. Generate and register a separate upload key. Store it in a protected location outside this repository. Keep this certificate fingerprint separate from the app signing fingerprint. Google checks your upload and signs the delivered APKs with the app signing key.
-5. On a spare device, install the genuine old APK, set a city, bookmark a page and record progress. Opt in to the internal test using the intended Google account. Open the Play listing and try Update. Verify that all data survives. An update depends on Play ownership, account, track, region, version and signing eligibility. Do not advise uninstalling. The manual backup covers Hasanat, not all app data.
+Do not publish another APK on GitHub. Keep 1.8.0 marked as the latest GitHub release until the Play listing is live, because older copies look there for updates.
 
 See [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756), [package registration](https://developer.android.com/developer-verification/guides/google-play-console) and [how app updates work](https://developer.android.com/google/play/app-updates).
 
@@ -49,7 +47,7 @@ Local release builds use the debug key when ANDROID_KEYSTORE_PATH is unset. Thes
 
 ## Manual CI option
 
-The previous tag workflow published an APK. This branch replaces it with **Actions → Play bundle → Run workflow** from main. It runs CI and checks the upload signature, native libraries, bundle configuration and permissions. Configure separate repository secrets PLAY_UPLOAD_KEYSTORE_BASE64, PLAY_UPLOAD_KEYSTORE_PASSWORD, PLAY_UPLOAD_KEY_ALIAS and PLAY_UPLOAD_KEY_PASSWORD, plus the non-secret variable PLAY_UPLOAD_CERT_SHA256. Only use this option if repository access and artifact visibility are appropriate. The workflow retains the signed artifact for seven days. It never publishes to Play or GitHub Releases. The previous signing secrets have not been changed.
+The previous tag workflow published an APK. It is replaced by **Actions → Play bundle → Run workflow** from main. It runs CI and checks the upload signature, native libraries, bundle configuration and permissions. Configure separate repository secrets PLAY_UPLOAD_KEYSTORE_BASE64, PLAY_UPLOAD_KEYSTORE_PASSWORD, PLAY_UPLOAD_KEY_ALIAS and PLAY_UPLOAD_KEY_PASSWORD, plus the non-secret variable PLAY_UPLOAD_CERT_SHA256. Only use this option if repository access and artifact visibility are appropriate. The workflow retains the signed artifact for seven days. It never publishes to Play or GitHub Releases. The previous signing secrets have not been changed.
 
 Download the artifact, check the logged digest and upload the AAB manually to the Play internal track. After signing and eligibility checks, follow the test and release steps in [PLAY_LAUNCH.md](PLAY_LAUNCH.md). A Git tag alone no longer releases an update.
 

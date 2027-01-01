@@ -30,13 +30,15 @@ ads, sign-in and idea of where you left off.
 **Al-Matn Hub** keeps them together: the mushaf as printed, the six major hadith collections in Arabic and English,
 and the day's prayer times for your city — all on the phone, picking up where you stopped.
 
-| Home | Quran | Hadith |
-| :---: | :---: | :---: |
-| <img src="docs/images/home.jpg" alt="Home: next prayer, continue Quran and continue Hadith" width="240"> | <img src="docs/images/quran.jpg" alt="The surah list with search" width="240"> | <img src="docs/images/hadith.jpg" alt="The six hadith collections" width="240"> |
+<img src="store/google-play/feature-graphic-1024x500.png" alt="Al-Matn Hub: an open Quran before five arches showing the sky from dawn to night">
 
-| Prayer times | Settings |
-| :---: | :---: |
-| <img src="docs/images/prayer-times.jpg" alt="Today's prayer times with the next prayer highlighted" width="240"> | <img src="docs/images/settings.jpg" alt="Settings: location, calculation method, Asr method and updates" width="240"> |
+| Home | Quran | Prayer times |
+| :---: | :---: | :---: |
+| <img src="store/google-play/phone-1-home.png" alt="Home: the current and next prayer, morning adhkar and shortcuts" width="240"> | <img src="store/google-play/phone-2-quran.png" alt="The Quran reader open at Al-Fatihah" width="240"> | <img src="store/google-play/phone-3-prayer.png" alt="Prayer times for Lahore" width="240"> |
+
+| Duas | Hadith | Dark mode |
+| :---: | :---: | :---: |
+| <img src="store/google-play/phone-4-duas.png" alt="Dua categories from Hisnul Muslim" width="240"> | <img src="store/google-play/phone-5-hadith.png" alt="The six hadith collections" width="240"> | <img src="store/google-play/phone-6-night.png" alt="A Quran page in dark mode" width="240"> |
 
 ## Features
 
@@ -97,13 +99,13 @@ warm near-black page.
 
 ### Android updates and privacy
 
-This branch prepares the first Google Play release for Android 7 and newer.
-Home and Settings show eligible Play updates. Keep reading during the download,
-then tap to restart. Settings also includes an offline privacy policy and a
-control to clear the saved prayer location.
+Version 1.9.0 is the first Google Play release, for Android 7 and newer, and is
+in Google's review. Home and Settings show eligible Play updates. Keep reading
+during the download, then tap to restart. Settings also includes an offline
+privacy policy and a control to clear the saved prayer location.
 
-Older GitHub APKs still use the original updater. Keep the existing installation
-until an in-place upgrade is confirmed. See [migration and signing](docs/RELEASING.md).
+Google Play can't update a copy installed from a GitHub APK. Once the listing is
+live, see [moving from a GitHub APK](docs/RELEASING.md#moving-from-a-github-apk).
 
 ## Build from source
 

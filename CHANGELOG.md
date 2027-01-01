@@ -4,6 +4,10 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.9.0] - 2027-01-01
+
+Submitted to Google Play. Coming from a GitHub APK? Google Play signs the app with a new key, so it can't update the old installation. Once the Play listing is live, save a Hasanat backup, uninstall the old app, then install from Play. Bookmarks and settings are not in that backup.
+
 - Prepare Android for Google Play. Replace the GitHub APK installer with optional Play updates, download progress and restart when ready.
 - Restore Hadith book references, offer the original Arabic alongside English and avoid a blank card where a translation is missing.
 - Load Quran page fonts as you read instead of waiting for 604 fonts at startup.
