@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../prayer_times/domain/prayer_settings.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// Bundled so the policy and controls remain available offline.
 class PrivacyScreen extends ConsumerStatefulWidget {
@@ -81,10 +82,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.privacy_tip_outlined,
-                              color: theme.colorScheme.primary,
-                            ),
+                            const AppIcon(AppIcons.privacy, size: 32),
                             const SizedBox(height: 8),
                             Text(
                               'Saved prayer location',

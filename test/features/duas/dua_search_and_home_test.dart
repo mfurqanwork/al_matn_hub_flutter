@@ -10,6 +10,7 @@ import 'package:al_matn_hub_flutter/features/notifications/domain/notification_s
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
 import 'package:al_matn_hub_flutter/features/settings/presentation/screens/settings_screen.dart';
+import 'package:al_matn_hub_flutter/core/widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,7 +132,12 @@ void main() {
       await pumpCard(tester, fajr.add(const Duration(hours: 1)));
       expect(find.text('Morning Adhkar'), findsOneWidget);
       expect(find.text('1 of 2'), findsOneWidget);
-      expect(find.byIcon(Icons.wb_sunny_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AppIcon && w.icon == AppIcons.sunrise,
+        ),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Morning Adhkar'));
       await tester.pumpAndSettle();
@@ -142,7 +148,10 @@ void main() {
       await pumpCard(tester, asr.add(const Duration(minutes: 5)));
       expect(find.text('Evening Adhkar'), findsOneWidget);
       expect(find.text('0 of 3'), findsOneWidget);
-      expect(find.byIcon(Icons.nights_stay_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is AppIcon && w.icon == AppIcons.isha),
+        findsOneWidget,
+      );
     });
 
     testWidgets('home adhkar card says Done for today when all read', (

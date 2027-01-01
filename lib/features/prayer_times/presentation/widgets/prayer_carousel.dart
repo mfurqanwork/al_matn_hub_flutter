@@ -10,6 +10,7 @@ import '../../domain/prayer_schedule.dart';
 import '../../domain/prayer_settings.dart';
 import 'location_setup_sheet.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// Home's prayer cards, two across: the prayer day, Fajr to the next Fajr.
 /// Opens at the time in progress and the next one with its countdown; the
@@ -48,11 +49,7 @@ class _PrayerCarouselState extends ConsumerState<PrayerCarousel> {
       return ContinueReadingBanner(
         title: 'Prayer Times',
         subtitle: 'Tap to set your location',
-        leading: const Icon(
-          Icons.mosque_rounded,
-          color: Colors.white,
-          size: 24,
-        ),
+        leading: const AppIcon(AppIcons.mosque, size: 24),
         onTap: () => showLocationSetupSheet(context, ref),
       );
     }
@@ -164,12 +161,9 @@ class _Card extends StatelessWidget {
               Positioned(
                 right: -35,
                 bottom: -46,
-                child: ExcludeSemantics(
-                  child: Icon(
-                    Icons.architecture_outlined,
-                    size: 110,
-                    color: Colors.white.withValues(alpha: 0.055),
-                  ),
+                child: const Opacity(
+                  opacity: 0.12,
+                  child: AppIcon(AppIcons.mosque, size: 110),
                 ),
               ),
             Padding(padding: const EdgeInsets.all(14), child: child),
@@ -301,13 +295,7 @@ class _CardBody extends StatelessWidget {
         if (masjid case final at?)
           Row(
             children: [
-              Icon(
-                Icons.mosque_outlined,
-                size: 14,
-                color: badge != null
-                    ? Colors.white70
-                    : context.palette.mutedInk,
-              ),
+              const AppIcon(AppIcons.mosque, size: 16),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(

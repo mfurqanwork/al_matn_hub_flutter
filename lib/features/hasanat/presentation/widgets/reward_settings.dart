@@ -10,6 +10,7 @@ import '../../data/habit_providers.dart';
 import '../../data/hasanat_providers.dart';
 import '../../data/reward_backup.dart';
 import '../../data/reward_providers.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 class RewardSettings extends ConsumerStatefulWidget {
   const RewardSettings({super.key});
@@ -54,12 +55,12 @@ class _RewardSettingsState extends ConsumerState<RewardSettings> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.save_alt),
+              leading: const AppIcon(AppIcons.save),
               title: const Text('Save backup'),
               onTap: () => Navigator.pop(context, false),
             ),
             ListTile(
-              leading: const Icon(Icons.restore),
+              leading: const AppIcon(AppIcons.history),
               title: const Text('Restore on a fresh install'),
               onTap: () => Navigator.pop(context, true),
             ),
@@ -165,7 +166,7 @@ class _RewardSettingsState extends ConsumerState<RewardSettings> {
       children: [
         const SizedBox(height: 8),
         SettingsTile(
-          icon: Icons.workspace_premium_outlined,
+          icon: AppIcons.star,
           title: 'Achievement celebrations',
           value: 'A quiet note when you earn a badge',
           trailing: Switch.adaptive(value: on, onChanged: toggle),
@@ -174,7 +175,7 @@ class _RewardSettingsState extends ConsumerState<RewardSettings> {
         if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
           const SizedBox(height: 8),
           SettingsTile(
-            icon: Icons.folder_outlined,
+            icon: AppIcons.folder,
             title: 'Hasanat backup',
             value: busy ? 'Working…' : 'Save or restore a local file',
             onTap: busy ? null : backup,

@@ -16,6 +16,7 @@ import '../widgets/dua_text_sheet.dart';
 import '../../../settings/counter_haptics.dart';
 import '../widgets/tap_counter.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// Reads a list of duas one page at a time, with a tap counter for repeats.
 /// In Morning and Evening Adhkar, progress is kept for the session.
@@ -330,11 +331,7 @@ class _DuaReaderScreenState extends ConsumerState<DuaReaderScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (widget.source is FavouritesSource) ...[
-                Icon(
-                  Icons.star_border_rounded,
-                  size: 48,
-                  color: theme.colorScheme.primary,
-                ),
+                const AppIcon(AppIcons.star, size: 48),
                 const SizedBox(height: 16),
               ],
               Text(

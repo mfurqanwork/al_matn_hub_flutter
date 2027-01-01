@@ -8,6 +8,7 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 - Restore Hadith book references, offer the original Arabic alongside English and avoid a blank card where a translation is missing.
 - Load Quran page fonts as you read instead of waiting for 604 fonts at startup.
 - Simplify Home and location setup, add an offline privacy policy and let users clear the saved prayer location.
+- Use the app's own emerald and gold icons for Home shortcuts, Settings, prayer times, adhkar and daily goals.
 - Disable automatic Android backups of private reading data. Manual Hasanat backups remain available.
 
 ## [1.8.0] - 2026-12-12

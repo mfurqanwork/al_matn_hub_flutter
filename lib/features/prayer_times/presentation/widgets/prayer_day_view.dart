@@ -5,16 +5,17 @@ import '../../domain/masjid_settings.dart';
 import '../../domain/masjid_time.dart';
 import '../../domain/prayer_schedule.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 extension PrayerSlotIcon on PrayerSlot {
-  IconData get icon => switch (this) {
-    PrayerSlot.fajr => Icons.wb_twilight_rounded,
-    PrayerSlot.sunrise => Icons.wb_sunny_outlined,
-    PrayerSlot.dhuhr => Icons.light_mode_outlined,
-    PrayerSlot.asr => Icons.cloud_outlined,
-    PrayerSlot.maghrib => Icons.brightness_6_outlined,
-    PrayerSlot.isha => Icons.nights_stay_outlined,
-    PrayerSlot.qiyam => Icons.dark_mode_outlined,
+  AppIcons get icon => switch (this) {
+    PrayerSlot.fajr => AppIcons.fajr,
+    PrayerSlot.sunrise => AppIcons.sunrise,
+    PrayerSlot.dhuhr => AppIcons.dhuhr,
+    PrayerSlot.asr => AppIcons.asr,
+    PrayerSlot.maghrib => AppIcons.maghrib,
+    PrayerSlot.isha => AppIcons.isha,
+    PrayerSlot.qiyam => AppIcons.qiyam,
   };
 }
 
@@ -137,11 +138,7 @@ class _PrayerRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            slot.icon,
-            size: 20,
-            color: isNext ? primary : context.palette.mutedInk,
-          ),
+          AppIcon(slot.icon),
           const SizedBox(width: 12),
           Text(
             label,
@@ -153,15 +150,15 @@ class _PrayerRow extends StatelessWidget {
           ),
           if (isNext) ...[
             const SizedBox(width: 8),
-            Flexible(
+            Expanded(
               child: Text(
                 '· $countdown',
                 style: TextStyle(fontSize: 14, color: primary),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-          ],
-          const Spacer(),
+          ] else
+            const Spacer(),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -178,11 +175,7 @@ class _PrayerRow extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.mosque_rounded,
-                      size: 13,
-                      color: context.palette.mutedInk,
-                    ),
+                    const AppIcon(AppIcons.mosque, size: 16),
                     const SizedBox(width: 4),
                     Text(
                       TimeOfDay.fromDateTime(at).format(context),

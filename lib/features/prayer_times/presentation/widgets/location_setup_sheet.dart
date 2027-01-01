@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/location_sync.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// First-run choice: detect the location by GPS, or pick a city by hand.
 /// Location permission is requested only after "Use my location" is tapped.
 Future<void> showLocationSetupSheet(BuildContext context, WidgetRef ref) {
-  final primary = Theme.of(context).colorScheme.primary;
   return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
@@ -27,7 +27,7 @@ Future<void> showLocationSetupSheet(BuildContext context, WidgetRef ref) {
               ),
             ),
             ListTile(
-              leading: Icon(Icons.location_city_rounded, color: primary),
+              leading: const AppIcon(AppIcons.city),
               title: const Text('Choose city'),
               subtitle: const Text(
                 'Search offline without giving location access.',
@@ -39,7 +39,7 @@ Future<void> showLocationSetupSheet(BuildContext context, WidgetRef ref) {
             ),
             const Divider(indent: 16, endIndent: 16),
             ListTile(
-              leading: Icon(Icons.my_location_rounded, color: primary),
+              leading: const AppIcon(AppIcons.detect),
               title: const Text('Use my location'),
               subtitle: const Text(
                 'Save your approximate location on this device for prayer times. It refreshes when you open or return to the app. Turn it off in Settings.',

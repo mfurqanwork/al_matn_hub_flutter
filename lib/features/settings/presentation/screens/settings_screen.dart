@@ -19,6 +19,7 @@ import '../../counter_haptics.dart';
 import 'privacy_screen.dart';
 import '../widgets/notification_settings_section.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -78,16 +79,16 @@ class SettingsScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       _AutoDetectTile(on: settings.autoDetect),
-                      const Divider(height: 1, indent: 48, endIndent: 16),
+                      const Divider(height: 1, indent: 56, endIndent: 16),
                       SettingsTile(
-                        icon: Icons.location_city_rounded,
+                        icon: AppIcons.city,
                         title: 'Choose city',
                         value: settings.location?.label ?? 'Not set',
                         onTap: () => context.push('/settings/city'),
                       ),
-                      const Divider(height: 1, indent: 48, endIndent: 16),
+                      const Divider(height: 1, indent: 56, endIndent: 16),
                       SettingsTile(
-                        icon: Icons.calculate_outlined,
+                        icon: AppIcons.calculation,
                         title: 'Calculation method',
                         value: _withRecommended(
                           settings.method.label,
@@ -108,9 +109,9 @@ class SettingsScreen extends ConsumerWidget {
                           onSelected: notifier.setMethod,
                         ),
                       ),
-                      const Divider(height: 1, indent: 48, endIndent: 16),
+                      const Divider(height: 1, indent: 56, endIndent: 16),
                       SettingsTile(
-                        icon: Icons.wb_sunny_outlined,
+                        icon: AppIcons.asr,
                         title: 'Asr method',
                         value: _withRecommended(
                           settings.asr.label,
@@ -131,9 +132,9 @@ class SettingsScreen extends ConsumerWidget {
                           onSelected: notifier.setAsr,
                         ),
                       ),
-                      const Divider(height: 1, indent: 48, endIndent: 16),
+                      const Divider(height: 1, indent: 56, endIndent: 16),
                       SettingsTile(
-                        icon: Icons.calendar_today_rounded,
+                        icon: AppIcons.calendar,
                         title: 'Hijri date',
                         value: _hijriValue(
                           ref.watch(cityDateProvider) ??
@@ -153,9 +154,9 @@ class SettingsScreen extends ConsumerWidget {
                               notifier.setHijriAdjustment(days ?? 0),
                         ),
                       ),
-                      const Divider(height: 1, indent: 48, endIndent: 16),
+                      const Divider(height: 1, indent: 56, endIndent: 16),
                       SettingsTile(
-                        icon: Icons.mosque_rounded,
+                        icon: AppIcons.mosque,
                         title: 'My masjid',
                         value: _masjidValue(
                           ref.watch(masjidSettingsProvider).value,
@@ -169,7 +170,7 @@ class SettingsScreen extends ConsumerWidget {
                 const NotificationSettingsSection(),
                 const _SectionHeader('Hasanat'),
                 SettingsTile(
-                  icon: Icons.flag_rounded,
+                  icon: AppIcons.goal,
                   title: 'Daily goal',
                   value: switch (ref.watch(habitGoalsProvider).value) {
                     final goals? => habitGoalsSummary(goals),
@@ -182,7 +183,7 @@ class SettingsScreen extends ConsumerWidget {
                 const RewardSettings(),
                 const _SectionHeader('Duas'),
                 SettingsTile(
-                  icon: Icons.vibration_rounded,
+                  icon: AppIcons.haptics,
                   title: 'Counter haptics',
                   value: 'Vibrate when a dua counter tap counts',
                   onTap: () => setHaptics(!haptics),
@@ -195,7 +196,7 @@ class SettingsScreen extends ConsumerWidget {
                 const _ThemeTile(),
                 const _SectionHeader('App'),
                 SettingsTile(
-                  icon: Icons.privacy_tip_outlined,
+                  icon: AppIcons.privacy,
                   title: 'Privacy & data',
                   value: 'Privacy policy, saved location and support',
                   onTap: () => Navigator.of(context).push(
@@ -208,7 +209,7 @@ class SettingsScreen extends ConsumerWidget {
                 const UpdateTile(),
                 const SizedBox(height: 8),
                 SettingsTile(
-                  icon: Icons.article_outlined,
+                  icon: AppIcons.document,
                   title: 'Open-source licences',
                   onTap: () => showLicensePage(
                     context: context,
@@ -217,12 +218,12 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const _SectionHeader('About'),
                 const SettingsTile(
-                  icon: Icons.info_outline_rounded,
+                  icon: AppIcons.info,
                   title: 'City data © GeoNames (CC BY 4.0)',
                 ),
                 const SizedBox(height: 8),
                 const SettingsTile(
-                  icon: Icons.menu_book_rounded,
+                  icon: AppIcons.duas,
                   title:
                       'Duas: Hisnul Muslim, al-Qahtani · text via hisnmuslim.com',
                 ),
@@ -263,7 +264,7 @@ class _AutoDetectTileState extends ConsumerState<_AutoDetectTile> {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     return SettingsTile(
-      icon: Icons.my_location_rounded,
+      icon: AppIcons.detect,
       title: 'Detect my location automatically',
       value:
           'Save approximate location for prayer times when you open or return to the app.',
@@ -423,7 +424,7 @@ class _ThemeTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
     return SettingsTile(
-      icon: Icons.dark_mode_rounded,
+      icon: AppIcons.theme,
       title: 'Theme',
       value: _labels[mode],
       onTap: () => showModalBottomSheet<void>(

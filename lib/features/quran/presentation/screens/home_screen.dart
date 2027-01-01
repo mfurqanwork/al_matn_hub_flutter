@@ -14,6 +14,7 @@ import '../../../prayer_times/presentation/widgets/prayer_carousel.dart';
 import '../../../prayer_times/presentation/widgets/today_title.dart';
 import '../../../updates/presentation/update_banner.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -57,10 +58,10 @@ class HomeScreen extends ConsumerWidget {
     final primary = theme.colorScheme.primary;
     final actions = [
       for (final (label, icon, route) in const [
-        ('Bookmarks', Icons.bookmark_outline_rounded, '/bookmarks'),
-        ('Prayer times', Icons.mosque_outlined, '/prayer-times'),
-        ('Hasanat', Icons.auto_awesome_outlined, '/hasanat'),
-        ('Settings', Icons.tune_rounded, '/settings'),
+        ('Bookmarks', AppIcons.bookmark, '/bookmarks'),
+        ('Prayer times', AppIcons.mosque, '/prayer-times'),
+        ('Hasanat', AppIcons.hasanat, '/hasanat'),
+        ('Settings', AppIcons.settings, '/settings'),
       ])
         _ActionCard(title: label, icon: icon, onTap: () => context.push(route)),
     ];
@@ -215,7 +216,7 @@ class _ActionCard extends StatelessWidget {
     required this.onTap,
   });
   final String title;
-  final IconData icon;
+  final AppIcons icon;
   final VoidCallback onTap;
 
   @override
@@ -230,7 +231,7 @@ class _ActionCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: context.palette.emerald),
+            AppIcon(icon),
             const SizedBox(width: 8),
             Expanded(
               child: Text(

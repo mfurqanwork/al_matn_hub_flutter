@@ -3,6 +3,7 @@ import 'package:al_matn_hub_flutter/features/quran/presentation/screens/main_scr
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:al_matn_hub_flutter/core/widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -53,8 +54,13 @@ void main() {
 
   test('each new icon draws visible pixels in flutter_svg', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    for (final name in ['duas', 'hadith', 'hasanat', 'noor']) {
-      final svg = File('assets/icons/$name.svg').readAsStringSync();
+    final assets = [
+      for (final icon in AppIcons.values)
+        if (icon.asset.endsWith('.svg')) icon.asset,
+      'assets/icons/noor.svg',
+    ];
+    for (final name in assets) {
+      final svg = File(name).readAsStringSync();
       final info = await vg.loadPicture(SvgStringLoader(svg), null);
       final recorder = ui.PictureRecorder();
       Canvas(recorder)

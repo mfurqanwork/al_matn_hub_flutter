@@ -5,6 +5,7 @@ import '../../../core/widgets/settings_tile.dart';
 import '../data/update_service.dart';
 import '../domain/update_controller.dart';
 import '../domain/update_logic.dart';
+import '../../../core/widgets/app_icon.dart';
 
 class UpdateTile extends ConsumerWidget {
   const UpdateTile({super.key, this.banner = false});
@@ -46,9 +47,7 @@ class UpdateTile extends ConsumerWidget {
       UpdateStatus.installing,
     }.contains(status);
     return SettingsTile(
-      icon: status == UpdateStatus.ready
-          ? Icons.restart_alt
-          : Icons.system_update_rounded,
+      icon: status == UpdateStatus.ready ? AppIcons.restart : AppIcons.update,
       title: banner
           ? title
           : version == null

@@ -107,6 +107,7 @@ flutter:
     - assets/privacy.json
     - assets/fonts/OFL.txt
     - assets/icons/
+    - assets/icons/ui/
     - assets/hadith/
     - assets/images/dua_categories/
     - assets/images/hadith_books/

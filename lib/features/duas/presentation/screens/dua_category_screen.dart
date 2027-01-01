@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/settings_tile.dart';
 import '../../domain/dua_providers.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// The chapters of one category, for categories with more than one.
 class DuaCategoryScreen extends ConsumerWidget {
@@ -59,7 +60,7 @@ class DuaCategoryScreen extends ConsumerWidget {
             itemBuilder: (context, index) {
               final chapter = chapters[index];
               return SettingsTile(
-                icon: Icons.menu_book_rounded,
+                icon: AppIcons.duas,
                 title: chapter.title,
                 onTap: () => context.push('/duas/chapter/${chapter.id}'),
               );

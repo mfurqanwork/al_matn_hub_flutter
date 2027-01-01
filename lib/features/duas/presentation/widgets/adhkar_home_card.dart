@@ -7,6 +7,7 @@ import '../../../../core/widgets/continue_reading_banner.dart';
 import '../../domain/dua_models.dart';
 import '../../domain/dua_providers.dart';
 import '../../domain/duas_prefs_notifier.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// Home's card for the adhkar due now: morning from Fajr to Asr, evening
 /// after, with how many of today's are read.
@@ -30,22 +31,20 @@ class AdhkarHomeCard extends ConsumerWidget {
     final subtitle = ids.isNotEmpty && read >= ids.length
         ? 'Done for today'
         : '$read of ${ids.length}';
-    final icon = kind == AdhkarKind.morning
-        ? Icons.wb_sunny_rounded
-        : Icons.nights_stay_rounded;
+    final icon = kind == AdhkarKind.morning ? AppIcons.sunrise : AppIcons.isha;
     void open() => context.go('/duas/adhkar/${kind.ref}');
     if (compact) {
       return CompactBannerTile(
         title: kind.title,
         subtitle: subtitle,
-        icon: Icon(icon, color: Colors.white, size: 18),
+        icon: AppIcon(icon, size: 20),
         onTap: open,
       );
     }
     return ContinueReadingBanner(
       title: kind.title,
       subtitle: subtitle,
-      leading: Icon(icon, color: Colors.white, size: 24),
+      leading: AppIcon(icon, size: 24),
       onTap: open,
     );
   }

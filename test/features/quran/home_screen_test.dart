@@ -11,6 +11,7 @@ import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_provider
 import 'package:al_matn_hub_flutter/features/quran/presentation/screens/bookmarks_screen.dart';
 import 'package:al_matn_hub_flutter/features/quran/presentation/screens/home_screen.dart';
 import 'package:al_matn_hub_flutter/features/quran/presentation/screens/main_screen.dart';
+import 'package:al_matn_hub_flutter/core/widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -158,6 +159,34 @@ void main() {
       expect(router.state.uri.path, path, reason: label);
       router.go('/home');
       await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('shortcuts use the app icons', (tester) async {
+    await pumpHome(tester);
+    for (final (label, icon) in [
+      ('Bookmarks', AppIcons.bookmark),
+      ('Prayer times', AppIcons.mosque),
+      ('Hasanat', AppIcons.hasanat),
+      ('Settings', AppIcons.settings),
+    ]) {
+      final action = find.byKey(ValueKey('quick-$label'));
+      await tester.scrollUntilVisible(action, 200);
+      expect(
+        find.descendant(
+          of: action,
+          matching: find.byWidgetPredicate(
+            (w) => w is AppIcon && w.icon == icon,
+          ),
+        ),
+        findsOneWidget,
+        reason: label,
+      );
+      expect(
+        find.descendant(of: action, matching: find.byType(Icon)),
+        findsNothing,
+        reason: label,
+      );
     }
   });
 

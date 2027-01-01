@@ -6,6 +6,7 @@ import '../../data/city_repository.dart';
 import '../../domain/location_sync.dart';
 import '../../domain/prayer_settings.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 class CityPickerScreen extends ConsumerStatefulWidget {
   const CityPickerScreen({super.key});
@@ -126,10 +127,7 @@ class _CityPickerScreenState extends ConsumerState<CityPickerScreen> {
           ),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-            leading: Icon(
-              Icons.my_location_rounded,
-              color: theme.colorScheme.primary,
-            ),
+            leading: const AppIcon(AppIcons.detect),
             title: Text(
               'Use my current location',
               style: TextStyle(

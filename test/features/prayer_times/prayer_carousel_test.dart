@@ -1,6 +1,7 @@
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_settings.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/presentation/widgets/prayer_carousel.dart';
+import 'package:al_matn_hub_flutter/core/widgets/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -251,7 +252,12 @@ void main() {
       matching: find.text('1:30 PM'),
     );
     expect(line, findsOneWidget);
-    expect(find.byIcon(Icons.mosque_outlined), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is AppIcon && w.icon == AppIcons.mosque && w.size == 16,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('masjid off hides line and alerts but keeps times', (
@@ -268,7 +274,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('1:30 PM'), findsNothing);
-    expect(find.byIcon(Icons.mosque_outlined), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is AppIcon && w.icon == AppIcons.mosque && w.size == 16,
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets("friday card reads Jumu'ah", (tester) async {
