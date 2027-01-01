@@ -64,6 +64,7 @@ Future<void> _pumpDark(WidgetTester tester, Widget screen) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        pageFontProvider.overrideWith((ref, page) async {}),
         locationSyncProvider.overrideWithValue(_NoSync()),
         duaBookProvider.overrideWith((ref) async => smallBook()),
         nowProvider.overrideWithValue(DateTime(2026, 12, 7, 14)),
@@ -178,7 +179,7 @@ void main() {
     // The mushaf fonts don't load in tests, so its lines overflow in either
     // theme; the colours are what this checks.
     tester.takeException();
-    final view = tester.widget<QuranPageView>(find.byType(QuranPageView));
+    final view = tester.widget<QuranPageView>(find.bySubtype<QuranPageView>());
     expect(view.isDarkMode, isTrue);
     expect(view.pageBackgroundColor, AppPalette.dark.mushafPage);
     expect(view.ayahStyle?.color, AppPalette.dark.mushafInk);

@@ -4,6 +4,12 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+- Prepare Android for Google Play. Replace the GitHub APK installer with optional Play updates, download progress and restart when ready.
+- Restore Hadith book references, offer the original Arabic alongside English and avoid a blank card where a translation is missing.
+- Load Quran page fonts as you read instead of waiting for 604 fonts at startup.
+- Simplify Home and location setup, add an offline privacy policy and let users clear the saved prayer location.
+- Disable automatic Android backups of private reading data. Manual Hasanat backups remain available.
+
 ## [1.8.0] - 2026-12-12
 
 - Personalize your private Hasanat profile with geometric avatars and banners. Explore 26 milestones based on your saved reading history.

@@ -176,6 +176,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('shortcuts stack for large type without repeating the tab bar', (
+    tester,
+  ) async {
+    await pumpHome(tester, textScale: 2);
+    expect(find.byKey(const ValueKey('quick-Quran')), findsNothing);
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('quick-Bookmarks'))).dx,
+      tester.getTopLeft(find.byKey(const ValueKey('quick-Settings'))).dx,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('bookmarks close returns home', (tester) async {
     final router = await pumpHome(tester);
     await tester.tap(find.byKey(const ValueKey('quick-Bookmarks')));

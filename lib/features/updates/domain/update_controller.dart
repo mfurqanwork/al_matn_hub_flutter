@@ -3,121 +3,87 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/update_service.dart';
 import 'update_logic.dart';
 
-sealed class UpdateState {
-  const UpdateState();
-}
-
-/// Not Android, or a debug build: the updater is hidden.
-final class UpdateUnsupported extends UpdateState {
-  const UpdateUnsupported();
-}
-
-final class UpdateIdle extends UpdateState {
-  const UpdateIdle();
-}
-
-final class UpdateChecking extends UpdateState {
-  const UpdateChecking();
-}
-
-final class UpdateUpToDate extends UpdateState {
-  const UpdateUpToDate();
-}
-
-final class UpdateAvailable extends UpdateState {
-  const UpdateAvailable(this.release);
-  final Release release;
-}
-
-final class UpdateDownloading extends UpdateState {
-  const UpdateDownloading(this.release, this.percent);
-  final Release release;
-  final int percent;
-}
-
-/// Android's install screen is open; the user confirms there.
-final class UpdateInstalling extends UpdateState {
-  const UpdateInstalling(this.release);
-  final Release release;
-}
-
-final class UpdateFailed extends UpdateState {
-  const UpdateFailed(this.message, {this.release});
-  final String message;
-
-  /// The release that failed to download or install, so it can be retried
-  /// directly; null when the check itself failed.
-  final Release? release;
-}
-
-/// The installed app's version name, e.g. `1.0.0`.
-final installedVersionProvider = FutureProvider<String>(
-  (ref) => ref.watch(updateServiceProvider).installedVersion(),
-);
-
+/// Install events can arrive before Play returns a consent or check result.
+/// Give live events priority over any older request.
 class UpdateController extends Notifier<UpdateState> {
+  int _revision = 0;
+  bool _checking = false;
   UpdateService get _service => ref.read(updateServiceProvider);
 
   @override
-  UpdateState build() => ref.watch(updateServiceProvider).supported
-      ? const UpdateIdle()
-      : const UpdateUnsupported();
+  UpdateState build() {
+    final service = ref.watch(updateServiceProvider);
+    if (!service.supported) return const UpdateState(UpdateStatus.unsupported);
+    final subscription = service.changes.listen((event) {
+      _revision++;
+      state = event;
+    });
+    ref.onDispose(subscription.cancel);
+    return const UpdateState(UpdateStatus.idle);
+  }
 
-  bool get _busy => state is UpdateChecking || state is UpdateDownloading;
-
-  Future<void> check() async {
-    if (state is UpdateUnsupported || _busy) return;
-    state = const UpdateChecking();
+  Future<void> _run(
+    Future<UpdateState> Function() action, {
+    required UpdateStatus fallback,
+  }) async {
+    final ticket = ++_revision;
     try {
-      final installed = await ref.read(installedVersionProvider.future);
-      final release = await _service.latest();
-      state = release.apkUrl != null && isNewer(release.version, installed)
-          ? UpdateAvailable(release)
-          : const UpdateUpToDate();
+      final result = await action();
+      if (ref.mounted && ticket == _revision) state = result;
     } catch (_) {
-      state = const UpdateFailed("Couldn't check for updates");
+      if (ref.mounted && ticket == _revision) state = UpdateState(fallback);
     }
   }
 
-  /// Downloads and installs the available release, or retries a failed one.
-  /// Does nothing otherwise, so a second tap while downloading is ignored.
-  Future<void> install() async {
-    final release = switch (state) {
-      UpdateAvailable(:final release) => release,
-      UpdateFailed(:final release?) => release,
-      _ => null,
-    };
-    if (release == null) return;
-    state = UpdateDownloading(release, 0);
+  Future<void> check({bool silent = false}) async {
+    if (_checking ||
+        const {
+          UpdateStatus.unsupported,
+          UpdateStatus.prompting,
+          UpdateStatus.installing,
+        }.contains(state.status)) {
+      return;
+    }
+    _checking = true;
+    final previous = state.status;
+    if (!silent) state = const UpdateState(UpdateStatus.checking);
     try {
-      await for (final progress in _service.install(release)) {
-        state = switch (progress) {
-          InstallDownloading(:final percent) => UpdateDownloading(
-            release,
-            percent,
-          ),
-          InstallStarted() => UpdateInstalling(release),
-          InstallFailed(:final message) => UpdateFailed(
-            message,
-            release: release,
-          ),
-        };
-      }
-      // The download stopped without reaching the installer.
-      if (state is UpdateDownloading) {
-        state = UpdateFailed('Download failed', release: release);
-      }
-    } catch (_) {
-      state = UpdateFailed('Update failed', release: release);
+      await _run(
+        _service.check,
+        fallback: silent && previous == UpdateStatus.ready
+            ? UpdateStatus.ready
+            : UpdateStatus.unavailable,
+      );
+    } finally {
+      _checking = false;
     }
   }
 
-  /// The app is back in front. If Android's installer was showing, it was
-  /// closed without installing (a successful install restarts the app), so
-  /// offer the update again.
-  void resumed() {
-    final current = state;
-    if (current is UpdateInstalling) state = UpdateAvailable(current.release);
+  Future<void> resumed() => check(silent: true);
+
+  Future<void> act() async {
+    switch (state.status) {
+      case UpdateStatus.available:
+      case UpdateStatus.failed:
+        state = const UpdateState(UpdateStatus.prompting);
+        await _run(_service.start, fallback: UpdateStatus.failed);
+      case UpdateStatus.ready:
+        state = const UpdateState(UpdateStatus.installing);
+        await _run(_service.complete, fallback: UpdateStatus.ready);
+      case UpdateStatus.storeOnly:
+      case UpdateStatus.storeUpdate:
+        try {
+          await _service.openStore();
+        } catch (_) {
+          if (ref.mounted) state = const UpdateState(UpdateStatus.unavailable);
+        }
+      case UpdateStatus.idle:
+      case UpdateStatus.current:
+      case UpdateStatus.unavailable:
+        await check();
+      default:
+        return;
+    }
   }
 }
 

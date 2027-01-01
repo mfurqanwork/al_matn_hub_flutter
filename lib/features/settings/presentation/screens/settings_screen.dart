@@ -16,6 +16,7 @@ import '../../../prayer_times/domain/prayer_providers.dart';
 import '../../../prayer_times/domain/prayer_settings.dart';
 import '../../../updates/presentation/update_tile.dart';
 import '../../counter_haptics.dart';
+import 'privacy_screen.dart';
 import '../widgets/notification_settings_section.dart';
 import '../../../../core/theme/app_palette.dart';
 
@@ -193,7 +194,27 @@ class SettingsScreen extends ConsumerWidget {
                 const _SectionHeader('Appearance'),
                 const _ThemeTile(),
                 const _SectionHeader('App'),
+                SettingsTile(
+                  icon: Icons.privacy_tip_outlined,
+                  title: 'Privacy & data',
+                  value: 'Privacy policy, saved location and support',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PrivacyScreen(),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 const UpdateTile(),
+                const SizedBox(height: 8),
+                SettingsTile(
+                  icon: Icons.article_outlined,
+                  title: 'Open-source licences',
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: 'Al-Matn Hub',
+                  ),
+                ),
                 const _SectionHeader('About'),
                 const SettingsTile(
                   icon: Icons.info_outline_rounded,
@@ -244,6 +265,8 @@ class _AutoDetectTileState extends ConsumerState<_AutoDetectTile> {
     return SettingsTile(
       icon: Icons.my_location_rounded,
       title: 'Detect my location automatically',
+      value:
+          'Save approximate location for prayer times when you open or return to the app.',
       trailing: _locating
           ? SizedBox(
               width: 24,

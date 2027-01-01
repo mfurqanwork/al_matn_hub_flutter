@@ -50,7 +50,7 @@ class _RewardSettingsState extends ConsumerState<RewardSettings> {
             const Padding(
               padding: EdgeInsets.all(16),
               child: Text(
-                'This file includes private reading history, goals, purchases and achievements. Keep it in a private folder on your device.',
+                'This unencrypted file includes private reading history, goals, Noor activity and achievements. Keep it in a private folder on your device.',
               ),
             ),
             ListTile(

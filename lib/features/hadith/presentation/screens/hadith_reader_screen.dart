@@ -292,8 +292,10 @@ class _HadithReaderScreenState extends ConsumerState<HadithReaderScreen> {
                         // Pinned Reference and Grade Header
                         Padding(
                           padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            runSpacing: 6,
+                            spacing: 8,
                             children: [
                               Text(
                                 h.formattedReference,

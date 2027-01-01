@@ -8,13 +8,13 @@ You'll get a reply within a week.
 
 ## Supported versions
 
-Only the [latest release](https://github.com/mfurqanwork/al_matn_hub_flutter/releases/latest) gets fixes. The
-Android app offers each new release under **Settings › App**.
+Only the latest stable release receives fixes. The Play candidate is under test.
+Existing GitHub builds retain their original updater until replaced.
 
 ## How updates are protected
 
-- Every release APK is built by GitHub Actions from a tag on `main` and signed with the project's release key,
-  which never enters the repository.
-- Android only installs an update signed with the same key as the installed app.
-- The app downloads updates from GitHub over HTTPS and, where GitHub publishes the file's SHA-256 digest, checks
-  the download against it before installing.
+- Google Play checks the upload certificate and signs delivered APKs with the app signing key.
+  Preserve the original signing identity for existing Android installations.
+- The Play build has no self-install permission or GitHub download client. The Play Store
+  manages installation after user consent. Never send signing credentials in an issue.
+- See [the release runbook](docs/RELEASING.md) for certificate checks and migration testing.

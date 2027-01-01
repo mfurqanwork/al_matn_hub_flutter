@@ -13,6 +13,7 @@ class SettingsTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.progress,
+    this.indeterminate = false,
     this.warning,
   });
 
@@ -22,6 +23,7 @@ class SettingsTile extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final double? progress;
+  final bool indeterminate;
   final String? warning;
 
   @override
@@ -73,7 +75,7 @@ class SettingsTile extends StatelessWidget {
                       style: TextStyle(fontSize: 12, color: colors.error),
                     ),
                   ],
-                  if (progress != null) ...[
+                  if (progress != null || indeterminate) ...[
                     const SizedBox(height: 8),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(2),

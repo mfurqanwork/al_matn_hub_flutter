@@ -2,47 +2,64 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/settings_tile.dart';
+import '../data/update_service.dart';
 import '../domain/update_controller.dart';
 import '../domain/update_logic.dart';
 
-/// Settings' "Version 1.0.0" row: checks for, downloads and installs updates.
-/// Where updates are off (not Android, or a debug build) it only shows the
-/// version.
 class UpdateTile extends ConsumerWidget {
-  const UpdateTile({super.key});
+  const UpdateTile({super.key, this.banner = false});
+  final bool banner;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(updateControllerProvider);
-    final version = ref.watch(installedVersionProvider).value;
-    final controller = ref.read(updateControllerProvider.notifier);
+    final status = state.status;
+    final version = banner ? null : ref.watch(installedVersionProvider).value;
+    final title = switch (status) {
+      UpdateStatus.available || UpdateStatus.storeUpdate => 'Update available',
+      UpdateStatus.ready => 'Update ready',
+      UpdateStatus.failed => 'Update interrupted',
+      _ => 'Google Play update',
+    };
+    final text = switch (status) {
+      UpdateStatus.unsupported => null,
+      UpdateStatus.idle => 'Check Google Play for updates',
+      UpdateStatus.checking => 'Checking Google Play…',
+      UpdateStatus.current => 'Up to date · Tap to check again',
+      UpdateStatus.unavailable => 'Couldn’t check Google Play · Tap to retry',
+      UpdateStatus.storeOnly => 'Check for updates in the Play Store',
+      UpdateStatus.storeUpdate => 'Open Google Play to update',
+      UpdateStatus.available => 'Update with Google Play',
+      UpdateStatus.prompting => 'Waiting for Google Play…',
+      UpdateStatus.pending => 'Waiting for download…',
+      UpdateStatus.downloading => state.downloadLabel,
+      UpdateStatus.ready => 'Restart Al-Matn Hub to install',
+      UpdateStatus.installing => 'Installing update…',
+      UpdateStatus.failed => 'Download interrupted · Tap to retry',
+    };
+    final canTap = !const {
+      UpdateStatus.unsupported,
+      UpdateStatus.checking,
+      UpdateStatus.prompting,
+      UpdateStatus.downloading,
+      UpdateStatus.pending,
+      UpdateStatus.installing,
+    }.contains(status);
     return SettingsTile(
-      icon: Icons.system_update_rounded,
-      title: version == null ? 'Version' : 'Version $version',
-      value: switch (state) {
-        UpdateUnsupported() => null,
-        UpdateIdle() => 'Tap to check for updates',
-        UpdateChecking() => 'Checking for updates…',
-        UpdateUpToDate() => "You're up to date",
-        UpdateAvailable(:final release) =>
-          'Version ${release.version} is available — tap to update',
-        UpdateDownloading(:final release, :final percent) => downloadLabel(
-          percent,
-          release.apkSize,
-        ),
-        UpdateInstalling() => 'Opening the installer…',
-        UpdateFailed(:final message, :final release) =>
-          release == null ? message : '$message — tap to try again',
-      },
-      progress: switch (state) {
-        UpdateDownloading(:final percent) => percent / 100,
-        _ => null,
-      },
-      onTap: switch (state) {
-        UpdateUnsupported() || UpdateChecking() || UpdateDownloading() => null,
-        UpdateAvailable() || UpdateFailed(release: _?) => controller.install,
-        _ => controller.check,
-      },
+      icon: status == UpdateStatus.ready
+          ? Icons.restart_alt
+          : Icons.system_update_rounded,
+      title: banner
+          ? title
+          : version == null
+          ? 'Version'
+          : 'Version $version',
+      value: text,
+      progress: status == UpdateStatus.downloading ? state.fraction : null,
+      indeterminate:
+          status == UpdateStatus.pending ||
+          (status == UpdateStatus.downloading && state.fraction == null),
+      onTap: canTap ? ref.read(updateControllerProvider.notifier).act : null,
     );
   }
 }

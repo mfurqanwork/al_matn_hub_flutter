@@ -1,0 +1,38 @@
+{
+  "date": "1 January 2027",
+  "intro": "Pengopal Technologies (Pengopal) provides Al-Matn Hub for free. You can read without an account. The app has no ads or advertising trackers. We do not receive, sell or share your reading history or prayer location.",
+  "sections": [
+    [
+      "Reading and daily practice",
+      "The app saves bookmarks, reading positions, favourites, dua counts, Hasanat activity, goals, streaks, Noor activity, achievements, profile artwork and preferences in app storage on your device. This information can reveal religious practice. It lets you resume reading and follow your own progress. Noor is earned in the app and has no cash value."
+    ],
+    [
+      "City and approximate location",
+      "Choose a city offline without giving location access. If you enable automatic detection, Al-Matn Hub asks Android for approximate location when you open or return to the app. It may use the last known location. It saves coordinates, city and time zone locally to calculate prayer times and plan reminders. It does not track you in the background. Android location services operate under your device and provider settings."
+    ],
+    [
+      "Location controls",
+      "Turn off automatic detection in Settings to stop refreshing. This keeps the last location for prayer times. Choose a city to replace it or use Clear saved location under Privacy & data to remove it. You can also revoke location permission in Android settings."
+    ],
+    [
+      "Reminders",
+      "If you enable alerts, Android schedules them locally. Exact timing is optional. The app can reschedule alerts after a restart. Prayer and reading reminders may be visible on your lock screen. Adjust alerts in the app or hide previews in Android settings."
+    ],
+    [
+      "Google Play updates",
+      "The Android app asks Google Play about updates on launch, on return and when you check manually. Google Play processes device metadata, the app version and the list of installed modules and asset packs to check availability and download size. Google describes this information as encrypted, retained for a fixed period and then deleted. Google Play handles downloads and installation under its own terms. The app does not send your reading history or prayer location with these requests."
+    ],
+    [
+      "Backups and deletion",
+      "App data stays on your device until replaced, cleared or removed. To erase it all, clear the app’s storage in Android settings or uninstall it. This build opts out of Android automatic backup. A Hasanat backup you choose to save is a separate, unencrypted JSON file with reading history, goals and rewards. Keep it private. Delete exported files separately in your file manager. They survive uninstalling the app."
+    ],
+    [
+      "Help and privacy requests",
+      "Email hello@pengopal.com for support or privacy questions. We use your address and the details you send to respond. We keep support correspondence only as long as necessary to resolve your request or meet legal obligations. You can ask us to delete it. Please leave out private backups and coordinates. We cannot recover data held only on your device."
+    ],
+    [
+      "Changes",
+      "We will update this policy and its date when our practices change. This policy covers Al-Matn Hub for Android with Google Play updates. Older APK versions may contact GitHub to check for releases."
+    ]
+  ]
+}

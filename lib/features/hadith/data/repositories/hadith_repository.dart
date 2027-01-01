@@ -22,7 +22,10 @@ class HadithRepository {
     final cachedData = box.get(bookKey);
 
     List<Hadith> hadiths;
-    if (cachedData != null) {
+    // Legacy caches lost the source book/number during JSON decoding.
+    // Refresh only the affected collection. Bookmarks live separately.
+    if (cachedData != null && cachedData.isNotEmpty &&
+        (cachedData.first as Hadith).In_book_reference != null) {
       hadiths = cachedData.cast<Hadith>();
     } else {
       // Load from assets if not in Hive

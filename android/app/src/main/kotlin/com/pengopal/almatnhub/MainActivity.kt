@@ -8,12 +8,21 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 
 class MainActivity : FlutterActivity() {
+    private var playUpdates: PlayUpdates? = null
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        playUpdates?.close()
+        playUpdates = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     private val backupRequest = 1801
     private var pending: MethodChannel.Result? = null
     private var contents: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        playUpdates = PlayUpdates(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "almatnhub/hasanat_backup")
             .setMethodCallHandler { call, result ->
                 if (pending != null) {

@@ -76,6 +76,14 @@ class PrayerSettingsNotifier extends AsyncNotifier<PrayerSettings> {
   Future<void> applyDetected(PrayerLocation location) =>
       _update(_with(location: location, autoDetect: true));
 
+  Future<void> clearLocation() => _update(
+    PrayerSettings(
+      methodOverride: _current.methodOverride,
+      asrOverride: _current.asrOverride,
+      hijriAdjustment: _current.hijriAdjustment,
+    ),
+  );
+
   Future<void> setAutoDetect(bool value) => _update(_with(autoDetect: value));
 
   Future<void> setMethod(PrayerMethod? method) =>

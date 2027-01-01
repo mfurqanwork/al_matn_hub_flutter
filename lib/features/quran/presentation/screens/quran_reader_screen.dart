@@ -12,7 +12,11 @@ import '../../../hasanat/presentation/dwell_tracker.dart';
 import '../providers/quran_reader_notifier.dart';
 import '../../../../core/theme/app_palette.dart';
 
-// ── Medinah Mushaf Color Palette ─────────────────────────────────────────────
+/// Register one QCF font per requested page instead of extracting all 604
+/// before Home can open. Riverpod shares pending work across page turns.
+final pageFontProvider = FutureProvider.family<void, int>(
+  (ref, page) => QcfFontLoader.ensureFontLoaded(page),
+);
 
 class QuranReaderScreen extends ConsumerStatefulWidget {
   const QuranReaderScreen({super.key, required this.initialPage});
@@ -24,6 +28,7 @@ class QuranReaderScreen extends ConsumerStatefulWidget {
 }
 
 class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
+  late int _visiblePage;
   bool _didSyncInitialPage = false;
   late final PageController _externalController;
 
@@ -38,7 +43,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     _externalController = PageController(initialPage: widget.initialPage - 1);
     _dwell = DwellTracker(ref.read(deedClockProvider));
     _recorder = ref.read(deedRecorderProvider.notifier);
-    _showPage(widget.initialPage);
+    _visiblePage = widget.initialPage;
     ref.read(pageLettersProvider.future).then((letters) {
       _pageLetters = letters;
       // Re-time the page on screen with its own letters.
@@ -55,7 +60,18 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     return quranPageMinimum(letters == null ? 693 : letters[page - 1]);
   }
 
-  void _showPage(int page) => _dwell.show('p$page', _minimumFor(page));
+  void _pageReady(int page) {
+    if (page != _visiblePage || _dwell.current != null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || page != _visiblePage || _dwell.current != null) return;
+      _dwell.show('p$page', _minimumFor(page));
+      for (final adjacent in [page - 1, page + 1]) {
+        if (adjacent >= 1 && adjacent <= totalPagesCount) {
+          ref.read(pageFontProvider(adjacent));
+        }
+      }
+    });
+  }
 
   void _leavePage() {
     final key = _dwell.leave();
@@ -63,9 +79,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   }
 
   void _pageChanged(int page) {
-    if (_dwell.current == 'p$page') return;
+    if (_visiblePage == page) return;
     _leavePage();
-    _showPage(page);
+    setState(() => _visiblePage = page);
+    ref.read(quranReaderNotifierProvider.notifier).updatePage(page);
   }
 
   @override
@@ -97,6 +114,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       _didSyncInitialPage = true;
       if (reader.currentPage != widget.initialPage) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _visiblePage != widget.initialPage) return;
           ref
               .read(quranReaderNotifierProvider.notifier)
               .updatePage(widget.initialPage);
@@ -104,7 +122,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       }
     }
 
-    final page = reader.currentPage;
+    final page = _visiblePage;
     final pageData = quran.getPageData(page);
     final firstSurah = int.parse(pageData.first['surah'].toString());
     final firstVerse = int.parse(pageData.first['start'].toString());
@@ -121,6 +139,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
         elevation: 0,
         centerTitle: true,
         automaticallyImplyLeading: false,
+        toolbarHeight: 16 + MediaQuery.textScalerOf(context).scale(44),
         leadingWidth: 150,
         leading: Padding(
           padding: const EdgeInsets.only(left: 20),
@@ -130,6 +149,8 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             children: [
               Text(
                 'سُورَةُ $surahNameAr',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Amiri',
                   fontSize: 12,
@@ -139,6 +160,8 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
               ),
               Text(
                 juzNameAr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Amiri',
                   fontSize: 12,
@@ -182,23 +205,15 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
           children: [
             // ── QCF Page Content ──────────────────────────────────────
             Expanded(
-              child: QuranPageView(
+              child: _MushafPages(
                 pageController: _externalController,
                 highlights: const [],
                 isDarkMode: Theme.of(context).brightness == Brightness.dark,
                 pageBackgroundColor: context.palette.mushafPage,
-                // Honoured where the package does not force black or white.
                 ayahStyle: TextStyle(color: context.palette.mushafInk),
                 isTajweed: false,
-                topBar: _MushafPageHeader(),
-                bottomBar: _MushafFooter(),
-                onPageChanged: (p) {
-                  _pageChanged(p);
-                  ref.read(quranReaderNotifierProvider.notifier).updatePage(p);
-                },
-                onLongPress: (surahNumber, verseNumber, details) {
-                  // Optional features
-                },
+                onPageChanged: _pageChanged,
+                onReady: _pageReady,
               ),
             ),
           ],
@@ -206,6 +221,75 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       ),
     );
   }
+}
+
+/// Keep the package's page data, RTL paging and single-page renderer, but
+/// never paint encoded glyphs or count reading time before the font is ready.
+class _MushafPages extends QuranPageView {
+  _MushafPages({
+    required super.pageController,
+    required super.highlights,
+    required super.isDarkMode,
+    required super.pageBackgroundColor,
+    required super.ayahStyle,
+    required super.isTajweed,
+    required super.onPageChanged,
+    required this.onReady,
+  });
+
+  final ValueChanged<int> onReady;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: PageView.builder(
+      controller: pageController,
+      itemCount: pages.length,
+      onPageChanged: (index) => onPageChanged?.call(index + 1),
+      itemBuilder: (context, index) {
+        final page = index + 1;
+        return Consumer(
+          builder: (context, ref, _) {
+            final font = pageFontProvider(page);
+            return ref
+                .watch(font)
+                .when(
+                  skipLoadingOnRefresh: false,
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (_, _) => Center(
+                    child: TextButton.icon(
+                      onPressed: () => ref.invalidate(font),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Could not load this page. Retry'),
+                    ),
+                  ),
+                  data: (_) {
+                    onReady(page);
+                    return Column(
+                      children: [
+                        _MushafPageHeader(),
+                        Expanded(
+                          child: QuranSinglePageWidget(
+                            page: pages[index],
+                            pageIndex: page,
+                            pageController: pageController,
+                            highlights: highlights,
+                            isDark: isDarkMode,
+                            isTajweed: isTajweed,
+                            ayahStyle: ayahStyle,
+                          ),
+                        ),
+                        _MushafFooter(),
+                      ],
+                    );
+                  },
+                );
+          },
+        );
+      },
+    ),
+  );
 }
 
 class _MushafPageHeader extends StatelessWidget {
