@@ -37,6 +37,12 @@ Read without ads or a sign-in. Use light or dark mode. Your bookmarks and readin
 
 Read the Quran, Hadith and duas offline. Choose your city for prayer times, personalise reminders and keep track of daily reading. Find privacy controls and Google Play updates in Settings.
 
+## 1.9.1 release notes
+
+- After-prayer adhkar now stays first on Home until the next prayer
+- Green cards are back on Home for adhkar, hasanat and your reading
+- The monthly timetable shows prayer times only, for a cleaner look
+
 ## Assets and reviewer path
 
 Prepare a 512 × 512 32-bit PNG icon up to 1,024 KB and a 1,024 × 500 JPEG or 24-bit PNG feature graphic without transparency. Use the existing brand, avoid badges and avoid claims of ranking or official endorsement. Supply at least two screenshots. Aim for four or more actual 1,080 × 1,920 phone captures. Include separate tablet captures for tablet promotion. See [preview assets](https://support.google.com/googleplay/android-developer/answer/9866151) and [listing limits](https://support.google.com/googleplay/android-developer/answer/9859152).
