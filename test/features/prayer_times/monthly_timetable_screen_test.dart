@@ -201,33 +201,13 @@ void main() {
     expect(find.text('Set your location for prayer times'), findsOneWidget);
   });
 
-  testWidgets('monthly timetable shows masjid column', (tester) async {
+  testWidgets('never shows masjid times', (tester) async {
     usePhone(tester);
     await tester.pumpWidget(
       app(const MonthlyTimetableScreen(), lahore, dec6, masjid: dhuhrMasjid),
     );
     await tester.pumpAndSettle();
-    // Under the adhan in Dhuhr's column: Dhuhr's masjid time, and
-    // Jumu'ah's on Fridays.
-    expect(
-      find.descendant(of: dayRow(7), matching: find.text('1:30 PM')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: dayRow(11), matching: find.text('1:15 PM')),
-      findsOneWidget,
-    );
-
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(
-      app(
-        const MonthlyTimetableScreen(),
-        lahore,
-        dec6,
-        masjid: dhuhrMasjid.copyWith(enabled: false),
-      ),
-    );
-    await tester.pumpAndSettle();
     expect(find.text('1:30 PM'), findsNothing);
+    expect(find.text('1:15 PM'), findsNothing); // Jumu'ah
   });
 }

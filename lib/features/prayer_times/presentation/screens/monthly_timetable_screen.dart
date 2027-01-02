@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/hijri_date.dart';
-import '../../domain/masjid_settings.dart';
-import '../../domain/masjid_time.dart';
 import '../../domain/prayer_providers.dart';
 import '../../domain/prayer_schedule.dart';
 import '../../domain/prayer_settings.dart';
@@ -51,6 +49,8 @@ Color _columnColour(BuildContext context, int i) {
 /// The narrowest the table can be at normal text size, in logical pixels.
 const _minTableWidth = 328.0;
 
+/// Prayer times only. Masjid times are left out: they change during the
+/// month, so a whole month of them would mislead.
 class MonthlyTimetableScreen extends ConsumerStatefulWidget {
   const MonthlyTimetableScreen({super.key});
 
@@ -145,9 +145,6 @@ class _MonthlyTimetableScreenState
                 ),
                 Expanded(
                   child: _Table(
-                    masjid:
-                        ref.watch(masjidSettingsProvider).value ??
-                        const MasjidSettings(),
                     days: days,
                     today: today,
                     todayKey: _todayKey,
@@ -242,15 +239,12 @@ class _MonthHeader extends StatelessWidget {
 
 class _Table extends StatelessWidget {
   const _Table({
-    required this.masjid,
     required this.days,
     required this.today,
     required this.todayKey,
     required this.hijriAdjustment,
   });
 
-  /// Its times show under the adhan in each prayer's column while it is on.
-  final MasjidSettings masjid;
   final List<PrayerDay> days;
   final DateTime? today;
   final GlobalKey todayKey;
@@ -267,12 +261,17 @@ class _Table extends StatelessWidget {
     // too narrow they all scale down alike ("12:13 PM" no smaller than
     // "3:12 PM").
     final timeWidth = (TextPainter(
-      // Bold, as on today's row, the widest.
-      text: _timeSpan(
-        DateTime(2000, 1, 1, 12, 59),
-        use24h,
-        isToday: true,
-        palette: context.palette,
+      // Bold, as on today's row, the widest, in the font the cells inherit.
+      text: TextSpan(
+        style: DefaultTextStyle.of(context).style,
+        children: [
+          _timeSpan(
+            DateTime(2000, 1, 1, 12, 59),
+            use24h,
+            isToday: true,
+            palette: context.palette,
+          ),
+        ],
       ),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
@@ -303,9 +302,6 @@ class _Table extends StatelessWidget {
                             if (i > 0 && hijri[i].day == 1)
                               _HijriMonthRow(hijri[i].monthName),
                             _DayRow(
-                              masjid: masjid.enabled && masjid.anySet
-                                  ? masjid
-                                  : null,
                               rowKey: ValueKey('timetable-day-${i + 1}'),
                               todayKey: days[i].date == today ? todayKey : null,
                               day: days[i],
@@ -404,7 +400,6 @@ class _HijriMonthRow extends StatelessWidget {
 
 class _DayRow extends StatelessWidget {
   const _DayRow({
-    required this.masjid,
     required this.rowKey,
     required this.todayKey,
     required this.day,
@@ -414,8 +409,6 @@ class _DayRow extends StatelessWidget {
     required this.timeWidth,
   });
 
-  /// Null while masjid times are off or none is set.
-  final MasjidSettings? masjid;
   final Key rowKey;
   final GlobalKey? todayKey;
   final PrayerDay day;
@@ -450,36 +443,6 @@ class _DayRow extends StatelessWidget {
       ),
     );
 
-    final masjid = this.masjid;
-    Widget withMasjid(PrayerSlot slot) {
-      final adhan = time(day.times[slot]!);
-      if (masjid == null) return adhan;
-      final at = masjidTime(masjid, day, slot);
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          adhan,
-          _fit(
-            Text(
-              at == null
-                  ? ''
-                  : MaterialLocalizations.of(context).formatTimeOfDay(
-                      TimeOfDay.fromDateTime(at),
-                      alwaysUse24HourFormat: use24h,
-                    ),
-              maxLines: 1,
-              softWrap: false,
-              style: TextStyle(
-                fontFeatures: const [FontFeature.tabularFigures()],
-                fontSize: 11,
-                color: isToday ? Colors.white70 : context.palette.mutedInk,
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
     return Container(
       key: rowKey,
       decoration: BoxDecoration(
@@ -499,7 +462,7 @@ class _DayRow extends StatelessWidget {
               ),
               cell('${day.date.day}', colour: Colors.white, bold: true),
               cell('$hijriDay', colour: Colors.white),
-              for (final slot in _columns) withMasjid(slot),
+              for (final slot in _columns) time(day.times[slot]!),
             ],
           ),
         ),

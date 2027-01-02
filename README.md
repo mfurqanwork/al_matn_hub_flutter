@@ -66,7 +66,7 @@ chapter, Arabic with English and each hadith's reference number. Bookmark hadith
 - **The right calculation:** the method and Asr method recommended for the city's country (Karachi and Hanafi in
   Pakistan, Umm al-Qura in Saudi Arabia, ISNA in North America…), or any of 22 methods you choose.
 - **My masjid:** add your masjid's congregation times — minutes after the adhan or a fixed time for each prayer, and
-  Jumu'ah — and they show under the adhan everywhere, with optional alerts a few minutes before.
+  Jumu'ah — and they show under the adhan on Home and Prayer Times, with optional alerts a few minutes before.
 - Calculated on the phone with [adhan](https://github.com/batoulapps/adhan-js)'s astronomy; works offline.
 
 ### Duas
@@ -75,7 +75,7 @@ Hisnul Muslim (*Fortress of the Muslim*, by Sa'id ibn Ali ibn Wahf al-Qahtani) a
 how many times to say it, the English and the reference for each dua. Search in English or Arabic, star favourites, and
 change the text size. Each dua has an English **transliteration** under the Arabic (search finds it too), and notes on
 when and how often to say it. **Morning and Evening Adhkar** have a tap counter and remember how far you got until the
-next Fajr or Asr; after each prayer, Home offers that prayer's **after-prayer adhkar**.
+next Fajr or Asr; Home always puts the current prayer's **after-prayer adhkar** first.
 
 ### Hasanat
 
