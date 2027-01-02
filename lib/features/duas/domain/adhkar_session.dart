@@ -1,7 +1,6 @@
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../prayer_times/domain/masjid_settings.dart';
-import '../../prayer_times/domain/masjid_time.dart';
 import '../../prayer_times/domain/prayer_schedule.dart';
 import 'dua_models.dart';
 
@@ -59,30 +58,22 @@ typedef AfterPrayerWindow = ({
 });
 
 /// The after-prayer set due at [now]: that of the latest of the five prayers
-/// at or before [now]. It opens at the prayer's masjid time when there is
-/// one, else its adhan, and runs until the next prayer's adhan (Isha's until
-/// the next Fajr). Null with no [days], before it opens, or when [days] does
-/// not reach the next prayer.
-AfterPrayerWindow? afterPrayerWindow(
-  DateTime now,
-  List<PrayerDay>? days,
-  MasjidSettings masjid,
-) {
+/// at or before [now]. It runs from the prayer's adhan until the next
+/// prayer's (Isha's until the next Fajr), so there is no gap between sets.
+/// Null with no [days], or when [days] does not reach the next prayer.
+AfterPrayerWindow? afterPrayerWindow(DateTime now, List<PrayerDay>? days) {
   if (days == null) return null;
   final timeline = [
     for (final day in days)
       for (final slot in MasjidSettings.prayers)
-        if (day.times[slot] case final adhan?)
-          (day: day, slot: slot, adhan: adhan),
+        if (day.times[slot] case final adhan?) (slot: slot, adhan: adhan),
   ];
   final i = timeline.lastIndexWhere((e) => !e.adhan.isAfter(now));
   if (i < 0 || i + 1 >= timeline.length) return null;
   final e = timeline[i];
-  final start = masjidTime(masjid, e.day, e.slot) ?? e.adhan;
-  if (now.isBefore(start)) return null;
   return (
     kind: AdhkarKind.afterPrayer(e.slot),
-    start: start,
+    start: e.adhan,
     end: timeline[i + 1].adhan,
   );
 }

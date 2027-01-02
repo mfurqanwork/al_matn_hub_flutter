@@ -4,6 +4,10 @@ All notable changes to Al-Matn Hub. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+- Home keeps the after-prayer adhkar first, from each adhan until the next, and marks the set done once read. Morning or evening adhkar, hasanat, Continue Quran and Continue Hadith follow below.
+- Bring back the green banners for those cards.
+- The monthly timetable shows prayer times only. Masjid times still appear on Home and the Prayer Times page.
+
 ## [1.9.0] - 2027-01-01
 
 Submitted to Google Play. Coming from a GitHub APK? Google Play signs the app with a new key, so it can't update the old installation. Once the Play listing is live, save a Hasanat backup, uninstall the old app, then install from Play. Bookmarks and settings are not in that backup.

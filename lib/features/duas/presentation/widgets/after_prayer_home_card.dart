@@ -18,8 +18,8 @@ const _prayers = [
   PrayerSlot.isha,
 ];
 
-/// Home's wide card for the after-prayer set that is due: how many are
-/// read, and the prayer it gives way to.
+/// Home's wide card for the current after-prayer set: how many are read, or
+/// that it is done, and the prayer it gives way to.
 class AfterPrayerHomeCard extends ConsumerWidget {
   const AfterPrayerHomeCard({super.key, required this.kind});
 
@@ -37,9 +37,12 @@ class AfterPrayerHomeCard extends ConsumerWidget {
         ? 0
         : ids.where(progress.readIds.contains).length;
     final next = _prayers[(_prayers.indexOf(kind.prayer!) + 1) % 5];
+    final status = ids.isNotEmpty && read >= ids.length
+        ? 'Done'
+        : '$read of ${ids.length}';
     return ContinueReadingBanner(
       title: kind.titleOn(now),
-      subtitle: '$read of ${ids.length} · until ${next.label}',
+      subtitle: '$status · until ${next.label}',
       leading: const AppIcon(AppIcons.mosque, size: 24),
       onTap: () => context.go('/duas/adhkar/${kind.ref}'),
     );

@@ -7,7 +7,6 @@ import 'package:al_matn_hub_flutter/features/duas/domain/dua_models.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/dua_providers.dart';
 import 'package:al_matn_hub_flutter/features/duas/domain/duas_prefs_notifier.dart';
 import 'package:al_matn_hub_flutter/features/notifications/domain/notification_sync.dart';
-import 'package:al_matn_hub_flutter/features/prayer_times/domain/masjid_settings.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_location.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_providers.dart';
 import 'package:al_matn_hub_flutter/features/prayer_times/domain/prayer_schedule.dart';
@@ -203,7 +202,6 @@ void main() {
   });
 
   group('after prayer', () {
-    const none = MasjidSettings();
     final day7 = days[0].times;
     final dhuhr7 = day7[PrayerSlot.dhuhr]!;
 
@@ -247,7 +245,7 @@ void main() {
     });
 
     test('window ends at next adhan', () {
-      final w = afterPrayerWindow(dhuhr7.add(minute), days, none)!;
+      final w = afterPrayerWindow(dhuhr7.add(minute), days)!;
       expect(w.kind, AdhkarKind.afterDhuhr);
       expect(w.start, dhuhr7);
       expect(w.end, day7[PrayerSlot.asr]);
@@ -255,49 +253,24 @@ void main() {
       final w2 = afterPrayerWindow(
         day7[PrayerSlot.sunrise]!.add(minute),
         days,
-        none,
       )!;
       expect(w2.kind, AdhkarKind.afterFajr);
       expect(w2.end, dhuhr7);
     });
 
-    test('window starts at masjid time when set', () {
-      final masjid = MasjidSettings(
-        enabled: true,
-        rules: {
-          ...MasjidSettings.defaultRules,
-          PrayerSlot.dhuhr: const MasjidOffset(20),
-        },
-      );
+    test('one set gives way to the next with no gap', () {
+      final asr7 = day7[PrayerSlot.asr]!;
+      expect(afterPrayerWindow(dhuhr7, days)!.kind, AdhkarKind.afterDhuhr);
       expect(
-        afterPrayerWindow(
-          dhuhr7.add(const Duration(minutes: 10)),
-          days,
-          masjid,
-        ),
-        isNull,
+        afterPrayerWindow(asr7.subtract(minute), days)!.kind,
+        AdhkarKind.afterDhuhr,
       );
-      final w = afterPrayerWindow(
-        dhuhr7.add(const Duration(minutes: 25)),
-        days,
-        masjid,
-      )!;
-      expect(w.kind, AdhkarKind.afterDhuhr);
-      expect(w.start, dhuhr7.add(const Duration(minutes: 20)));
-      // Turned off, the adhan times it again.
-      expect(
-        afterPrayerWindow(
-          dhuhr7.add(const Duration(minutes: 10)),
-          days,
-          masjid.copyWith(enabled: false),
-        )!.start,
-        dhuhr7,
-      );
+      expect(afterPrayerWindow(asr7, days)!.kind, AdhkarKind.afterAsr);
     });
 
     test('isha session runs past midnight until fajr', () {
       final late = tz.TZDateTime(dhuhr7.location, 2026, 12, 8, 1);
-      final w = afterPrayerWindow(late, days, none)!;
+      final w = afterPrayerWindow(late, days)!;
       expect(w.kind, AdhkarKind.afterIsha);
       expect(w.start, day7[PrayerSlot.isha]);
       expect(w.end, fajr8);
@@ -312,8 +285,8 @@ void main() {
     });
 
     test('no days gives no window', () {
-      expect(afterPrayerWindow(fixtureNow(), null, none), isNull);
-      expect(afterPrayerWindow(fixtureNow(), const [], none), isNull);
+      expect(afterPrayerWindow(fixtureNow(), null), isNull);
+      expect(afterPrayerWindow(fixtureNow(), const []), isNull);
     });
 
     test('titleOn says After Jumu\'ah on friday', () {
@@ -363,7 +336,7 @@ void main() {
       expect(ids.where(p.readIds.contains), isEmpty);
     });
 
-    test('finished set closes the window', () async {
+    test('a finished set stays until the next prayer', () async {
       SharedPreferences.setMockInitialValues({});
       final c = ProviderContainer(
         overrides: [
@@ -376,7 +349,6 @@ void main() {
       c.listen(currentAfterPrayerProvider, (_, _) {});
       const kind = AdhkarKind.afterDhuhr;
       await c.read(duaBookProvider.future);
-      await c.read(masjidSettingsProvider.future);
       await c.read(adhkarProgressProvider(kind).future);
       expect(c.read(currentAfterPrayerProvider), kind);
 
@@ -384,7 +356,7 @@ void main() {
       await n.markRead('79a');
       expect(c.read(currentAfterPrayerProvider), kind);
       await n.markRead('300');
-      expect(c.read(currentAfterPrayerProvider), isNull);
+      expect(c.read(currentAfterPrayerProvider), kind);
     });
     test('after isha stays due at 1 am with the real day list', () async {
       SharedPreferences.setMockInitialValues({});
@@ -406,7 +378,6 @@ void main() {
       c.listen(currentAfterPrayerProvider, (_, _) {});
       await c.read(prayerSettingsProvider.future);
       await c.read(duaBookProvider.future);
-      await c.read(masjidSettingsProvider.future);
       await c.read(adhkarProgressProvider(AdhkarKind.afterIsha).future);
       expect(c.read(currentAfterPrayerProvider), AdhkarKind.afterIsha);
     });

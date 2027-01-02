@@ -134,6 +134,38 @@ void main() {
     expect(find.text('after-dhuhr page'), findsOneWidget);
   });
 
+  testWidgets('after-prayer leads, then adhkar, hasanat and Quran', (
+    tester,
+  ) async {
+    await pumpHome(tester, afterPrayer: AdhkarKind.afterDhuhr);
+    Offset at(String title) => tester.getTopLeft(find.text(title));
+    final after = at('After Dhuhr Adhkar');
+    final morning = at('Morning Adhkar');
+    final hasanat = at("Today's hasanat");
+    final quran = at('Continue Quran');
+    expect(after.dy, lessThan(morning.dy));
+    expect(morning.dy, hasanat.dy);
+    expect(morning.dx, lessThan(hasanat.dx));
+    expect(hasanat.dy, lessThan(quran.dy));
+  });
+
+  testWidgets('a finished after-prayer set stays first, marked done', (
+    tester,
+  ) async {
+    await pumpHome(tester, afterPrayer: AdhkarKind.afterDhuhr);
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(HomeScreen)),
+    );
+    const kind = AdhkarKind.afterDhuhr;
+    final n = c.read(adhkarProgressProvider(kind).notifier);
+    for (final id in smallBook().adhkar[kind]!) {
+      await n.markRead(id);
+    }
+    await tester.pumpAndSettle();
+    expect(_wide(AfterPrayerHomeCard), findsOneWidget);
+    expect(find.text('Done · until Asr'), findsOneWidget);
+  });
+
   testWidgets('adhkar card is wide when no after-prayer is due', (
     tester,
   ) async {

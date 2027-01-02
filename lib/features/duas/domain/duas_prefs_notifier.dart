@@ -6,11 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../notifications/domain/notification_sync.dart';
-import '../../prayer_times/domain/masjid_settings.dart';
 import '../../prayer_times/domain/prayer_providers.dart';
 import 'adhkar_session.dart';
 import 'dua_models.dart';
-import 'dua_providers.dart';
 
 Future<SharedPreferences?> _prefs() async {
   try {
@@ -36,22 +34,13 @@ final currentAdhkarProvider = Provider<AdhkarKind>((ref) {
   return ref.watch(nowProvider.select((now) => currentAdhkar(now, days)));
 });
 
-/// The after-prayer set Home offers now: the open window's (see
-/// [afterPrayerWindow]) until every dua in it is read. Null with no city,
-/// before the window opens, while loading, or once the set is read.
+/// The after-prayer set Home shows first: the current window's (see
+/// [afterPrayerWindow]), read or not. Null with no city or while loading.
 final currentAfterPrayerProvider = Provider<AdhkarKind?>((ref) {
   final days = ref.watch(alertDaysProvider);
-  final masjid = ref.watch(masjidSettingsProvider).value;
-  if (masjid == null) return null;
-  final kind = ref.watch(
-    nowProvider.select((now) => afterPrayerWindow(now, days, masjid)?.kind),
+  return ref.watch(
+    nowProvider.select((now) => afterPrayerWindow(now, days)?.kind),
   );
-  if (kind == null) return null;
-  final book = ref.watch(duaBookProvider).value;
-  final progress = ref.watch(adhkarProgressProvider(kind)).value;
-  if (book == null || progress == null) return null;
-  final ids = book.adhkar[kind] ?? const <String>[];
-  return ids.every(progress.readIds.contains) ? null : kind;
 });
 
 /// Which duas of today's session are read, and the counter in progress.
